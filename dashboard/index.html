@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta
+        name="description"
+        content="RoadWatch Web Monitoring Dashboard"
+    >
+
+    <title>
+        RoadWatch | Monitoring Dashboard
+    </title>
+
+
+    <!-- ========================================================
+         ROADWATCH CSS
+    ========================================================= -->
+
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/navbar.css">
+    <link rel="stylesheet" href="css/cards.css">
+    <link rel="stylesheet" href="css/map.css">
+    <link rel="stylesheet" href="css/activity.css">
+    <link rel="stylesheet" href="css/settings.css">
+
+
+    <!-- ========================================================
+         OVERVIEW
+    ========================================================= -->
+
+    <link rel="stylesheet" href="css/overview.css">
+
+
+    <!-- ========================================================
+         ANALYTICS AND CHARTS
+    ========================================================= -->
+
+    <link rel="stylesheet" href="css/charts.css">
+
+
+    <!-- ========================================================
+         DETECTION RECORDS
+    ========================================================= -->
+
+    <link rel="stylesheet" href="css/tables.css">
+
+
+    <!-- ========================================================
+         RESPONSIVE LAYOUT
+    ========================================================= -->
+
+    <link rel="stylesheet" href="css/responsive.css">
+
+
+    <!-- ========================================================
+         LEAFLET MAP CSS
+    ========================================================= -->
+
+    <link
+        rel="stylesheet"
+        href="vendor/leaflet/leaflet.css"
+    >
+
+
+    <!-- ========================================================
+         ROADWATCH ANIMATIONS — LOAD LAST
+    ========================================================= -->
+
+    <link rel="stylesheet" href="css/animations.css">
+
+</head>
+
+
+<body>
+
+    <div id="app">
+
+
+        <!-- ====================================================
+             SIDEBAR
+        ===================================================== -->
+
+        <aside
+            id="sidebar-container"
+            class="sidebar-container"
+        ></aside>
+
+
+        <!-- ====================================================
+             MAIN CONTENT
+        ===================================================== -->
+
+        <main class="main-content">
+
+            <!-- Decorative animated RoadWatch background -->
+<div class="roadwatch-background" aria-hidden="true">
+    <div class="roadwatch-background__glow"></div>
+    <div class="roadwatch-background__grid"></div>
+
+    <span class="roadwatch-background__trail roadwatch-background__trail--one"></span>
+    <span class="roadwatch-background__trail roadwatch-background__trail--two"></span>
+    <span class="roadwatch-background__trail roadwatch-background__trail--three"></span>
+</div>
+
+
+            <!-- =================================================
+                 NAVBAR
+            ================================================== -->
+
+            <header
+                id="navbar-container"
+                class="navbar-container"
+            ></header>
+
+
+            <!-- =================================================
+                 PAGE CONTENT
+            ================================================== -->
+
+            <section
+                id="page-content"
+                class="page-content"
+            >
+
+                <div class="page-loader">
+
+                    <div class="loader-spinner"></div>
+
+                    <p>
+                        Loading RoadWatch...
+                    </p>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- ========================================================
+         JAVASCRIPT
+    ========================================================= -->
+
+    <script src="js/api.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/statistics.js"></script>
+    <script src="js/detections.js"></script>
+
+
+    <!-- ========================================================
+         CHART.JS
+    ========================================================= -->
+
+    <script
+        src="vendor/chartjs/chart.umd.min.js"
+    ></script>
+
+
+    <!-- ========================================================
+         LEAFLET
+    ========================================================= -->
+
+    <script
+        src="vendor/leaflet/leaflet.js"
+    ></script>
+
+
+    <!-- ========================================================
+         ROADWATCH MODULES
+    ========================================================= -->
+
+    <script src="js/map.js"></script>
+    <script src="js/analytics.js"></script>
+    <script src="js/activity.js"></script>
+    <script src="js/settings.js"></script>
+    <script src="js/app.js"></script>
+
+</body>
+</html>

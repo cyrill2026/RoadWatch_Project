@@ -1,0 +1,503 @@
+<!-- ============================================================
+     ROADWATCH — DETECTION RECORDS
+     File: components/detection-records.html
+     Production Scope: Pothole Detection
+============================================================ -->
+
+<div class="content-container detection-records-page">
+
+
+    <!-- ========================================================
+         PAGE HEADER
+    ========================================================= -->
+
+    <section class="records-page-header">
+
+        <div>
+
+            <span class="section-eyebrow">
+                POTHOLE MONITORING
+            </span>
+
+            <h1>
+                Detection Records
+            </h1>
+
+            <p>
+                Review and inspect pothole detections
+                recorded by RoadWatch.
+            </p>
+
+        </div>
+
+
+        <div class="records-summary">
+
+            <div class="records-summary-icon">
+                ◉
+            </div>
+
+            <div>
+
+                <strong id="records-total-count">
+                    --
+                </strong>
+
+                <span>
+                    pothole detections
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         FILTER TOOLBAR
+    ========================================================= -->
+
+    <section class="records-toolbar dashboard-card">
+
+        <div class="records-search-group">
+
+            <label
+                for="records-search"
+                class="filter-label"
+            >
+                SEARCH
+            </label>
+
+            <input
+                id="records-search"
+                class="records-search"
+                type="search"
+                placeholder="Search pothole record or location..."
+                autocomplete="off"
+            >
+
+        </div>
+
+
+        <!-- ====================================================
+             DETECTION TARGET
+        ===================================================== -->
+
+        <div class="records-filter-group">
+
+            <label
+                for="records-damage-filter"
+                class="filter-label"
+            >
+                DETECTION TYPE
+            </label>
+
+            <select
+                id="records-damage-filter"
+                class="records-filter"
+            >
+
+                <option value="Pothole">
+                    Potholes
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="records-sort-group">
+
+            <label
+                for="records-sort"
+                class="filter-label"
+            >
+                SORT
+            </label>
+
+            <select
+                id="records-sort"
+                class="records-filter"
+            >
+
+                <option value="newest">
+                    Newest First
+                </option>
+
+                <option value="oldest">
+                    Oldest First
+                </option>
+
+                <option value="confidence-high">
+                    Highest Confidence
+                </option>
+
+                <option value="confidence-low">
+                    Lowest Confidence
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <button
+            id="records-refresh"
+            class="map-control-button"
+            type="button"
+        >
+            ↻ Refresh
+        </button>
+
+    </section>
+
+
+    <!-- ========================================================
+         RECORDS TABLE
+    ========================================================= -->
+
+    <section class="records-table-card dashboard-card">
+
+        <div class="dashboard-card-header">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    LIVE POTHOLE DATA
+                </span>
+
+                <h2>
+                    Recorded Pothole Detections
+                </h2>
+
+            </div>
+
+
+            <span
+                id="records-visible-count"
+                class="records-visible-count"
+            >
+                0 records
+            </span>
+
+        </div>
+
+
+        <!-- ====================================================
+             LOADING
+        ===================================================== -->
+
+        <div
+            id="records-loading"
+            class="records-state"
+        >
+
+            <div class="loader-spinner"></div>
+
+            <p>
+                Loading pothole detection records...
+            </p>
+
+        </div>
+
+
+        <!-- ====================================================
+             EMPTY
+        ===================================================== -->
+
+        <div
+            id="records-empty"
+            class="records-state hidden"
+        >
+
+            <div class="records-empty-icon">
+                ◉
+            </div>
+
+            <strong>
+                No pothole detection records found
+            </strong>
+
+            <span>
+                Try changing your search or sort option.
+            </span>
+
+        </div>
+
+
+        <!-- ====================================================
+             ERROR
+        ===================================================== -->
+
+        <div
+            id="records-error"
+            class="records-state hidden"
+        >
+
+            <div class="records-error-icon">
+                !
+            </div>
+
+            <strong>
+                Unable to load records
+            </strong>
+
+            <span id="records-error-message">
+                Please check the RoadWatch API connection.
+            </span>
+
+        </div>
+
+
+        <!-- ====================================================
+             TABLE
+        ===================================================== -->
+
+        <div
+            id="records-table-container"
+            class="records-table-container hidden"
+        >
+
+            <table class="records-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+                            ID
+                        </th>
+
+                        <th>
+                            Detection Type
+                        </th>
+
+                        <th>
+                            Confidence
+                        </th>
+
+                        <th>
+                            Location
+                        </th>
+
+                        <th>
+                            Detected At
+                        </th>
+
+                        <th>
+                            Action
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody id="records-table-body"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- ============================================================
+     FLOATING DETECTION DETAILS
+============================================================ -->
+
+<div
+    id="record-details-overlay"
+    class="record-details-overlay hidden"
+>
+
+    <div
+        id="record-details-backdrop"
+        class="record-details-backdrop"
+    ></div>
+
+
+    <aside
+        id="record-details"
+        class="record-details-panel"
+        aria-label="Pothole Detection Details"
+    >
+
+        <div class="record-details-panel-header">
+
+            <div>
+
+                <span class="record-details-eyebrow">
+                    SELECTED POTHOLE
+                </span>
+
+                <h2>
+                    Detection Details
+                </h2>
+
+            </div>
+
+
+            <button
+                id="close-record-details"
+                class="record-details-close"
+                type="button"
+                aria-label="Close detection details"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <div class="record-details-content">
+
+
+            <!-- =================================================
+                 DETECTION
+            ================================================== -->
+
+            <div class="record-detail-identity">
+
+                <div class="record-detail-icon">
+                    ⚠
+                </div>
+
+                <div>
+
+                    <span>
+                        DETECTION
+                    </span>
+
+                    <strong id="detail-id">
+                        --
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 DETECTION TYPE
+            ================================================== -->
+
+            <div class="record-detail-main">
+
+                <span class="record-detail-label">
+                    DETECTION TYPE
+                </span>
+
+                <strong id="detail-damage-type">
+                    Pothole
+                </strong>
+
+            </div>
+
+
+            <!-- =================================================
+                 CONFIDENCE
+            ================================================== -->
+
+            <div class="record-detail-section">
+
+                <span class="record-detail-label">
+                    CONFIDENCE
+                </span>
+
+                <strong id="detail-confidence">
+                    --
+                </strong>
+
+            </div>
+
+
+            <!-- =================================================
+                 GPS LOCATION
+            ================================================== -->
+
+            <div class="record-detail-section">
+
+                <span class="record-detail-label">
+                    GPS LOCATION
+                </span>
+
+                <div class="record-detail-location">
+
+                    <div>
+
+                        <span>
+                            LATITUDE
+                        </span>
+
+                        <strong id="detail-latitude">
+                            --
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            LONGITUDE
+                        </span>
+
+                        <strong id="detail-longitude">
+                            --
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =================================================
+                 DETECTION TIME
+            ================================================== -->
+
+            <div class="record-detail-section">
+
+                <span class="record-detail-label">
+                    DETECTED AT
+                </span>
+
+                <strong id="detail-time">
+                    --
+                </strong>
+
+            </div>
+
+
+            <!-- =================================================
+                 MAP ACTION
+            ================================================== -->
+
+            <button
+                id="detail-view-map"
+                class="record-detail-map-button"
+                type="button"
+            >
+
+                <span>
+                    ◉
+                </span>
+
+                View on Map
+
+                <span class="record-detail-arrow">
+                    →
+                </span>
+
+            </button>
+
+        </div>
+
+    </aside>
+
+</div>
+

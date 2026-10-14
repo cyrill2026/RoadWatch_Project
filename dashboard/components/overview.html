@@ -1,0 +1,760 @@
+<!-- ============================================================
+     ROADWATCH — OVERVIEW
+     File: components/overview.html
+     Production Scope: Pothole Detection
+============================================================ -->
+
+<div class="content-container overview-page">
+
+
+    <!-- ======================================================
+         ROADWATCH OVERVIEW
+    ======================================================= -->
+
+    <section class="overview-header">
+
+        <div class="overview-header-content">
+
+            <span class="section-eyebrow">
+                ROAD MONITORING CENTER
+            </span>
+
+            <h1>
+                RoadWatch Overview
+            </h1>
+
+            <p>
+                Real-time visibility into pothole detections,
+                GPS locations, model confidence, and system activity.
+            </p>
+
+        </div>
+
+
+        <div
+            class="overview-status"
+            id="overview-monitoring-status"
+        >
+
+            <span class="status-dot"></span>
+
+            <div>
+
+                <strong>
+                    Monitoring Active
+                </strong>
+
+                <span>
+                    RoadWatch system operational
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         KEY STATISTICS
+    ======================================================= -->
+
+    <section class="statistics-grid">
+
+
+        <!-- TOTAL DETECTIONS -->
+
+        <article class="stat-card">
+
+            <div class="stat-card-top">
+
+                <div class="stat-icon stat-icon-primary">
+                    ◈
+                </div>
+
+                <span class="stat-label">
+                    TOTAL DETECTIONS
+                </span>
+
+            </div>
+
+
+            <div class="stat-value-row">
+
+                <strong
+                    id="total-detections"
+                    class="stat-value"
+                >
+                    --
+                </strong>
+
+                <span class="stat-unit">
+                    records
+                </span>
+
+            </div>
+
+
+            <div class="stat-card-footer">
+                All recorded pothole detections
+            </div>
+
+        </article>
+
+
+        <!-- POTHOLES -->
+
+        <article class="stat-card">
+
+            <div class="stat-card-top">
+
+                <div class="stat-icon stat-icon-danger">
+                    ⚠
+                </div>
+
+                <span class="stat-label">
+                    POTHOLE DETECTIONS
+                </span>
+
+            </div>
+
+
+            <div class="stat-value-row">
+
+                <strong
+                    id="total-potholes"
+                    class="stat-value"
+                >
+                    --
+                </strong>
+
+                <span class="stat-unit">
+                    detected
+                </span>
+
+            </div>
+
+
+            <div class="stat-card-footer">
+                Active production detection target
+            </div>
+
+        </article>
+
+
+        <!-- CONFIDENCE -->
+
+        <article class="stat-card">
+
+            <div class="stat-card-top">
+
+                <div class="stat-icon stat-icon-success">
+                    ✓
+                </div>
+
+                <span class="stat-label">
+                    AVG. CONFIDENCE
+                </span>
+
+            </div>
+
+
+            <div class="stat-value-row">
+
+                <strong
+                    id="average-confidence"
+                    class="stat-value"
+                >
+                    --
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card-footer">
+                YOLO pothole detection confidence
+            </div>
+
+        </article>
+
+
+        <!-- LATEST -->
+
+        <article class="stat-card">
+
+            <div class="stat-card-top">
+
+                <div class="stat-icon stat-icon-info">
+                    ◷
+                </div>
+
+                <span class="stat-label">
+                    LATEST DETECTION
+                </span>
+
+            </div>
+
+
+            <div class="stat-value-row">
+
+                <strong
+                    id="latest-detection"
+                    class="stat-value stat-value-time"
+                >
+                    --
+                </strong>
+
+            </div>
+
+
+            <div class="stat-card-footer">
+                Most recent pothole record
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- ======================================================
+         MAIN MONITORING GRID
+    ======================================================= -->
+
+    <section class="overview-main-grid">
+
+
+        <!-- ==================================================
+             POTHOLE DETECTION SUMMARY
+        =================================================== -->
+
+        <article class="dashboard-card damage-breakdown-card">
+
+            <div class="dashboard-card-header">
+
+                <div>
+
+                    <span class="card-eyebrow">
+                        DETECTION SUMMARY
+                    </span>
+
+                    <h2>
+                        Pothole Detections
+                    </h2>
+
+                </div>
+
+                <span class="live-badge">
+                    LIVE DATA
+                </span>
+
+            </div>
+
+
+            <div class="damage-breakdown">
+
+
+                <!-- POTHOLES -->
+
+                <div class="damage-row">
+
+                    <div class="damage-info">
+
+                        <span class="damage-dot pothole"></span>
+
+                        <span>
+                            Potholes
+                        </span>
+
+                    </div>
+
+
+                    <div class="damage-progress">
+
+                        <div class="progress-track">
+
+                            <div
+                                id="pothole-progress"
+                                class="progress-fill pothole-fill"
+                                style="width: 0%"
+                            ></div>
+
+                        </div>
+
+                        <strong id="pothole-count">
+                            0
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="overview-card-footer">
+
+                <span>
+                    Production detection target
+                </span>
+
+                <span id="classified-detection-count">
+                    0 detected
+                </span>
+
+            </div>
+
+        </article>
+
+
+        <!-- ==================================================
+             SYSTEM HEALTH
+        =================================================== -->
+
+        <article class="dashboard-card system-health-card">
+
+            <div class="dashboard-card-header">
+
+                <div>
+
+                    <span class="card-eyebrow">
+                        SYSTEM STATUS
+                    </span>
+
+                    <h2>
+                        RoadWatch Health
+                    </h2>
+
+                </div>
+
+                <span
+                    id="health-overall-status"
+                    class="live-badge"
+                >
+                    CHECKING
+                </span>
+
+            </div>
+
+
+            <div class="health-list">
+
+
+                <!-- FASTAPI -->
+
+                <div class="health-item">
+
+                    <div
+                        id="health-fastapi-icon"
+                        class="health-icon"
+                    >
+                        ✓
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            FastAPI
+                        </strong>
+
+                        <span>
+                            Backend service
+                        </span>
+
+                    </div>
+
+                    <span
+                        id="health-fastapi-status"
+                        class="health-status"
+                    >
+                        Checking
+                    </span>
+
+                </div>
+
+
+                <!-- POSTGRESQL -->
+
+                <div class="health-item">
+
+                    <div class="health-icon">
+                        ✓
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            PostgreSQL
+                        </strong>
+
+                        <span>
+                            Detection database
+                        </span>
+
+                    </div>
+
+                    <span class="health-status">
+                        Connected
+                    </span>
+
+                </div>
+
+
+                <!-- YOLO -->
+
+                <div class="health-item">
+
+                    <div class="health-icon">
+                        ✓
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            YOLO Model
+                        </strong>
+
+                        <span>
+                            Pothole detection
+                        </span>
+
+                    </div>
+
+                    <span class="health-status">
+                        Ready
+                    </span>
+
+                </div>
+
+
+                <!-- GPS -->
+
+                <div class="health-item">
+
+                    <div class="health-icon">
+                        ✓
+                    </div>
+
+                    <div>
+
+                        <strong>
+                            GPS
+                        </strong>
+
+                        <span>
+                            Detection coordinates
+                        </span>
+
+                    </div>
+
+                    <span class="health-status">
+                        Available
+                    </span>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- ======================================================
+         LOCATION MONITORING
+    ======================================================= -->
+
+    <section class="dashboard-card overview-map-card">
+
+        <div class="dashboard-card-header">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    LOCATION MONITORING
+                </span>
+
+                <h2>
+                    Pothole Detection Map
+                </h2>
+
+                <p class="card-description">
+                    Latest GPS-linked pothole detections.
+                </p>
+
+            </div>
+
+
+            <div class="overview-map-header-actions">
+
+                <span
+                    id="overview-map-count"
+                    class="live-badge"
+                >
+                    0 MAPPED
+                </span>
+
+
+                <button
+                    id="overview-open-map"
+                    class="card-action-button"
+                    type="button"
+                >
+                    Open Full Map
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="overview-map-preview">
+
+            <div
+                id="overview-map"
+                class="overview-leaflet-map"
+            ></div>
+
+
+            <div
+                id="overview-map-loading"
+                class="overview-map-state hidden"
+            >
+                Loading map...
+            </div>
+
+
+            <div
+                id="overview-map-empty"
+                class="overview-map-state hidden"
+            >
+                No GPS-linked pothole detections available.
+            </div>
+
+        </div>
+
+
+        <div class="overview-map-footer">
+
+            <span>
+                GPS-linked pothole detections
+            </span>
+
+            <strong id="overview-map-footer-count">
+                0 locations
+            </strong>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         LATEST DETECTION SNAPSHOT
+    ======================================================= -->
+
+    <section class="dashboard-card latest-detection-card">
+
+        <div class="dashboard-card-header">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    LATEST EVENT
+                </span>
+
+                <h2>
+                    Pothole Detection Snapshot
+                </h2>
+
+            </div>
+
+
+            <button
+                id="view-latest-map"
+                class="card-action"
+                type="button"
+            >
+                View on map →
+            </button>
+
+        </div>
+
+
+        <div
+            id="latest-detection-snapshot"
+            class="latest-detection-snapshot"
+        >
+
+            <div class="recent-loading">
+                Loading latest detection...
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         RECENT DETECTIONS
+    ======================================================= -->
+
+    <section class="dashboard-card recent-detections-card">
+
+        <div class="dashboard-card-header">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    DATABASE
+                </span>
+
+                <h2>
+                    Recent Pothole Detections
+                </h2>
+
+            </div>
+
+
+            <button
+                id="view-all-detections"
+                class="card-action"
+                type="button"
+            >
+                View all →
+            </button>
+
+        </div>
+
+
+        <div
+            id="recent-detections"
+            class="recent-detections"
+        >
+
+            <div class="recent-loading">
+                Loading recent detections...
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         QUICK ACCESS
+    ======================================================= -->
+
+    <section class="overview-quick-actions">
+
+
+        <button
+            id="overview-map-action"
+            class="quick-action-card"
+            type="button"
+        >
+
+            <div class="quick-action-icon">
+                ◎
+            </div>
+
+            <div>
+
+                <strong>
+                    Pothole Detection Map
+                </strong>
+
+                <span>
+                    View detected pothole locations
+                </span>
+
+            </div>
+
+            <span class="quick-action-arrow">
+                →
+            </span>
+
+        </button>
+
+
+        <button
+            id="overview-records-action"
+            class="quick-action-card"
+            type="button"
+        >
+
+            <div class="quick-action-icon">
+                ≡
+            </div>
+
+            <div>
+
+                <strong>
+                    Detection Records
+                </strong>
+
+                <span>
+                    Browse pothole detection records
+                </span>
+
+            </div>
+
+            <span class="quick-action-arrow">
+                →
+            </span>
+
+        </button>
+
+
+        <button
+            id="overview-analytics-action"
+            class="quick-action-card"
+            type="button"
+        >
+
+            <div class="quick-action-icon">
+                ◒
+            </div>
+
+            <div>
+
+                <strong>
+                    Analytics
+                </strong>
+
+                <span>
+                    Explore pothole detection insights
+                </span>
+
+            </div>
+
+            <span class="quick-action-arrow">
+                →
+            </span>
+
+        </button>
+
+    </section>
+
+
+    <!-- ======================================================
+         FOOTER
+    ======================================================= -->
+
+    <section class="overview-footer">
+
+        <div>
+
+            <span class="footer-dot"></span>
+
+            RoadWatch pothole monitoring system
+
+        </div>
+
+        <span>
+            Data synchronized with FastAPI
+        </span>
+
+    </section>
+
+</div>
+

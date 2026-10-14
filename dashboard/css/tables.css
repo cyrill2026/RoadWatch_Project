@@ -1,0 +1,1872 @@
+/* ============================================================
+   ROADWATCH — DETECTION RECORDS
+   File: css/tables.css
+   Production Scope: Pothole Detection
+
+   IMPORTANT:
+   All Detection Records styles are intentionally scoped.
+   This file must NOT affect Overview or other dashboard pages.
+============================================================ */
+
+
+/* ============================================================
+   DETECTION RECORDS PAGE
+============================================================ */
+
+.detection-records-page {
+
+    width: 100%;
+
+    max-width: 1600px;
+
+    margin: 0 auto;
+
+    padding-bottom: 28px;
+}
+
+
+/* ============================================================
+   PAGE HEADER
+============================================================ */
+
+.detection-records-page .records-page-header {
+
+    display: flex;
+
+    align-items: flex-end;
+
+    justify-content: space-between;
+
+    gap: 24px;
+
+    margin-bottom: 18px;
+}
+
+
+.detection-records-page .records-page-header h1 {
+
+    margin: 6px 0 6px;
+
+    color: var(--text-primary);
+
+    font-size: 30px;
+
+    font-weight: 750;
+
+    line-height: 1.15;
+
+    letter-spacing: -0.7px;
+}
+
+
+.detection-records-page .records-page-header p {
+
+    max-width: 650px;
+
+    margin: 0;
+
+    color: var(--text-secondary);
+
+    font-size: 12px;
+
+    line-height: 1.55;
+}
+
+
+/* ============================================================
+   SUMMARY
+============================================================ */
+
+.detection-records-page .records-summary {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    min-width: 175px;
+
+    padding: 12px 15px;
+
+    border:
+        1px solid
+        rgba(118, 143, 187, 0.12);
+
+    border-radius: 11px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(37, 99, 235, 0.08),
+            rgba(15, 23, 42, 0.35)
+        );
+
+    backdrop-filter: blur(16px);
+
+    box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+
+.detection-records-page .records-summary-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 38px;
+
+    height: 38px;
+
+    flex-shrink: 0;
+
+    border:
+        1px solid
+        rgba(37, 99, 235, 0.18);
+
+    border-radius: 10px;
+
+    background:
+        rgba(37, 99, 235, 0.12);
+
+    color: #60a5fa;
+
+    font-size: 15px;
+}
+
+
+.detection-records-page .records-summary strong {
+
+    display: block;
+
+    color: var(--text-primary);
+
+    font-size: 18px;
+
+    font-weight: 750;
+
+    line-height: 1.1;
+}
+
+
+.detection-records-page .records-summary span {
+
+    display: block;
+
+    margin-top: 3px;
+
+    color: var(--text-muted);
+
+    font-size: 9px;
+
+    font-weight: 700;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.65px;
+}
+
+
+/* ============================================================
+   FILTER TOOLBAR
+============================================================ */
+
+.detection-records-page .records-toolbar {
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(260px, 1fr)
+        minmax(165px, 185px)
+        minmax(165px, 185px)
+        auto;
+
+    align-items: end;
+
+    gap: 12px;
+
+    margin-bottom: 14px;
+
+    padding: 15px;
+
+    border:
+        1px solid
+        rgba(118, 143, 187, 0.12);
+
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(18, 29, 51, 0.92),
+            rgba(11, 20, 37, 0.92)
+        );
+
+    box-shadow:
+        0 8px 26px rgba(0, 0, 0, 0.12);
+}
+
+
+.detection-records-page .records-search-group,
+.detection-records-page .records-filter-group,
+.detection-records-page .records-sort-group {
+
+    min-width: 0;
+}
+
+
+.detection-records-page .filter-label {
+
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #66758c;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.8px;
+}
+
+
+/* ============================================================
+   SEARCH
+============================================================ */
+
+.detection-records-page .records-search {
+
+    width: 100%;
+
+    height: 40px;
+
+    padding:
+        0
+        13px;
+
+    border:
+        1px solid
+        rgba(71, 85, 105, 0.52);
+
+    border-radius: 9px;
+
+    outline: none;
+
+    background:
+        rgba(8, 15, 30, 0.72);
+
+    color: var(--text-primary);
+
+    font-family: inherit;
+
+    font-size: 11px;
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.detection-records-page .records-search:hover {
+
+    border-color:
+        rgba(96, 165, 250, 0.28);
+}
+
+
+.detection-records-page .records-search:focus {
+
+    border-color:
+        rgba(59, 130, 246, 0.68);
+
+    background:
+        rgba(8, 15, 30, 0.92);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(37, 99, 235, 0.09);
+}
+
+
+.detection-records-page .records-search::placeholder {
+
+    color: #59677c;
+}
+
+
+.detection-records-page
+.records-search::-webkit-search-cancel-button {
+
+    appearance: none;
+
+    width: 13px;
+
+    height: 13px;
+
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            45deg,
+            transparent 42%,
+            #64748b 43%,
+            #64748b 57%,
+            transparent 58%
+        ),
+        linear-gradient(
+            -45deg,
+            transparent 42%,
+            #64748b 43%,
+            #64748b 57%,
+            transparent 58%
+        );
+
+    cursor: pointer;
+}
+
+
+/* ============================================================
+   SELECT
+============================================================ */
+
+.detection-records-page .records-filter {
+
+    width: 100%;
+
+    height: 40px;
+
+    padding:
+        0
+        12px;
+
+    appearance: none;
+
+    -webkit-appearance: none;
+
+    border:
+        1px solid
+        rgba(71, 85, 105, 0.52);
+
+    border-radius: 9px;
+
+    outline: none;
+
+    background:
+        rgba(8, 15, 30, 0.72);
+
+    color: var(--text-primary);
+
+    font-family: inherit;
+
+    font-size: 11px;
+
+    cursor: pointer;
+
+    box-sizing: border-box;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+.detection-records-page .records-filter:hover {
+
+    border-color:
+        rgba(96, 165, 250, 0.28);
+}
+
+
+.detection-records-page .records-filter:focus {
+
+    border-color:
+        rgba(59, 130, 246, 0.68);
+
+    background:
+        rgba(8, 15, 30, 0.92);
+
+    box-shadow:
+        0 0 0 3px
+        rgba(37, 99, 235, 0.09);
+}
+
+
+.detection-records-page .records-filter option {
+
+    background: #0b1220;
+
+    color: #f8fafc;
+}
+
+
+/* ============================================================
+   REFRESH BUTTON
+============================================================ */
+
+.detection-records-page #records-refresh {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 7px;
+
+    height: 40px;
+
+    padding:
+        0
+        14px;
+
+    border:
+        1px solid
+        rgba(71, 85, 105, 0.52);
+
+    border-radius: 9px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(30, 41, 59, 0.9),
+            rgba(15, 23, 42, 0.88)
+        );
+
+    color: var(--text-secondary);
+
+    font-family: inherit;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    white-space: nowrap;
+
+    box-shadow:
+        0 5px 16px rgba(0, 0, 0, 0.10);
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+.detection-records-page #records-refresh:hover {
+
+    border-color:
+        rgba(59, 130, 246, 0.42);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(37, 99, 235, 0.15),
+            rgba(15, 23, 42, 0.94)
+        );
+
+    color: #bfdbfe;
+
+    transform:
+        translateY(-1px);
+}
+
+
+.detection-records-page #records-refresh:active {
+
+    transform:
+        translateY(0);
+}
+
+
+/* ============================================================
+   TABLE CARD
+============================================================ */
+
+.detection-records-page .records-table-card {
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        rgba(118, 143, 187, 0.12);
+
+    border-radius: 12px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(18, 29, 51, 0.94),
+            rgba(11, 20, 37, 0.94)
+        );
+
+    box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.13);
+}
+
+
+.detection-records-page .records-table-card
+.dashboard-card-header {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding:
+        16px
+        18px
+        13px;
+}
+
+
+.detection-records-page .records-table-card
+.card-eyebrow {
+
+    color: #6d8fe7;
+
+    font-size: 8px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.11em;
+}
+
+
+.detection-records-page .records-table-card h2 {
+
+    margin:
+        3px
+        0
+        0;
+
+    color: #edf2f9;
+
+    font-size: 15px;
+
+    font-weight: 650;
+}
+
+
+.detection-records-page .records-visible-count {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    padding:
+        5px
+        9px;
+
+    border:
+        1px solid
+        rgba(118, 143, 187, 0.12);
+
+    border-radius: 999px;
+
+    background:
+        rgba(255, 255, 255, 0.025);
+
+    color: #8491a5;
+
+    font-size: 9px;
+
+    font-weight: 650;
+
+    white-space: nowrap;
+}
+
+
+/* ============================================================
+   TABLE CONTAINER
+============================================================ */
+
+.detection-records-page .records-table-container {
+
+    width: 100%;
+
+    overflow-x: auto;
+
+    scrollbar-width: thin;
+}
+
+
+.detection-records-page .records-table {
+
+    width: 100%;
+
+    min-width: 900px;
+
+    border-collapse: separate;
+
+    border-spacing: 0;
+
+    text-align: left;
+}
+
+
+.detection-records-page .records-table thead {
+
+    background:
+        rgba(15, 23, 42, 0.62);
+}
+
+
+.detection-records-page .records-table th {
+
+    padding:
+        11px
+        15px;
+
+    border-top:
+        1px solid
+        rgba(118, 143, 187, 0.09);
+
+    border-bottom:
+        1px solid
+        rgba(118, 143, 187, 0.09);
+
+    color: #64748b;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    text-transform: uppercase;
+
+    letter-spacing: 0.7px;
+
+    white-space: nowrap;
+}
+
+
+.detection-records-page .records-table td {
+
+    padding:
+        13px
+        15px;
+
+    border-bottom:
+        1px solid
+        rgba(51, 65, 85, 0.42);
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+
+    vertical-align: middle;
+}
+
+
+.detection-records-page .records-table tbody tr {
+
+    background: transparent;
+
+    transition:
+        background 0.18s ease;
+}
+
+
+.detection-records-page .records-table tbody tr:hover {
+
+    background:
+        rgba(37, 99, 235, 0.045);
+}
+
+
+.detection-records-page
+.records-table tbody tr:last-child td {
+
+    border-bottom: none;
+}
+
+
+/* ============================================================
+   RECORD ID
+============================================================ */
+
+.detection-records-page .record-id {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    min-width: 36px;
+
+    padding:
+        4px
+        7px;
+
+    border:
+        1px solid
+        rgba(71, 85, 105, 0.35);
+
+    border-radius: 6px;
+
+    background:
+        rgba(255, 255, 255, 0.035);
+
+    color: var(--text-primary);
+
+    font-size: 10px;
+
+    font-weight: 750;
+}
+
+
+/* ============================================================
+   POTHOLE BADGE
+============================================================ */
+
+.detection-records-page .damage-badge {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 6px;
+
+    padding:
+        5px
+        8px;
+
+    border:
+        1px solid
+        transparent;
+
+    border-radius: 999px;
+
+    font-size: 9px;
+
+    font-weight: 700;
+
+    white-space: nowrap;
+}
+
+
+.detection-records-page .damage-badge-dot {
+
+    width: 5px;
+
+    height: 5px;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: currentColor;
+
+    box-shadow:
+        0 0 6px
+        currentColor;
+}
+
+
+.detection-records-page .damage-pothole {
+
+    border-color:
+        rgba(245, 158, 11, 0.18);
+
+    background:
+        rgba(245, 158, 11, 0.09);
+
+    color: #fbbf24;
+}
+
+
+.detection-records-page .damage-unknown {
+
+    border-color:
+        rgba(148, 163, 184, 0.18);
+
+    background:
+        rgba(148, 163, 184, 0.08);
+
+    color: #94a3b8;
+}
+
+
+/* ============================================================
+   CONFIDENCE
+============================================================ */
+
+.detection-records-page .record-confidence {
+
+    min-width: 105px;
+}
+
+
+.detection-records-page .confidence-value {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    margin-bottom: 5px;
+
+    font-size: 10px;
+
+    font-weight: 750;
+}
+
+
+.detection-records-page .confidence-value::before {
+
+    content: "";
+
+    width: 5px;
+
+    height: 5px;
+
+    border-radius: 50%;
+
+    background: currentColor;
+
+    box-shadow:
+        0 0 6px
+        currentColor;
+}
+
+
+.detection-records-page .confidence-value.high {
+
+    color: #4ade80;
+}
+
+
+.detection-records-page .confidence-value.medium {
+
+    color: #facc15;
+}
+
+
+.detection-records-page .confidence-value.low {
+
+    color: #fb7185;
+}
+
+
+.detection-records-page .confidence-bar {
+
+    width: 100%;
+
+    height: 3px;
+
+    overflow: hidden;
+
+    border-radius: 999px;
+
+    background:
+        rgba(255, 255, 255, 0.07);
+}
+
+
+.detection-records-page .confidence-bar span {
+
+    display: block;
+
+    height: 100%;
+
+    border-radius: inherit;
+}
+
+
+.detection-records-page .confidence-bar span.high {
+
+    background: #22c55e;
+}
+
+
+.detection-records-page .confidence-bar span.medium {
+
+    background: #eab308;
+}
+
+
+.detection-records-page .confidence-bar span.low {
+
+    background: #ef4444;
+}
+
+
+/* ============================================================
+   LOCATION
+============================================================ */
+
+.detection-records-page .record-location {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 2px;
+
+    font-family:
+        "Consolas",
+        "Courier New",
+        monospace;
+
+    font-size: 9px;
+
+    line-height: 1.35;
+}
+
+
+.detection-records-page .record-location span:first-child {
+
+    color: var(--text-primary);
+}
+
+
+.detection-records-page .record-location span:last-child {
+
+    color: var(--text-muted);
+}
+
+
+/* ============================================================
+   TIME
+============================================================ */
+
+.detection-records-page .record-time {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 2px;
+
+    white-space: nowrap;
+}
+
+
+.detection-records-page .record-time strong {
+
+    color: var(--text-primary);
+
+    font-size: 10px;
+
+    font-weight: 650;
+}
+
+
+.detection-records-page .record-time span {
+
+    color: var(--text-muted);
+
+    font-size: 9px;
+}
+
+
+/* ============================================================
+   VIEW BUTTON
+============================================================ */
+
+.detection-records-page .record-view-button {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 5px;
+
+    min-width: 56px;
+
+    padding:
+        6px
+        9px;
+
+    border:
+        1px solid
+        rgba(59, 130, 246, 0.24);
+
+    border-radius: 7px;
+
+    background:
+        rgba(37, 99, 235, 0.07);
+
+    color: #60a5fa;
+
+    font-family: inherit;
+
+    font-size: 9px;
+
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        transform 0.18s ease;
+}
+
+
+.detection-records-page .record-view-button::after {
+
+    content: "→";
+
+    font-size: 10px;
+
+    transition:
+        transform 0.18s ease;
+}
+
+
+.detection-records-page .record-view-button:hover {
+
+    border-color:
+        rgba(59, 130, 246, 0.48);
+
+    background:
+        rgba(37, 99, 235, 0.14);
+
+    color: #93c5fd;
+
+    transform:
+        translateY(-1px);
+}
+
+
+.detection-records-page
+.record-view-button:hover::after {
+
+    transform:
+        translateX(2px);
+}
+
+
+/* ============================================================
+   LOADING / EMPTY / ERROR
+============================================================ */
+
+.detection-records-page .records-state {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex-direction: column;
+
+    min-height: 210px;
+
+    gap: 7px;
+
+    padding: 28px;
+
+    text-align: center;
+}
+
+
+.detection-records-page .records-state p {
+
+    margin: 0;
+
+    color: var(--text-secondary);
+
+    font-size: 11px;
+}
+
+
+.detection-records-page .records-state strong {
+
+    color: var(--text-primary);
+
+    font-size: 12px;
+}
+
+
+.detection-records-page .records-state span {
+
+    max-width: 380px;
+
+    color: var(--text-muted);
+
+    font-size: 10px;
+
+    line-height: 1.5;
+}
+
+
+.detection-records-page .records-empty-icon,
+.detection-records-page .records-error-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 42px;
+
+    height: 42px;
+
+    margin-bottom: 4px;
+
+    border-radius: 50%;
+
+    font-size: 16px;
+}
+
+
+.detection-records-page .records-empty-icon {
+
+    border:
+        1px solid
+        rgba(148, 163, 184, 0.12);
+
+    background:
+        rgba(148, 163, 184, 0.07);
+
+    color: #94a3b8;
+}
+
+
+.detection-records-page .records-error-icon {
+
+    border:
+        1px solid
+        rgba(239, 68, 68, 0.14);
+
+    background:
+        rgba(239, 68, 68, 0.09);
+
+    color: #f87171;
+
+    font-weight: 800;
+}
+
+
+/* ============================================================
+   PAGE-SCOPED HIDDEN STATE
+
+   IMPORTANT:
+   Never use a global .hidden rule here.
+============================================================ */
+
+.detection-records-page .hidden {
+
+    display: none !important;
+}
+
+
+/* ============================================================
+   FLOATING DETAILS OVERLAY
+============================================================ */
+
+.record-details-overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 5000;
+
+    display: flex;
+
+    justify-content: flex-end;
+
+    visibility: visible;
+
+    pointer-events: auto;
+}
+
+
+.record-details-overlay.hidden {
+
+    visibility: hidden;
+
+    pointer-events: none;
+}
+
+
+/* ============================================================
+   DETAILS BACKDROP
+============================================================ */
+
+.record-details-backdrop {
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        rgba(2, 7, 18, 0.62);
+
+    backdrop-filter:
+        blur(3px);
+
+    opacity: 1;
+
+    transition:
+        opacity 0.22s ease;
+}
+
+
+/* ============================================================
+   DETAILS PANEL
+============================================================ */
+
+.record-details-panel {
+
+    position: relative;
+
+    z-index: 2;
+
+    width:
+        min(
+            430px,
+            92vw
+        );
+
+    height: 100%;
+
+    overflow-y: auto;
+
+    border-left:
+        1px solid
+        rgba(118, 143, 187, 0.14);
+
+    background:
+        linear-gradient(
+            155deg,
+            rgba(18, 29, 51, 0.98),
+            rgba(8, 15, 29, 0.99)
+        );
+
+    box-shadow:
+        -18px
+        0
+        50px
+        rgba(0, 0, 0, 0.35);
+
+    animation:
+        recordDetailsSlideIn
+        0.22s
+        ease-out;
+}
+
+
+@keyframes recordDetailsSlideIn {
+
+    from {
+
+        transform:
+            translateX(100%);
+
+        opacity:
+            0.7;
+    }
+
+    to {
+
+        transform:
+            translateX(0);
+
+        opacity:
+            1;
+    }
+}
+
+
+/* ============================================================
+   DETAILS HEADER
+============================================================ */
+
+.record-details-panel-header {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: space-between;
+
+    gap: 15px;
+
+    padding:
+        22px
+        22px
+        17px;
+
+    border-bottom:
+        1px solid
+        rgba(118, 143, 187, 0.09);
+}
+
+
+.record-details-eyebrow {
+
+    display: block;
+
+    margin-bottom: 4px;
+
+    color: #6d8fe7;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.12em;
+}
+
+
+.record-details-panel-header h2 {
+
+    margin: 0;
+
+    color: #edf2f9;
+
+    font-size: 18px;
+
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   CLOSE BUTTON
+============================================================ */
+
+.record-details-close {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 31px;
+
+    height: 31px;
+
+    flex-shrink: 0;
+
+    border:
+        1px solid
+        rgba(118, 143, 187, 0.13);
+
+    border-radius: 8px;
+
+    background:
+        rgba(255, 255, 255, 0.035);
+
+    color: #8290a5;
+
+    font-family: inherit;
+
+    font-size: 20px;
+
+    line-height: 1;
+
+    cursor: pointer;
+
+    transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease;
+}
+
+
+.record-details-close:hover {
+
+    border-color:
+        rgba(239, 68, 68, 0.28);
+
+    background:
+        rgba(239, 68, 68, 0.08);
+
+    color: #fca5a5;
+}
+
+
+/* ============================================================
+   DETAILS CONTENT
+============================================================ */
+
+.record-details-content {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 13px;
+
+    padding: 20px 22px 25px;
+}
+
+
+/* ============================================================
+   IDENTITY
+============================================================ */
+
+.record-detail-identity {
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    padding:
+        13px;
+
+    border:
+        1px solid
+        rgba(118, 143, 187, 0.09);
+
+    border-radius: 10px;
+
+    background:
+        rgba(255, 255, 255, 0.018);
+}
+
+
+.record-detail-icon {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    width: 36px;
+
+    height: 36px;
+
+    flex-shrink: 0;
+
+    border:
+        1px solid
+        rgba(245, 158, 11, 0.16);
+
+    border-radius: 9px;
+
+    background:
+        rgba(245, 158, 11, 0.09);
+
+    color: #fbbf24;
+
+    font-size: 15px;
+}
+
+
+.record-detail-identity span {
+
+    display: block;
+
+    color: #66748a;
+
+    font-size: 7px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.1em;
+}
+
+
+.record-detail-identity strong {
+
+    display: block;
+
+    margin-top: 3px;
+
+    color: #e5ebf3;
+
+    font-size: 13px;
+}
+
+
+/* ============================================================
+   MAIN DETECTION TYPE
+============================================================ */
+
+.record-detail-main {
+
+    padding:
+        15px;
+
+    border:
+        1px solid
+        rgba(118, 143, 187, 0.09);
+
+    border-radius: 10px;
+
+    background:
+        rgba(255, 255, 255, 0.018);
+}
+
+
+.record-detail-label {
+
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #66748a;
+
+    font-size: 8px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.08em;
+}
+
+
+.record-detail-main strong {
+
+    display: block;
+
+    color: #edf2f9;
+
+    font-size: 16px;
+
+    font-weight: 700;
+}
+
+
+/* ============================================================
+   DETAIL SECTIONS
+============================================================ */
+
+.record-detail-section {
+
+    padding:
+        14px
+        15px;
+
+    border:
+        1px solid
+        rgba(118, 143, 187, 0.08);
+
+    border-radius: 10px;
+
+    background:
+        rgba(255, 255, 255, 0.016);
+}
+
+
+.record-detail-section > strong {
+
+    color: #dce4ee;
+
+    font-size: 12px;
+
+    font-weight: 650;
+
+    word-break: break-word;
+}
+
+
+/* ============================================================
+   GPS
+============================================================ */
+
+.record-detail-location {
+
+    display: grid;
+
+    grid-template-columns:
+        1fr
+        1fr;
+
+    gap: 9px;
+}
+
+
+.record-detail-location > div {
+
+    padding:
+        10px;
+
+    border:
+        1px solid
+        rgba(118, 143, 187, 0.07);
+
+    border-radius: 8px;
+
+    background:
+        rgba(255, 255, 255, 0.015);
+}
+
+
+.record-detail-location span {
+
+    display: block;
+
+    color: #657288;
+
+    font-size: 7px;
+
+    font-weight: 800;
+
+    letter-spacing: 0.07em;
+}
+
+
+.record-detail-location strong {
+
+    display: block;
+
+    margin-top: 4px;
+
+    color: #cbd5e1;
+
+    font-family:
+        "Consolas",
+        "Courier New",
+        monospace;
+
+    font-size: 10px;
+
+    word-break: break-word;
+}
+
+
+/* ============================================================
+   VIEW ON MAP
+============================================================ */
+
+.record-detail-map-button {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    width: 100%;
+
+    min-height: 42px;
+
+    margin-top: 2px;
+
+    padding:
+        0
+        13px;
+
+    border:
+        1px solid
+        rgba(59, 130, 246, 0.22);
+
+    border-radius: 9px;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(37, 99, 235, 0.10),
+            rgba(15, 23, 42, 0.65)
+        );
+
+    color: #83a9f8;
+
+    font-family: inherit;
+
+    font-size: 10px;
+
+    font-weight: 700;
+
+    text-align: left;
+
+    cursor: pointer;
+
+    transition:
+        background 0.18s ease,
+        border-color 0.18s ease,
+        transform 0.18s ease;
+}
+
+
+.record-detail-map-button:hover {
+
+    border-color:
+        rgba(59, 130, 246, 0.42);
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(37, 99, 235, 0.17),
+            rgba(15, 23, 42, 0.82)
+        );
+
+    transform:
+        translateY(-1px);
+}
+
+
+.record-detail-map-button > span:first-child {
+
+    margin-right: auto;
+
+    padding-right: 8px;
+
+    color: #6791ef;
+
+    font-size: 13px;
+}
+
+
+.record-detail-arrow {
+
+    color: #61799f;
+
+    font-size: 13px;
+
+    transition:
+        transform 0.18s ease;
+}
+
+
+.record-detail-map-button:hover
+.record-detail-arrow {
+
+    transform:
+        translateX(3px);
+
+    color: #93b4ff;
+}
+
+
+/* ============================================================
+   BODY LOCK WHILE DRAWER IS OPEN
+============================================================ */
+
+body.record-details-open {
+
+    overflow: hidden;
+}
+
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+
+@media (max-width: 900px) {
+
+    .detection-records-page .records-toolbar {
+
+        grid-template-columns:
+            1fr
+            1fr;
+    }
+
+    .detection-records-page
+    .records-search-group {
+
+        grid-column:
+            1 / -1;
+    }
+
+    .detection-records-page
+    #records-refresh {
+
+        width: 100%;
+    }
+}
+
+
+@media (max-width: 720px) {
+
+    .detection-records-page
+    .records-page-header {
+
+        align-items: stretch;
+
+        flex-direction: column;
+    }
+
+
+    .detection-records-page
+    .records-summary {
+
+        width: 100%;
+
+        box-sizing: border-box;
+    }
+
+
+    .detection-records-page
+    .records-toolbar {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .detection-records-page
+    .records-search-group {
+
+        grid-column: auto;
+    }
+
+
+    .record-details-panel {
+
+        width: 100%;
+
+        max-width: 100%;
+    }
+}
+
+
+@media (max-width: 480px) {
+
+    .detection-records-page
+    .records-page-header h1 {
+
+        font-size: 25px;
+    }
+
+
+    .detection-records-page
+    .records-table-card
+    .dashboard-card-header {
+
+        align-items: flex-start;
+
+        flex-direction: column;
+    }
+
+
+    .record-detail-location {
+
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .record-details-panel-header {
+
+        padding-left: 17px;
+
+        padding-right: 17px;
+    }
+
+
+    .record-details-content {
+
+        padding-left: 17px;
+
+        padding-right: 17px;
+    }
+}

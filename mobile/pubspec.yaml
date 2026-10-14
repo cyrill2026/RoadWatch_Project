@@ -1,0 +1,90 @@
+
+name: mobile
+description: "RoadWatch - AI-Powered Pothole Detection and Monitoring System"
+
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.0
+
+
+# ============================================================
+# DEPENDENCIES
+# ============================================================
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+
+  # Networking and Backend
+  http: ^1.6.0
+
+  # GPS Location
+  geolocator: ^14.0.3
+
+  # Camera
+  camera: ^0.12.1
+
+  # AI Model Inference
+  flutter_onnxruntime: ^1.8.4
+
+  # Image Processing
+  image: ^4.9.2
+
+  # Audio Alerts
+  audioplayers: ^6.8.1
+
+  # Offline Storage
+  shared_preferences: ^2.5.5
+
+  # Automatic Backend Discovery
+  bonsoir: ^7.1.5
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
+
+
+# ============================================================
+# DEVELOPMENT DEPENDENCIES
+# ============================================================
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+  # RoadWatch Application Launcher Icon
+  flutter_launcher_icons: ^0.14.4
+
+
+# ============================================================
+# FLUTTER CONFIGURATION
+# ============================================================
+
+flutter:
+  uses-material-design: true
+
+  assets:
+
+    # YOLO ONNX Pothole Detection Model
+    - assets/models/roadwatch_model.onnx
+
+    # Pothole Detection Audio Alert
+    - assets/audio/mixkit-double-beep-tone-alert-2868.wav
+
+
+# ============================================================
+# ROADWATCH OFFICIAL APPLICATION ICON
+# ============================================================
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+
+  image_path: "assets/icons/roadwatch_icon.png"
+
+  remove_alpha_ios: true

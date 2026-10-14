@@ -1,0 +1,313 @@
+
+/* ============================================================
+   ROADWATCH — SIDEBAR
+============================================================ */
+
+/* SIDEBAR CONTAINER */
+
+.sidebar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: var(--sidebar-width);
+    height: 100vh;
+
+    z-index: 1000;
+    overflow: hidden;
+}
+
+
+/* ============================================================
+   SIDEBAR PANEL
+============================================================ */
+
+.sidebar {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    box-sizing: border-box;
+
+    padding: var(--space-lg);
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(15, 23, 42, 0.96),
+            rgba(9, 15, 28, 0.98)
+        );
+
+    border-right:
+        1px solid var(--border-color);
+
+    backdrop-filter: var(--glass-blur);
+
+    box-shadow: var(--shadow-large);
+
+    overflow: hidden;
+}
+
+
+/* ============================================================
+   OFFICIAL ROADWATCH LOGO
+============================================================ */
+
+#sidebar-container .sidebar-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    max-width: 100%;
+
+    flex: 0 0 auto;
+
+    box-sizing: border-box;
+
+    padding: 8px 4px 18px;
+
+    margin: 0;
+
+    border-bottom:
+        1px solid var(--border-color);
+
+    overflow: hidden;
+}
+
+
+/* LOGO IMAGE */
+
+#sidebar-container .sidebar-brand img.roadwatch-logo {
+    display: block;
+
+    width: 100%;
+    max-width: 190px;
+
+    height: auto;
+    max-height: 175px;
+
+    min-width: 0;
+
+    object-fit: contain;
+
+    margin: 0;
+    padding: 0;
+
+    flex: 0 1 auto;
+}
+
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+
+.sidebar-navigation {
+    flex: 1 1 auto;
+
+    min-height: 0;
+
+    padding-top: var(--space-lg);
+
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+
+/* NAVIGATION SECTIONS */
+
+.nav-section {
+    margin-bottom: var(--space-xl);
+}
+
+.nav-section-title {
+    display: block;
+
+    margin-bottom: 10px;
+    padding-left: 10px;
+
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 0.12em;
+
+    color: var(--text-dark);
+}
+
+
+/* ============================================================
+   NAVIGATION ITEMS
+============================================================ */
+
+.nav-item {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    padding: 11px 12px;
+    margin-bottom: 5px;
+
+    border-radius: var(--radius-small);
+
+    color: var(--text-secondary);
+
+    transition:
+        transform var(--transition-normal),
+        background var(--transition-normal),
+        color var(--transition-normal);
+}
+
+
+/* NAVIGATION HOVER */
+
+.nav-item:hover {
+    transform: translateX(3px);
+
+    background:
+        rgba(255, 255, 255, 0.05);
+
+    color: var(--text-primary);
+}
+
+
+/* ACTIVE NAVIGATION */
+
+.nav-item.active {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(37, 99, 235, 0.20),
+            rgba(37, 99, 235, 0.06)
+        );
+
+    color: var(--text-primary);
+}
+
+
+/* ACTIVE INDICATOR */
+
+.nav-item.active::before {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 25%;
+
+    width: 3px;
+    height: 50%;
+
+    border-radius: 5px;
+
+    background: var(--color-primary-light);
+}
+
+
+/* ============================================================
+   NAVIGATION ICONS AND LABELS
+============================================================ */
+
+.nav-icon {
+    width: 22px;
+
+    flex-shrink: 0;
+
+    text-align: center;
+
+    font-size: 16px;
+
+    color: var(--text-muted);
+}
+
+.nav-item.active .nav-icon {
+    color: var(--color-primary-light);
+}
+
+.nav-label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+
+/* ============================================================
+   SIDEBAR SYSTEM STATUS
+============================================================ */
+
+.sidebar-status {
+    flex: 0 0 auto;
+
+    padding-top: var(--space-md);
+
+    border-top:
+        1px solid var(--border-color);
+}
+
+
+/* STATUS INDICATOR */
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+
+/* STATUS DESCRIPTION */
+
+.sidebar-status small {
+    display: block;
+
+    margin-top: 5px;
+    padding-left: 17px;
+
+    font-size: 10px;
+
+    color: var(--text-muted);
+}
+
+
+/* ============================================================
+   STATUS DOT
+============================================================ */
+
+.status-dot {
+    width: 7px;
+    height: 7px;
+
+    display: inline-block;
+
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: var(--color-success);
+
+    box-shadow:
+        0 0 10px rgba(22, 163, 74, 0.65);
+}
+
+
+/* ============================================================
+   ROADWATCH LOGO — FINAL SIZE PROTECTION
+============================================================ */
+
+#sidebar-container .sidebar-brand > .roadwatch-logo {
+    width: 100%;
+    max-width: 190px;
+
+    height: auto;
+    max-height: 175px;
+
+    object-fit: contain;
+
+    display: block;
+}

@@ -1,0 +1,303 @@
+<!-- ============================================================
+     ROADWATCH — ACTIVITY
+     File: components/activity.html
+     Production Scope: Pothole Detection
+============================================================ -->
+
+<div class="content-container activity-page">
+
+    <!-- ========================================================
+         PAGE HEADER
+    ========================================================= -->
+
+    <section class="activity-page-header">
+
+        <div class="activity-heading-copy">
+
+            <span class="section-eyebrow">
+                POTHOLE ACTIVITY
+            </span>
+
+            <h1>
+                Activity
+            </h1>
+
+            <p>
+                Monitor recent RoadWatch pothole detection events
+                and system activity in real time.
+            </p>
+
+        </div>
+
+
+        <div class="activity-live-status">
+
+            <span class="activity-live-dot"></span>
+
+            <span>
+                LIVE DATA
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         ACTIVITY SUMMARY
+    ========================================================= -->
+
+    <section class="activity-summary-grid">
+
+        <!-- TOTAL EVENTS -->
+
+        <div class="dashboard-card activity-summary-card">
+
+            <div class="activity-summary-top">
+
+                <span class="card-eyebrow">
+                    TOTAL EVENTS
+                </span>
+
+                <span
+                    class="activity-summary-icon"
+                    aria-hidden="true"
+                >
+                    ◉
+                </span>
+
+            </div>
+
+
+            <strong id="activity-total">
+                --
+            </strong>
+
+
+            <span class="activity-summary-description">
+                Recorded pothole detection events
+            </span>
+
+        </div>
+
+
+        <!-- TODAY -->
+
+        <div class="dashboard-card activity-summary-card">
+
+            <div class="activity-summary-top">
+
+                <span class="card-eyebrow">
+                    TODAY
+                </span>
+
+                <span
+                    class="activity-summary-icon"
+                    aria-hidden="true"
+                >
+                    ◷
+                </span>
+
+            </div>
+
+
+            <strong id="activity-today">
+                --
+            </strong>
+
+
+            <span class="activity-summary-description">
+                Potholes recorded today
+            </span>
+
+        </div>
+
+
+        <!-- LATEST EVENT -->
+
+        <div class="dashboard-card activity-summary-card">
+
+            <div class="activity-summary-top">
+
+                <span class="card-eyebrow">
+                    LATEST EVENT
+                </span>
+
+                <span
+                    class="activity-summary-icon"
+                    aria-hidden="true"
+                >
+                    ↻
+                </span>
+
+            </div>
+
+
+            <strong id="activity-latest">
+                --
+            </strong>
+
+
+            <span class="activity-summary-description">
+                Most recent pothole detection
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         ACTIVITY TIMELINE
+    ========================================================= -->
+
+    <section class="dashboard-card activity-timeline-card">
+
+        <div class="dashboard-card-header activity-timeline-header">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    POTHOLE TIMELINE
+                </span>
+
+                <h2>
+                    Recent Activity
+                </h2>
+
+                <p class="activity-section-description">
+                    Latest pothole detection events received by RoadWatch.
+                </p>
+
+            </div>
+
+
+            <button
+                id="activity-refresh"
+                class="activity-refresh-button"
+                type="button"
+            >
+
+                <span
+                    class="activity-refresh-icon"
+                    aria-hidden="true"
+                >
+                    ↻
+                </span>
+
+                <span class="activity-refresh-label">
+                    Refresh
+                </span>
+
+            </button>
+
+        </div>
+
+
+        <div
+            id="activity-timeline"
+            class="activity-timeline"
+        >
+
+            <div class="activity-loading">
+
+                <div class="loader-spinner"></div>
+
+                <span>
+                    Loading pothole activity...
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         ACTIVITY INFORMATION
+    ========================================================= -->
+
+    <section class="dashboard-card activity-info-card">
+
+        <div class="dashboard-card-header">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    ACTIVITY SOURCE
+                </span>
+
+                <h2>
+                    System Event Information
+                </h2>
+
+                <p class="activity-section-description">
+                    Services contributing pothole detection data
+                    to the RoadWatch monitoring system.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="activity-info-grid">
+
+            <div class="activity-info-item">
+
+                <span>
+                    DATA SOURCE
+                </span>
+
+                <strong>
+                    PostgreSQL
+                </strong>
+
+            </div>
+
+
+            <div class="activity-info-item">
+
+                <span>
+                    API SERVICE
+                </span>
+
+                <strong>
+                    FastAPI
+                </strong>
+
+            </div>
+
+
+            <div class="activity-info-item">
+
+                <span>
+                    EVENT TYPE
+                </span>
+
+                <strong>
+                    Pothole Detection
+                </strong>
+
+            </div>
+
+
+            <div class="activity-info-item">
+
+                <span>
+                    LOCATION
+                </span>
+
+                <strong>
+                    GPS Coordinates
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+

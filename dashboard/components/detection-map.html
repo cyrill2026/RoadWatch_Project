@@ -1,0 +1,330 @@
+<!-- ============================================================
+     ROADWATCH — POTHOLE DETECTION MAP
+     File: components/detection-map.html
+     Production Scope: Pothole Detection
+============================================================ -->
+
+<div class="content-container detection-map-page">
+
+    <!-- ======================================================
+         PAGE HEADER
+    ======================================================= -->
+
+    <section class="map-page-header">
+
+        <div>
+
+            <span class="section-eyebrow">
+                GEOSPATIAL MONITORING
+            </span>
+
+            <h1>
+                Pothole Detection Map
+            </h1>
+
+            <p>
+                View recorded pothole detections based on
+                their GPS coordinates.
+            </p>
+
+        </div>
+
+
+        <div class="map-summary">
+
+            <div class="map-summary-icon">
+                ◉
+            </div>
+
+            <div>
+
+                <strong id="map-detection-count">
+                    --
+                </strong>
+
+                <span>
+                    potholes mapped
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         MAP TOOLBAR
+    ======================================================= -->
+
+    <section class="map-toolbar dashboard-card">
+
+        <div class="map-filter-group">
+
+            <span class="filter-label">
+                DETECTION TYPE
+            </span>
+
+            <!--
+                The selector is intentionally retained so the
+                existing map.js remains compatible during this
+                step. RoadWatch production scope is Pothole only.
+            -->
+
+            <select
+                id="damage-type-filter"
+                class="map-filter"
+            >
+
+                <option value="Pothole">
+                    Potholes
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="map-filter-group">
+            <label for="verification-status-filter" class="filter-label">STATUS</label>
+            <select id="verification-status-filter" class="map-filter">
+                <option value="All">All statuses</option>
+                <option value="Unverified">Unverified</option>
+                <option value="Verified">Verified</option>
+                <option value="Resolved">Resolved</option>
+            </select>
+        </div>
+
+        <button
+            id="fit-all-markers"
+            class="map-control-button"
+            type="button"
+        >
+            ◎ Fit All Potholes
+        </button>
+
+    </section>
+
+
+    <!-- ======================================================
+         MAP
+    ======================================================= -->
+
+    <section class="map-container-card dashboard-card">
+
+        <div
+            id="roadwatch-map"
+            class="roadwatch-map"
+        ></div>
+
+
+        <div
+            id="map-loading"
+            class="map-loading"
+        >
+
+            <div class="map-loader-spinner"></div>
+
+            <span>
+                Loading pothole detection map...
+            </span>
+
+        </div>
+
+
+        <div
+            id="map-empty"
+            class="map-empty hidden"
+        >
+
+            <div class="map-empty-icon">
+                ◉
+            </div>
+
+            <strong>
+                No pothole detections available
+            </strong>
+
+            <span>
+                Pothole records with GPS coordinates
+                will appear here.
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         MAP LEGEND
+    ======================================================= -->
+
+    <section class="map-legend dashboard-card">
+
+        <div class="dashboard-card-header">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    LEGEND
+                </span>
+
+                <h2>
+                    Detection Classification
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="legend-items">
+
+            <div class="legend-item">
+
+                <span
+                    class="legend-marker pothole-marker"
+                ></span>
+
+                <span>
+                    Pothole
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================================
+         SELECTED DETECTION
+    ======================================================= -->
+
+    <section
+        id="selected-detection"
+        class="dashboard-card selected-detection-card hidden"
+    >
+
+        <div class="dashboard-card-header">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    SELECTED POTHOLE
+                </span>
+
+                <h2>
+                    Detection Details
+                </h2>
+
+            </div>
+
+
+            <div class="selected-detection-actions">
+                <button
+                    id="delete-detection"
+                    class="card-action selected-delete-action"
+                    type="button"
+                    title="Delete selected false detection"
+                >
+                    Delete
+                </button>
+
+                <button
+                    id="close-detection-details"
+                class="card-action"
+                type="button"
+            >
+                Close
+                </button>
+            </div>
+
+        </div>
+
+
+        <div class="selected-detection-grid">
+
+            <div class="selected-detail">
+
+                <span>
+                    DETECTION TYPE
+                </span>
+
+                <strong id="selected-damage-type">
+                    Pothole
+                </strong>
+
+            </div>
+
+
+            <div class="selected-detail">
+
+                <span>
+                    CONFIDENCE
+                </span>
+
+                <strong id="selected-confidence">
+                    --
+                </strong>
+
+            </div>
+
+
+            <div class="selected-detail">
+
+                <span>
+                    LATITUDE
+                </span>
+
+                <strong id="selected-latitude">
+                    --
+                </strong>
+
+            </div>
+
+
+            <div class="selected-detail">
+
+                <span>
+                    LONGITUDE
+                </span>
+
+                <strong id="selected-longitude">
+                    --
+                </strong>
+
+            </div>
+
+
+            <div class="selected-detail">
+
+                <span>
+                    DETECTED AT
+                </span>
+
+                <strong id="selected-time">
+                    --
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="verification-editor">
+            <label for="selected-verification-status" class="filter-label">VERIFICATION STATUS</label>
+            <div class="verification-editor-controls">
+                <select id="selected-verification-status" class="map-filter">
+                    <option value="Unverified">Unverified</option>
+                    <option value="Verified">Verified</option>
+                    <option value="Resolved">Resolved</option>
+                </select>
+                <button id="save-verification-status" type="button" class="map-control-button">Save Status</button>
+            </div>
+            <span id="verification-status-message" class="verification-message" role="status" aria-live="polite"></span>
+        </div>
+
+    </section>
+
+</div>
+

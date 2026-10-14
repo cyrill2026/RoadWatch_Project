@@ -1,0 +1,1105 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:camera/camera.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:image/image.dart' as img;
+
+import '../models/detection_model.dart';
+import '../services/api_service.dart';
+import '../services/audio_service.dart';
+import '../services/camera_service.dart';
+import '../services/gps_service.dart';
+import '../services/onnx_service.dart';
+import '../widgets/camera_view.dart';
+import '../widgets/detection_list.dart';
+import '../widgets/gps_status.dart';
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final CameraService cameraService = CameraService();
+
+  final OnnxService onnxService = OnnxService();
+
+  final AudioService audioService = AudioService();
+
+  StreamSubscription<Position>? gpsSubscription;
+
+  bool isCameraReady = false;
+  bool isModelLoaded = false;
+  bool isDetecting = false;
+  bool isLiveDetection = false;
+  bool isProcessingStreamFrame = false;
+
+  CameraImage? latestCameraImage;
+
+  String status = 'Starting RoadWatch...';
+
+  String locationStatus = 'Location not loaded';
+
+  String modelStatus = 'YOLO model not loaded';
+
+  double? latitude;
+  double? longitude;
+
+  List<DetectionModel> detections = [];
+
+  List<OnnxDetection> currentDetections = [];
+
+  DateTime? lastAlertTime;
+
+  // ============================================================
+  // LIVE DETECTION PERFORMANCE CONTROL
+  // ============================================================
+
+  // Minimum time between completed live YOLO processing cycles.
+  //
+  // This does NOT change the YOLO model.
+  // It only prevents the phone from immediately starting
+  // another expensive inference as soon as the previous one ends.
+  static const Duration liveInferenceInterval = Duration(milliseconds: 1500);
+
+  DateTime? lastStreamInferenceTime;
+
+  static const Duration alertCooldown = Duration(seconds: 3);
+
+  @override
+  void initState() {
+    super.initState();
+
+    initializeRoadWatch();
+  }
+
+  Future<void> initializeRoadWatch() async {
+    await initializeCamera();
+    await initializeModel();
+  }
+
+  // ============================================================
+  // CAMERA
+  // ============================================================
+
+  Future<void> initializeCamera() async {
+    try {
+      await cameraService.initialize();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        isCameraReady = true;
+        status = 'Camera ready';
+      });
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        status = 'Camera error: $e';
+      });
+    }
+  }
+
+  // ============================================================
+  // YOLO MODEL
+  // ============================================================
+
+  Future<void> initializeModel() async {
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      modelStatus = 'Loading YOLO model...';
+
+      status = 'Loading YOLO model...';
+    });
+
+    try {
+      await onnxService.loadModel();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        isModelLoaded = true;
+
+        modelStatus = 'YOLO model loaded successfully';
+
+        status = 'RoadWatch ready';
+      });
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        modelStatus = 'YOLO model error: $e';
+
+        status = 'Model loading failed';
+      });
+    }
+  }
+
+  // ============================================================
+  // AUDIO ALERT
+  // ============================================================
+
+  void playDetectionAlert() {
+    final now = DateTime.now();
+
+    if (lastAlertTime != null &&
+        now.difference(lastAlertTime!) < alertCooldown) {
+      return;
+    }
+
+    lastAlertTime = now;
+
+    unawaited(audioService.playRoadDamageAlert());
+  }
+
+  // ============================================================
+  // GPS TRACKING
+  // ============================================================
+
+  Future<void> startGpsTracking() async {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+
+    if (!serviceEnabled) {
+      throw Exception(
+        'Location services are disabled. '
+        'Please turn on Location and try again.',
+      );
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+
+      if (permission == LocationPermission.denied) {
+        throw Exception('Location permission denied.');
+      }
+    }
+
+    if (permission == LocationPermission.deniedForever) {
+      await Geolocator.openAppSettings();
+
+      throw Exception(
+        'Location permission is permanently denied. '
+        'Please enable location permission in app settings.',
+      );
+    }
+
+    await gpsSubscription?.cancel();
+
+    gpsSubscription = null;
+
+    final initialPosition = await GpsService.getCurrentLocation();
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      latitude = initialPosition.latitude;
+
+      longitude = initialPosition.longitude;
+
+      locationStatus =
+          'Latitude: '
+          '${initialPosition.latitude}\n'
+          'Longitude: '
+          '${initialPosition.longitude}';
+    });
+
+    gpsSubscription =
+        Geolocator.getPositionStream(
+          locationSettings: AndroidSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 1,
+            intervalDuration: const Duration(seconds: 1),
+            forceLocationManager: false,
+          ),
+        ).listen(
+          (Position position) {
+            if (!mounted) {
+              return;
+            }
+
+            setState(() {
+              latitude = position.latitude;
+
+              longitude = position.longitude;
+
+              locationStatus =
+                  'Latitude: '
+                  '${position.latitude}\n'
+                  'Longitude: '
+                  '${position.longitude}';
+            });
+          },
+          onError: (error) {
+            if (!mounted) {
+              return;
+            }
+
+            setState(() {
+              locationStatus =
+                  'GPS tracking error: '
+                  '$error';
+            });
+          },
+        );
+  }
+
+  Future<void> stopGpsTracking() async {
+    await gpsSubscription?.cancel();
+
+    gpsSubscription = null;
+  }
+
+  // ============================================================
+  // SINGLE DETECTION
+  // ============================================================
+
+  Future<void> runSingleDetection() async {
+    if (!isCameraReady || cameraService.controller == null) {
+      if (mounted) {
+        setState(() {
+          status = 'Camera is not ready.';
+        });
+      }
+
+      return;
+    }
+
+    if (!isModelLoaded) {
+      if (mounted) {
+        setState(() {
+          status = 'YOLO model is not loaded.';
+        });
+      }
+
+      return;
+    }
+
+    if (isDetecting) {
+      return;
+    }
+
+    setState(() {
+      isDetecting = true;
+
+      status = 'Capturing camera frame...';
+
+      currentDetections = [];
+    });
+
+    final totalStopwatch = Stopwatch()..start();
+
+    try {
+      final captureStopwatch = Stopwatch()..start();
+
+      final image = await cameraService.controller!.takePicture();
+
+      captureStopwatch.stop();
+
+      final readStopwatch = Stopwatch()..start();
+
+      final imageBytes = await image.readAsBytes();
+
+      readStopwatch.stop();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        status = 'Running YOLO inference...';
+      });
+
+      final results = await onnxService.detectFromJpeg(imageBytes);
+
+      totalStopwatch.stop();
+
+      debugPrint(
+        '========== ROADWATCH SINGLE DETECTION ==========\n'
+        'Camera capture: '
+        '${(captureStopwatch.elapsedMicroseconds / 1000).toStringAsFixed(1)} ms\n'
+        'Image read:     '
+        '${(readStopwatch.elapsedMicroseconds / 1000).toStringAsFixed(1)} ms\n'
+        'YOLO pipeline:  '
+        '${onnxService.lastPerformance?.totalMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+        'TOTAL cycle:    '
+        '${(totalStopwatch.elapsedMicroseconds / 1000).toStringAsFixed(1)} ms\n'
+        '================================================',
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      if (results.isNotEmpty) {
+        playDetectionAlert();
+      }
+
+      setState(() {
+        currentDetections = results;
+
+        isDetecting = false;
+
+        if (results.isEmpty) {
+          status = 'No road damage detected.';
+        } else {
+          status =
+              'Detected '
+              '${results.length} object(s).';
+        }
+      });
+    } catch (e) {
+      totalStopwatch.stop();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        isDetecting = false;
+
+        status = 'Detection error: $e';
+      });
+    }
+  }
+
+  // ============================================================
+  // START LIVE DETECTION
+  // ============================================================
+
+  Future<void> startLiveDetection() async {
+    if (!isCameraReady || cameraService.controller == null) {
+      if (mounted) {
+        setState(() {
+          status = 'Camera is not ready.';
+        });
+      }
+
+      return;
+    }
+
+    if (!isModelLoaded) {
+      if (mounted) {
+        setState(() {
+          status = 'YOLO model is not loaded.';
+        });
+      }
+
+      return;
+    }
+
+    if (isLiveDetection) {
+      return;
+    }
+
+    setState(() {
+      isLiveDetection = true;
+
+      locationStatus = 'Starting GPS tracking...';
+
+      status = 'Starting Live Detection...';
+    });
+
+    try {
+      await startGpsTracking();
+
+      if (!mounted) {
+        return;
+      }
+
+      latestCameraImage = null;
+
+      isProcessingStreamFrame = false;
+
+      lastStreamInferenceTime = null;
+
+      await cameraService.startImageStream(handleCameraImage);
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        status = 'Live YOLO detection started.';
+      });
+    } catch (e) {
+      await cameraService.stopImageStream();
+
+      await stopGpsTracking();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        isLiveDetection = false;
+
+        locationStatus = 'Location error: $e';
+
+        status = 'Cannot start live detection: $e';
+      });
+    }
+  }
+
+  // ============================================================
+  // STOP LIVE DETECTION
+  // ============================================================
+
+  Future<void> stopLiveDetection() async {
+    await cameraService.stopImageStream();
+
+    await stopGpsTracking();
+
+    latestCameraImage = null;
+
+    isProcessingStreamFrame = false;
+
+    lastStreamInferenceTime = null;
+
+    if (!mounted) {
+      return;
+    }
+
+    setState(() {
+      isLiveDetection = false;
+
+      isDetecting = false;
+
+      currentDetections = [];
+
+      status = 'Live YOLO detection stopped.';
+    });
+  }
+
+  // ============================================================
+  // CAMERA IMAGE STREAM
+  // ============================================================
+
+  void handleCameraImage(CameraImage image) {
+    if (!isLiveDetection) {
+      return;
+    }
+
+    // Always keep only the newest camera frame.
+    //
+    // Older frames are intentionally discarded because YOLO
+    // cannot process the camera stream at camera FPS.
+    latestCameraImage = image;
+
+    if (isProcessingStreamFrame) {
+      return;
+    }
+
+    unawaited(processLatestCameraImage());
+  }
+
+  // ============================================================
+  // PROCESS LATEST STREAM FRAME
+  // ============================================================
+
+  Future<void> processLatestCameraImage() async {
+    if (isProcessingStreamFrame) {
+      return;
+    }
+
+    isProcessingStreamFrame = true;
+
+    try {
+      while (isLiveDetection) {
+        // --------------------------------------------------------
+        // LIVE INFERENCE THROTTLING
+        // --------------------------------------------------------
+        //
+        // Do not immediately start another YOLO inference after
+        // the previous one finishes.
+        //
+        // This gives Flutter and the camera preview some breathing
+        // room and prevents the CPU from being continuously loaded.
+        // --------------------------------------------------------
+
+        if (lastStreamInferenceTime != null) {
+          final elapsed = DateTime.now().difference(lastStreamInferenceTime!);
+
+          if (elapsed < liveInferenceInterval) {
+            final remaining = liveInferenceInterval - elapsed;
+
+            await Future<void>.delayed(remaining);
+
+            if (!isLiveDetection) {
+              break;
+            }
+          }
+        }
+
+        // Get the newest available frame only.
+        final image = latestCameraImage;
+
+        if (image == null) {
+          break;
+        }
+
+        // Remove the selected frame from the waiting slot.
+        //
+        // Any new camera frames arriving while YOLO is processing
+        // will replace this slot with a newer frame.
+        latestCameraImage = null;
+
+        // Record when this inference cycle starts.
+        lastStreamInferenceTime = DateTime.now();
+
+        final totalStopwatch = Stopwatch()..start();
+
+        try {
+          final conversionStopwatch = Stopwatch()..start();
+
+          final rgbImage = convertCameraImageToImage(image);
+
+          conversionStopwatch.stop();
+
+          if (!isLiveDetection) {
+            break;
+          }
+
+          // ======================================================
+          // IMPORTANT:
+          //
+          // This is the SAME trained YOLO model.
+          //
+          // We are only controlling WHEN it is called.
+          // ======================================================
+
+          final results = await onnxService.detectFromImage(rgbImage);
+
+          totalStopwatch.stop();
+
+          debugPrint(
+            '========== ROADWATCH LIVE STREAM FRAME ==========\n'
+            'Camera source:  Continuous Image Stream\n'
+            'YUV → RGB:      '
+            '${(conversionStopwatch.elapsedMicroseconds / 1000).toStringAsFixed(1)} ms\n'
+            'Decode:         '
+            '${onnxService.lastPerformance?.decodeMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+            'Resize:         '
+            '${onnxService.lastPerformance?.resizeMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+            'Tensor:         '
+            '${onnxService.lastPerformance?.tensorMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+            'Inference:      '
+            '${onnxService.lastPerformance?.inferenceMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+            'Parsing:        '
+            '${onnxService.lastPerformance?.parsingMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+            'NMS:            '
+            '${onnxService.lastPerformance?.nmsMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+            'YOLO pipeline:  '
+            '${onnxService.lastPerformance?.totalMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+            'TOTAL cycle:    '
+            '${(totalStopwatch.elapsedMicroseconds / 1000).toStringAsFixed(1)} ms\n'
+            'Detections:     '
+            '${results.length}\n'
+            '=================================================',
+          );
+
+          if (!mounted || !isLiveDetection) {
+            break;
+          }
+
+          if (results.isNotEmpty) {
+            playDetectionAlert();
+          }
+
+          setState(() {
+            currentDetections = results;
+
+            if (results.isEmpty) {
+              status =
+                  'Live detection: '
+                  'No road damage.';
+            } else {
+              status =
+                  'Live detection: '
+                  'Detected '
+                  '${results.length} object(s).';
+            }
+          });
+        } catch (e) {
+          totalStopwatch.stop();
+
+          if (!mounted || !isLiveDetection) {
+            break;
+          }
+
+          debugPrint(
+            'RoadWatch stream frame error: '
+            '$e',
+          );
+
+          setState(() {
+            status = 'Live detection error: $e';
+          });
+        }
+      }
+    } finally {
+      isProcessingStreamFrame = false;
+
+      // If a newer frame arrived while processing, process that
+      // newest frame after the normal throttle interval.
+      if (isLiveDetection && latestCameraImage != null) {
+        unawaited(processLatestCameraImage());
+      }
+    }
+  }
+
+  // ============================================================
+  // CAMERA IMAGE → RGB IMAGE
+  //
+  // IMPORTANT:
+  // This stops at RGB.
+  //
+  // We no longer encode the image to JPEG.
+  // ============================================================
+
+  img.Image convertCameraImageToImage(CameraImage cameraImage) {
+    final format = cameraImage.format.group;
+
+    if (format != ImageFormatGroup.yuv420) {
+      throw Exception(
+        'Unsupported camera image format: '
+        '$format',
+      );
+    }
+
+    final width = cameraImage.width;
+
+    final height = cameraImage.height;
+
+    debugPrint(
+      'Camera stream frame: '
+      '${width}x$height | '
+      'format=$format | '
+      'planes=${cameraImage.planes.length}',
+    );
+
+    final image = img.Image(width: width, height: height);
+
+    final yPlane = cameraImage.planes[0];
+
+    final uPlane = cameraImage.planes[1];
+
+    final vPlane = cameraImage.planes[2];
+
+    final yBytes = yPlane.bytes;
+
+    final uBytes = uPlane.bytes;
+
+    final vBytes = vPlane.bytes;
+
+    final yRowStride = yPlane.bytesPerRow;
+
+    final uRowStride = uPlane.bytesPerRow;
+
+    final vRowStride = vPlane.bytesPerRow;
+
+    final uPixelStride = uPlane.bytesPerPixel ?? 1;
+
+    final vPixelStride = vPlane.bytesPerPixel ?? 1;
+
+    for (int y = 0; y < height; y++) {
+      final yRowOffset = y * yRowStride;
+
+      final uvRow = y ~/ 2;
+
+      final uRowOffset = uvRow * uRowStride;
+
+      final vRowOffset = uvRow * vRowStride;
+
+      for (int x = 0; x < width; x++) {
+        final yIndex = yRowOffset + x;
+
+        final uvColumn = x ~/ 2;
+
+        final uIndex = uRowOffset + uvColumn * uPixelStride;
+
+        final vIndex = vRowOffset + uvColumn * vPixelStride;
+
+        final yValue = yBytes[yIndex];
+
+        final uValue = uBytes[uIndex];
+
+        final vValue = vBytes[vIndex];
+
+        final yNormalized = yValue.toDouble();
+
+        final uNormalized = uValue.toDouble() - 128.0;
+
+        final vNormalized = vValue.toDouble() - 128.0;
+
+        final red = yNormalized + 1.402 * vNormalized;
+
+        final green =
+            yNormalized - 0.344136 * uNormalized - 0.714136 * vNormalized;
+
+        final blue = yNormalized + 1.772 * uNormalized;
+
+        final r = red.round().clamp(0, 255);
+
+        final g = green.round().clamp(0, 255);
+
+        final b = blue.round().clamp(0, 255);
+
+        image.setPixelRgb(x, y, r, g, b);
+      }
+    }
+
+    // ==========================================================
+    // CAMERA SENSOR ORIENTATION
+    // ==========================================================
+
+    final sensorOrientation =
+        cameraService.controller!.description.sensorOrientation;
+
+    img.Image orientedImage = image;
+
+    if (sensorOrientation != 0) {
+      orientedImage = img.copyRotate(image, angle: sensorOrientation);
+    }
+
+    debugPrint(
+      'Camera sensor orientation: '
+      '$sensorOrientation° | '
+      'YOLO image: '
+      '${orientedImage.width}x'
+      '${orientedImage.height}',
+    );
+
+    return orientedImage;
+  }
+
+  // ============================================================
+  // SEND DETECTION
+  // ============================================================
+
+  Future<void> sendDetection() async {
+    if (latitude == null || longitude == null) {
+      setState(() {
+        status = 'GPS location is not available.';
+      });
+
+      return;
+    }
+
+    if (currentDetections.isEmpty) {
+      setState(() {
+        status =
+            'No YOLO detection available '
+            'to send.';
+      });
+
+      return;
+    }
+
+    setState(() {
+      status = 'Sending detection...';
+    });
+
+    try {
+      final detection = currentDetections.first;
+
+      final result = await ApiService.createDetection(
+        damageType: detection.className,
+        confidence: detection.confidence,
+        latitude: latitude!,
+        longitude: longitude!,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        status =
+            'Detection saved!\n'
+            'ID: ${result['id']}\n'
+            'Type: ${result['damage_type']}\n'
+            'Confidence: '
+            '${result['confidence']}\n'
+            'Location: '
+            '${result['latitude']}, ${result['longitude']}';
+      });
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        status = 'API error: $e';
+      });
+    }
+  }
+
+  // ============================================================
+  // LOAD DETECTION HISTORY
+  // ============================================================
+
+  Future<void> loadDetections() async {
+    setState(() {
+      status = 'Loading detections...';
+    });
+
+    try {
+      final result = await ApiService.getDetections();
+
+      final loadedDetections = result
+          .map((json) => DetectionModel.fromJson(json))
+          .toList();
+
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        detections = loadedDetections;
+
+        status =
+            'Loaded '
+            '${loadedDetections.length} detections';
+      });
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        status = 'API error: $e';
+      });
+    }
+  }
+
+  // ============================================================
+  // YOLO RESULT DISPLAY
+  // ============================================================
+
+  Widget buildDetectionResults() {
+    if (currentDetections.isEmpty) {
+      return const Card(
+        margin: EdgeInsets.symmetric(horizontal: 16),
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Text('No YOLO detections yet.', textAlign: TextAlign.center),
+        ),
+      );
+    }
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'YOLO Detection Results',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+
+            const SizedBox(height: 12),
+
+            ...currentDetections.map((detection) {
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+
+                leading: Icon(
+                  Icons.warning_amber_rounded,
+                  color: isLiveDetection ? Colors.red : null,
+                ),
+
+                title: Text(detection.className),
+
+                subtitle: Text(
+                  'Confidence: '
+                  '${(detection.confidence * 100).toStringAsFixed(1)}%',
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ============================================================
+  // DISPOSE
+  // ============================================================
+
+  @override
+  void dispose() {
+    liveDetectionCleanup();
+
+    cameraService.dispose();
+
+    onnxService.dispose();
+
+    audioService.dispose();
+
+    super.dispose();
+  }
+
+  void liveDetectionCleanup() {
+    unawaited(cameraService.stopImageStream());
+
+    unawaited(stopGpsTracking());
+
+    latestCameraImage = null;
+
+    isProcessingStreamFrame = false;
+
+    lastStreamInferenceTime = null;
+  }
+
+  // ============================================================
+  // UI
+  // ============================================================
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('RoadWatch')),
+
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            SizedBox(
+              width: double.infinity,
+              height: 300,
+              child: isCameraReady && cameraService.controller != null
+                  ? CameraView(
+                      controller: cameraService.controller!,
+                      detections: currentDetections,
+                    )
+                  : const Center(child: CircularProgressIndicator()),
+            ),
+
+            const SizedBox(height: 20),
+
+            Card(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Icon(
+                      isModelLoaded ? Icons.check_circle : Icons.memory,
+                      color: isModelLoaded ? Colors.green : null,
+                    ),
+
+                    const SizedBox(width: 12),
+
+                    Expanded(child: Text(modelStatus)),
+                  ],
+                ),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            GpsStatus(locationStatus: locationStatus),
+
+            const SizedBox(height: 20),
+
+            ElevatedButton.icon(
+              onPressed: isDetecting || isLiveDetection
+                  ? null
+                  : runSingleDetection,
+
+              icon: isDetecting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.camera),
+
+              label: const Text('Run Detection'),
+            ),
+
+            const SizedBox(height: 10),
+
+            ElevatedButton.icon(
+              onPressed: isLiveDetection
+                  ? stopLiveDetection
+                  : startLiveDetection,
+
+              icon: Icon(isLiveDetection ? Icons.stop : Icons.play_arrow),
+
+              label: Text(
+                isLiveDetection
+                    ? 'Stop Live Detection'
+                    : 'Start Live Detection',
+              ),
+            ),
+
+            const SizedBox(height: 10),
+
+            ElevatedButton.icon(
+              onPressed: sendDetection,
+
+              icon: const Icon(Icons.cloud_upload),
+
+              label: const Text('Save Detection'),
+            ),
+
+            const SizedBox(height: 10),
+
+            OutlinedButton.icon(
+              onPressed: loadDetections,
+
+              icon: const Icon(Icons.history),
+
+              label: const Text('Load Detection History'),
+            ),
+
+            const SizedBox(height: 20),
+
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+
+              child: Text(
+                status,
+
+                textAlign: TextAlign.center,
+
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
+            ),
+
+            const SizedBox(height: 20),
+
+            buildDetectionResults(),
+
+            const SizedBox(height: 20),
+
+            DetectionList(detections: detections),
+
+            const SizedBox(height: 30),
+          ],
+        ),
+      ),
+    );
+  }
+}

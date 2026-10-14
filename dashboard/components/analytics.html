@@ -1,0 +1,470 @@
+<!-- ============================================================
+     ROADWATCH — ANALYTICS
+     File: components/analytics.html
+     Production Scope: Pothole Detection
+============================================================ -->
+
+<div class="content-container analytics-page">
+
+
+    <!-- ========================================================
+         PAGE HEADER
+    ========================================================= -->
+
+    <section class="analytics-page-header">
+
+        <div>
+
+            <span class="section-eyebrow">
+                POTHOLE DATA ANALYSIS
+            </span>
+
+            <h1>
+                Analytics
+            </h1>
+
+            <p>
+                Analyze RoadWatch pothole detection activity,
+                confidence levels, and detection patterns.
+            </p>
+
+        </div>
+
+
+        <div class="analytics-report-actions" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <button id="export-pothole-pdf" type="button" class="map-control-button" style="font-size:12px;padding:11px 16px;">Export PDF</button>
+            <span id="analytics-export-message" role="status" aria-live="polite" style="font-size:12px;color:var(--text-secondary);"></span>
+        </div>
+
+        <div class="analytics-header-status">
+
+            <span class="analytics-status-dot"></span>
+
+            <span>
+                Live Pothole Data
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         KEY METRICS
+    ========================================================= -->
+
+    <section class="analytics-metrics-grid">
+
+
+        <!-- TOTAL POTHOLE DETECTIONS -->
+
+        <div class="dashboard-card analytics-metric-card">
+
+            <div class="analytics-metric-top">
+
+                <span class="card-eyebrow">
+                    TOTAL DETECTIONS
+                </span>
+
+                <span class="analytics-metric-icon">
+                    ◉
+                </span>
+
+            </div>
+
+
+            <strong id="analytics-total">
+                --
+            </strong>
+
+
+            <span class="metric-description">
+                Recorded pothole detection events
+            </span>
+
+        </div>
+
+
+        <!-- AVERAGE CONFIDENCE -->
+
+        <div class="dashboard-card analytics-metric-card">
+
+            <div class="analytics-metric-top">
+
+                <span class="card-eyebrow">
+                    AVERAGE CONFIDENCE
+                </span>
+
+                <span class="analytics-metric-icon">
+                    %
+                </span>
+
+            </div>
+
+
+            <strong id="analytics-confidence">
+                --
+            </strong>
+
+
+            <span class="metric-description">
+                Average YOLO pothole confidence
+            </span>
+
+        </div>
+
+
+        <!-- DETECTION TARGET -->
+
+        <div class="dashboard-card analytics-metric-card">
+
+            <div class="analytics-metric-top">
+
+                <span class="card-eyebrow">
+                    DETECTION TARGET
+                </span>
+
+                <span class="analytics-metric-icon">
+                    ⚠
+                </span>
+
+            </div>
+
+
+            <strong id="analytics-most-common">
+                --
+            </strong>
+
+
+            <span class="metric-description">
+                Active RoadWatch production target
+            </span>
+
+        </div>
+
+
+        <!-- HIGH CONFIDENCE -->
+
+        <div class="dashboard-card analytics-metric-card">
+
+            <div class="analytics-metric-top">
+
+                <span class="card-eyebrow">
+                    HIGH CONFIDENCE
+                </span>
+
+                <span class="analytics-metric-icon">
+                    ✓
+                </span>
+
+            </div>
+
+
+            <strong id="analytics-high-confidence">
+                --
+            </strong>
+
+
+            <span class="metric-description">
+                Pothole detections at 80% confidence or higher
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         ANALYTICS VISUALS
+    ========================================================= -->
+
+    <section class="analytics-visual-grid">
+
+
+        <!-- ====================================================
+             POTHOLE DETECTION SCOPE
+        ===================================================== -->
+
+        <article class="dashboard-card analytics-chart-card">
+
+            <div class="analytics-card-heading">
+
+                <div>
+
+                    <span class="card-eyebrow">
+                        DETECTION SCOPE
+                    </span>
+
+                    <h2>
+                        Pothole Detection Distribution
+                    </h2>
+
+                    <p>
+                        Distribution of detections within the
+                        finalized RoadWatch production scope.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="analytics-damage-chart-area">
+
+                <div class="analytics-doughnut-wrap">
+
+                    <canvas
+                        id="damage-distribution-chart"
+                    ></canvas>
+
+
+                    <!--
+                        Retained for JavaScript compatibility.
+                        The active Chart.js plugin renders the
+                        center value directly on the chart.
+                    -->
+
+                    <div class="analytics-doughnut-center">
+
+                        <strong id="analytics-classified-total">
+                            --
+                        </strong>
+
+                        <span>
+                            Potholes
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- ====================================================
+             CONFIDENCE DISTRIBUTION
+        ===================================================== -->
+
+        <article class="dashboard-card analytics-chart-card">
+
+            <div class="analytics-card-heading">
+
+                <div>
+
+                    <span class="card-eyebrow">
+                        MODEL CONFIDENCE
+                    </span>
+
+                    <h2>
+                        Pothole Detection Confidence
+                    </h2>
+
+                    <p>
+                        Number of pothole detections grouped
+                        by confidence range.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="analytics-confidence-chart-area">
+
+                <canvas
+                    id="confidence-distribution-chart"
+                ></canvas>
+
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- ========================================================
+         POTHOLE DETECTION SUMMARY
+    ========================================================= -->
+
+    <section class="dashboard-card analytics-breakdown-card">
+
+        <div class="analytics-card-heading">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    DETECTION SUMMARY
+                </span>
+
+                <h2>
+                    Pothole Breakdown
+                </h2>
+
+                <p>
+                    Summary of pothole detections recorded
+                    by the RoadWatch monitoring system.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div
+            id="analytics-breakdown"
+            class="analytics-breakdown"
+        >
+
+            <div class="analytics-loading">
+                Loading pothole analytics...
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         DATA INFORMATION
+    ========================================================= -->
+
+    <section class="dashboard-card analytics-info-card">
+
+        <div class="analytics-card-heading">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    DATA PIPELINE
+                </span>
+
+                <h2>
+                    RoadWatch Pothole Detection Data
+                </h2>
+
+                <p>
+                    Technology stack supporting RoadWatch
+                    pothole detection analytics.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="analytics-info-grid">
+
+
+            <!-- DATABASE -->
+
+            <div class="analytics-info-item">
+
+                <div class="analytics-info-icon">
+                    DB
+                </div>
+
+                <div>
+
+                    <span>
+                        SOURCE
+                    </span>
+
+                    <strong>
+                        PostgreSQL
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- API -->
+
+            <div class="analytics-info-item">
+
+                <div class="analytics-info-icon">
+                    API
+                </div>
+
+                <div>
+
+                    <span>
+                        API
+                    </span>
+
+                    <strong>
+                        FastAPI
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- MODEL -->
+
+            <div class="analytics-info-item">
+
+                <div class="analytics-info-icon">
+                    AI
+                </div>
+
+                <div>
+
+                    <span>
+                        MODEL
+                    </span>
+
+                    <strong>
+                        YOLO
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- GPS -->
+
+            <div class="analytics-info-item">
+
+                <div class="analytics-info-icon">
+                    GPS
+                </div>
+
+                <div>
+
+                    <span>
+                        LOCATION
+                    </span>
+
+                    <strong>
+                        GPS Coordinates
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         FOOTER
+    ========================================================= -->
+
+    <div class="analytics-footer">
+
+        <span class="analytics-footer-dot"></span>
+
+        Analytics synchronized with RoadWatch pothole detection data
+
+    </div>
+
+</div>
+

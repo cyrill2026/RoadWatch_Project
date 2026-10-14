@@ -1,0 +1,58 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+backend/
+.venv/
+venv/
+env/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+build/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
+
+# VS Code
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database backups
+*.backup
+*.dump
+
+# Logs
+*.log
+
+# Temporary archives
+*.zip
+
+# Generated YOLO prediction outputs
+runs/
+
+# Temporary Python files
+*.pyc
+__pycache__/
+
+# Keep AI model files
+!ml/models/best.onnx
+!ml/models/best.pt
+!mobile/assets/models/roadwatch_model.onnx

@@ -1,0 +1,591 @@
+/* ============================================================
+   ROADWATCH — DASHBOARD ANIMATIONS
+============================================================ */
+
+:root {
+    --rw-motion-fast: 160ms;
+    --rw-motion-normal: 260ms;
+    --rw-motion-enter: 460ms;
+    --rw-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* EXISTING ANIMATION NAMES */
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(22, 163, 74, 0);
+    }
+    35% {
+        box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.18);
+    }
+    70% {
+        box-shadow: 0 0 0 8px rgba(22, 163, 74, 0);
+    }
+}
+
+/* PAGE AND PANEL ENTRANCES */
+
+@keyframes rwPageEnter {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes rwPanelEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#page-content.rw-page-enter {
+    animation: rwPageEnter 280ms ease-out;
+}
+
+#page-content .rw-panel-enter {
+    animation:
+        rwPanelEnter
+        var(--rw-motion-enter)
+        var(--rw-motion-ease)
+        var(--rw-enter-delay, 0ms)
+        backwards;
+}
+
+/* Map panels fade without moving their coordinate system. */
+
+#page-content .rw-panel-enter.rw-map-panel {
+    animation-name: rwPageEnter;
+}
+
+/* COMPATIBILITY */
+
+.fade-in {
+    animation: fadeIn 350ms var(--rw-motion-ease) backwards;
+}
+
+.slide-in {
+    animation: slideIn 350ms var(--rw-motion-ease) backwards;
+}
+
+/* SIDEBAR */
+
+#sidebar-container .nav-item {
+    transition:
+        background-color var(--rw-motion-normal) ease,
+        color var(--rw-motion-fast) ease,
+        border-color var(--rw-motion-normal) ease,
+        box-shadow var(--rw-motion-normal) ease;
+}
+
+#sidebar-container .nav-item::before {
+    transition:
+        opacity var(--rw-motion-normal) ease,
+        background-color var(--rw-motion-normal) ease;
+}
+
+/* CARDS */
+
+#page-content :is(
+    .stat-card,
+    .dashboard-card,
+    .quick-action-card
+) {
+    transition:
+        border-color var(--rw-motion-normal) ease,
+        box-shadow var(--rw-motion-normal) ease,
+        background-color var(--rw-motion-normal) ease;
+}
+
+/* Lift only compact cards, not map or chart panels. */
+
+#page-content :is(.stat-card, .quick-action-card) {
+    transition:
+        transform var(--rw-motion-normal) var(--rw-motion-ease),
+        border-color var(--rw-motion-normal) ease,
+        box-shadow var(--rw-motion-normal) ease,
+        background-color var(--rw-motion-normal) ease;
+}
+
+/* BUTTONS */
+
+#page-content button,
+#navbar-container button,
+#sidebar-container button {
+    transition:
+        transform var(--rw-motion-fast) var(--rw-motion-ease),
+        background-color var(--rw-motion-fast) ease,
+        border-color var(--rw-motion-fast) ease,
+        color var(--rw-motion-fast) ease,
+        box-shadow var(--rw-motion-fast) ease;
+}
+
+#page-content button:enabled:active,
+#navbar-container button:enabled:active,
+#sidebar-container button:enabled:active {
+    transform: scale(0.97);
+}
+
+#app :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid #91b4ff;
+    outline-offset: 4px;
+}
+
+/* POINTER HOVER EFFECTS */
+
+@media (hover: hover) and (pointer: fine) {
+    #sidebar-container .nav-item:not(.active):hover {
+        background-color: rgba(80, 125, 255, 0.09);
+    }
+
+    #page-content :is(.stat-card, .quick-action-card):hover {
+        transform: translateY(-3px);
+        border-color: rgba(112, 151, 255, 0.38);
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+    }
+
+    #page-content .dashboard-card:hover {
+        border-color: rgba(112, 151, 255, 0.24);
+    }
+
+    #page-content .quick-action-arrow {
+        transition:
+            transform var(--rw-motion-normal) var(--rw-motion-ease),
+            color var(--rw-motion-normal) ease;
+    }
+
+    #page-content .quick-action-card:hover .quick-action-arrow {
+        transform: translateX(4px);
+        color: #a8c2ff;
+    }
+
+    #page-content .recent-detection-item:hover {
+        background-color: rgba(100, 138, 255, 0.05);
+    }
+}
+
+/* ROWS AND FIELDS */
+
+#page-content .recent-detection-item,
+#page-content tbody tr {
+    transition: background-color var(--rw-motion-fast) ease;
+}
+
+#page-content :is(input, select, textarea) {
+    transition:
+        border-color var(--rw-motion-fast) ease,
+        box-shadow var(--rw-motion-fast) ease,
+        background-color var(--rw-motion-fast) ease;
+}
+
+/* STATUS — A FEW SOFT PULSES, THEN REST */
+
+#app .status-dot {
+    animation: pulse 2400ms ease-out 3;
+}
+
+#app :is(.monitoring-offline, .health-offline) .status-dot {
+    animation: none;
+}
+
+/* LOADING */
+
+#app .loader-spinner {
+    animation: spin 850ms linear infinite;
+}
+
+#app .page-loader {
+    animation: rwPageEnter 220ms ease-out;
+}
+
+#page-content :is(.recent-loading, .snapshot-loading) {
+    animation: rwPageEnter 300ms ease-out;
+}
+
+/* PROGRESS INDICATORS */
+
+#page-content .progress-fill {
+    transition: width 650ms var(--rw-motion-ease);
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+    #app *,
+    #app *::before,
+    #app *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+/* ============================================================
+   ROADWATCH — RICH PERFORMANCE-FRIENDLY BACKGROUND
+============================================================ */
+
+.main-content {
+    position: relative;
+    isolation: isolate;
+}
+
+.main-content > .roadwatch-background {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    user-select: none;
+}
+
+.main-content > #navbar-container,
+.main-content > #page-content {
+    position: relative;
+    z-index: 1;
+}
+
+.main-content > #page-content {
+    background: transparent;
+}
+
+/* Soft atmospheric lighting */
+
+.roadwatch-background__glow {
+    position: absolute;
+    inset: -15%;
+
+    background:
+        radial-gradient(
+            circle at 18% 18%,
+            rgba(37, 99, 235, 0.30),
+            transparent 32%
+        ),
+        radial-gradient(
+            circle at 82% 36%,
+            rgba(6, 182, 212, 0.22),
+            transparent 30%
+        ),
+        radial-gradient(
+            circle at 50% 90%,
+            rgba(79, 70, 229, 0.16),
+            transparent 35%
+        );
+
+    filter: blur(12px);
+    opacity: 0.85;
+    animation: rwGlowDrift 18s ease-in-out infinite alternate;
+}
+
+/* Static road-network grid */
+
+.roadwatch-background__grid {
+    position: absolute;
+    inset: -10%;
+
+    background:
+        linear-gradient(
+            118deg,
+            transparent 0 46%,
+            rgba(96, 165, 250, 0.16) 46.2%,
+            transparent 46.5%
+        ),
+        linear-gradient(
+            72deg,
+            transparent 0 58%,
+            rgba(45, 212, 191, 0.12) 58.2%,
+            transparent 58.5%
+        ),
+        linear-gradient(
+            to right,
+            rgba(96, 165, 250, 0.075) 1px,
+            transparent 1px
+        ),
+        linear-gradient(
+            to bottom,
+            rgba(96, 165, 250, 0.075) 1px,
+            transparent 1px
+        );
+
+    background-size:
+        100% 100%,
+        100% 100%,
+        82px 82px,
+        82px 82px;
+
+    transform:
+        perspective(900px)
+        rotateX(18deg)
+        scale(1.15);
+
+    transform-origin: center top;
+
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        #000 18%,
+        #000 78%,
+        transparent
+    );
+
+    mask-image: linear-gradient(
+        to bottom,
+        transparent,
+        #000 18%,
+        #000 78%,
+        transparent
+    );
+}
+
+/* Scanner beam */
+
+.roadwatch-background::before {
+    content: "";
+
+    position: absolute;
+    top: 80px;
+    right: -230px;
+
+    width: min(780px, 70vw);
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+
+    background:
+        conic-gradient(
+            from 0deg,
+            transparent 0deg 300deg,
+            rgba(56, 189, 248, 0.03) 320deg,
+            rgba(56, 189, 248, 0.26) 350deg,
+            transparent 360deg
+        );
+
+    -webkit-mask-image: radial-gradient(
+        circle,
+        transparent 0 35%,
+        #000 48%,
+        transparent 70%
+    );
+
+    mask-image: radial-gradient(
+        circle,
+        transparent 0 35%,
+        #000 48%,
+        transparent 70%
+    );
+
+    opacity: 0.8;
+    animation: rwScannerSweep 24s linear infinite;
+}
+
+/* Detection radar rings */
+
+.roadwatch-background::after {
+    content: "";
+
+    position: absolute;
+    top: 260px;
+    left: 7%;
+
+    width: 420px;
+    height: 420px;
+
+    border: 1px solid rgba(56, 189, 248, 0.18);
+    border-radius: 50%;
+
+    box-shadow:
+        0 0 0 38px rgba(56, 189, 248, 0.04),
+        0 0 0 78px rgba(56, 189, 248, 0.035),
+        0 0 0 118px rgba(56, 189, 248, 0.025);
+
+    opacity: 0;
+    animation: rwRadarPulse 8s ease-out infinite;
+}
+
+/* Moving road signals */
+
+.roadwatch-background__trail {
+    position: absolute;
+    top: -220px;
+
+    width: 3px;
+    height: 220px;
+
+    border-radius: 999px;
+
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(56, 189, 248, 0.25),
+        rgba(186, 230, 253, 0.95)
+    );
+
+    box-shadow:
+        0 0 14px rgba(56, 189, 248, 0.45);
+
+    opacity: 0;
+    animation: rwTrafficSignal 9s linear infinite;
+}
+
+.roadwatch-background__trail::after {
+    content: "";
+
+    position: absolute;
+    bottom: -2px;
+    left: -3px;
+
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+    background: #e0f2fe;
+
+    box-shadow:
+        0 0 12px #38bdf8,
+        0 0 28px rgba(56, 189, 248, 0.7);
+}
+
+.roadwatch-background__trail--one {
+    left: 14%;
+    animation-delay: -2s;
+}
+
+.roadwatch-background__trail--two {
+    left: 51%;
+
+    background: linear-gradient(
+        to bottom,
+        transparent,
+        rgba(45, 212, 191, 0.25),
+        rgba(153, 246, 228, 0.95)
+    );
+
+    animation-duration: 12s;
+    animation-delay: -8s;
+}
+
+.roadwatch-background__trail--three {
+    left: 87%;
+    animation-duration: 10s;
+    animation-delay: -5s;
+}
+
+/* Keyframes use transform and opacity for smoother rendering */
+
+@keyframes rwGlowDrift {
+    from {
+        transform: translate3d(-2%, -1%, 0) scale(1);
+    }
+
+    to {
+        transform: translate3d(2%, 2%, 0) scale(1.06);
+    }
+}
+
+@keyframes rwScannerSweep {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes rwRadarPulse {
+    0% {
+        transform: scale(0.72);
+        opacity: 0;
+    }
+
+    18% {
+        opacity: 0.75;
+    }
+
+    100% {
+        transform: scale(1.45);
+        opacity: 0;
+    }
+}
+
+@keyframes rwTrafficSignal {
+    0% {
+        transform: translate3d(0, -40px, 0);
+        opacity: 0;
+    }
+
+    12% {
+        opacity: 0.9;
+    }
+
+    88% {
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: translate3d(0, 115vh, 0);
+        opacity: 0;
+    }
+}
+
+/* Responsive layout */
+
+@media (max-width: 760px) {
+    .roadwatch-background::before {
+        right: -300px;
+    }
+
+    .roadwatch-background::after {
+        left: -170px;
+        top: 260px;
+        transform: scale(0.75);
+    }
+
+    .roadwatch-background__trail--three {
+        display: none;
+    }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .roadwatch-background__glow,
+    .roadwatch-background::before,
+    .roadwatch-background::after,
+    .roadwatch-background__trail {
+        animation: none;
+    }
+
+    .roadwatch-background::before,
+    .roadwatch-background::after,
+    .roadwatch-background__trail {
+        display: none;
+    }
+}

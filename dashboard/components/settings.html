@@ -1,0 +1,547 @@
+<!-- ============================================================
+     ROADWATCH — SETTINGS
+     File: components/settings.html
+     Production Scope: Pothole Detection
+============================================================ -->
+
+<div class="content-container settings-page">
+
+    <!-- ========================================================
+         PAGE HEADER
+    ========================================================= -->
+
+    <section class="settings-page-header">
+
+        <div>
+
+            <span class="section-eyebrow">
+                SYSTEM CONFIGURATION
+            </span>
+
+            <h1>
+                Settings
+            </h1>
+
+            <p>
+                View RoadWatch system configuration,
+                services, and pothole detection settings.
+            </p>
+
+        </div>
+
+        <div class="settings-status">
+
+            <span class="settings-status-dot"></span>
+
+            <span>
+                SYSTEM OPERATIONAL
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         SYSTEM OVERVIEW
+    ========================================================= -->
+
+    <section class="settings-section">
+
+        <div class="settings-section-heading">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    SYSTEM
+                </span>
+
+                <h2>
+                    System Information
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="settings-grid">
+
+
+            <!-- APPLICATION -->
+
+            <div class="dashboard-card settings-card">
+
+                <div class="settings-card-icon">
+                    RW
+                </div>
+
+                <div class="settings-card-content">
+
+                    <span class="settings-label">
+                        APPLICATION
+                    </span>
+
+                    <strong>
+                        RoadWatch
+                    </strong>
+
+                    <span class="settings-description">
+                        Web-Based Pothole Monitoring System
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- API -->
+
+            <div class="dashboard-card settings-card">
+
+                <div class="settings-card-icon">
+                    API
+                </div>
+
+                <div class="settings-card-content">
+
+                    <span class="settings-label">
+                        API SERVICE
+                    </span>
+
+                    <strong>
+                        FastAPI
+                    </strong>
+
+                    <span
+                        id="settings-api-status"
+                        class="settings-description"
+                    >
+                        Checking connection...
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- DATABASE -->
+
+            <div class="dashboard-card settings-card">
+
+                <div class="settings-card-icon">
+                    DB
+                </div>
+
+                <div class="settings-card-content">
+
+                    <span class="settings-label">
+                        DATABASE
+                    </span>
+
+                    <strong>
+                        PostgreSQL
+                    </strong>
+
+                    <span class="settings-description">
+                        RoadWatch pothole detection database
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- MACHINE LEARNING -->
+
+            <div class="dashboard-card settings-card">
+
+                <div class="settings-card-icon">
+                    ML
+                </div>
+
+                <div class="settings-card-content">
+
+                    <span class="settings-label">
+                        DETECTION MODEL
+                    </span>
+
+                    <strong>
+                        YOLO
+                    </strong>
+
+                    <span class="settings-description">
+                        Pothole object detection
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         API CONFIGURATION
+    ========================================================= -->
+
+    <section class="settings-section">
+
+        <div class="settings-section-heading">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    CONNECTION
+                </span>
+
+                <h2>
+                    API Configuration
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-card settings-panel">
+
+            <div class="settings-row">
+
+                <div class="settings-row-info">
+
+                    <span class="settings-label">
+                        API BASE URL
+                    </span>
+
+                    <strong id="settings-api-url">
+                        --
+                    </strong>
+
+                    <span class="settings-description">
+                        Backend service endpoint used by
+                        the RoadWatch monitoring dashboard.
+                    </span>
+
+                </div>
+
+                <div
+                    id="settings-api-indicator"
+                    class="settings-indicator"
+                >
+                    <span class="settings-indicator-dot"></span>
+
+                    <span>
+                        Checking
+                    </span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         DETECTION CONFIGURATION
+    ========================================================= -->
+
+    <section class="settings-section">
+
+        <div class="settings-section-heading">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    MACHINE LEARNING
+                </span>
+
+                <h2>
+                    Pothole Detection Configuration
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-card settings-panel">
+
+
+            <!-- CONFIDENCE -->
+
+            <div class="settings-row">
+
+                <div class="settings-row-info">
+
+                    <span class="settings-label">
+                        CONFIDENCE THRESHOLD
+                    </span>
+
+                    <strong>
+                        35%
+                    </strong>
+
+                    <span class="settings-description">
+                        Minimum confidence required for
+                        a pothole detection to be considered.
+                    </span>
+
+                </div>
+
+                <span class="settings-value">
+                    0.35
+                </span>
+
+            </div>
+
+
+            <!-- IOU -->
+
+            <div class="settings-row">
+
+                <div class="settings-row-info">
+
+                    <span class="settings-label">
+                        IOU THRESHOLD
+                    </span>
+
+                    <strong>
+                        45%
+                    </strong>
+
+                    <span class="settings-description">
+                        Intersection-over-Union threshold
+                        used for non-maximum suppression.
+                    </span>
+
+                </div>
+
+                <span class="settings-value">
+                    0.45
+                </span>
+
+            </div>
+
+
+            <!-- INPUT SIZE -->
+
+            <div class="settings-row">
+
+                <div class="settings-row-info">
+
+                    <span class="settings-label">
+                        MODEL INPUT SIZE
+                    </span>
+
+                    <strong>
+                        640 × 640
+                    </strong>
+
+                    <span class="settings-description">
+                        Input resolution used by the
+                        YOLO detection model.
+                    </span>
+
+                </div>
+
+                <span class="settings-value">
+                    640
+                </span>
+
+            </div>
+
+
+            <!-- MODEL FORMAT -->
+
+            <div class="settings-row">
+
+                <div class="settings-row-info">
+
+                    <span class="settings-label">
+                        MODEL FORMAT
+                    </span>
+
+                    <strong>
+                        ONNX
+                    </strong>
+
+                    <span class="settings-description">
+                        Optimized model format used for
+                        on-device inference.
+                    </span>
+
+                </div>
+
+                <span class="settings-value">
+                    ONNX Runtime
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         PRODUCTION DETECTION TARGET
+    ========================================================= -->
+
+    <section class="settings-section">
+
+        <div class="settings-section-heading">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    CLASSIFICATION
+                </span>
+
+                <h2>
+                    Production Detection Target
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="dashboard-card settings-panel">
+
+
+            <div class="settings-class-row">
+
+                <span class="settings-class-number">
+                    01
+                </span>
+
+                <span class="settings-class-name">
+                    Pothole
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         DATA & LOCATION
+    ========================================================= -->
+
+    <section class="settings-section">
+
+        <div class="settings-section-heading">
+
+            <div>
+
+                <span class="card-eyebrow">
+                    DATA COLLECTION
+                </span>
+
+                <h2>
+                    Pothole Detection Data
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="settings-grid">
+
+
+            <!-- GPS -->
+
+            <div class="dashboard-card settings-card">
+
+                <div class="settings-card-icon">
+                    GPS
+                </div>
+
+                <div class="settings-card-content">
+
+                    <span class="settings-label">
+                        LOCATION
+                    </span>
+
+                    <strong>
+                        GPS Coordinates
+                    </strong>
+
+                    <span class="settings-description">
+                        Latitude and longitude are stored
+                        with pothole detection records.
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <!-- STORAGE -->
+
+            <div class="dashboard-card settings-card">
+
+                <div class="settings-card-icon">
+                    DB
+                </div>
+
+                <div class="settings-card-content">
+
+                    <span class="settings-label">
+                        STORAGE
+                    </span>
+
+                    <strong>
+                        PostgreSQL
+                    </strong>
+
+                    <span class="settings-description">
+                        Pothole detection records are persisted
+                        in the RoadWatch database.
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================================
+         SYSTEM NOTE
+    ========================================================= -->
+
+    <section class="dashboard-card settings-note">
+
+        <div class="settings-note-icon">
+            !
+        </div>
+
+        <div>
+
+            <strong>
+                Configuration is currently read-only
+            </strong>
+
+            <span>
+                These settings represent the active
+                RoadWatch pothole monitoring configuration.
+                Editing configuration values from the dashboard
+                can be added in a future system revision.
+            </span>
+
+        </div>
+
+    </section>
+
+</div>
+
