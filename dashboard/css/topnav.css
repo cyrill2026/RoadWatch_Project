@@ -1,0 +1,31 @@
+/* ROADWATCH / TOP NAVIGATION — keeps original page markup & modules intact */
+:root { --navbar-height: 102px; }
+#app { display:block; min-height:100vh; }
+#sidebar-container { display:none!important; }
+.main-content { margin-left:0!important; width:100%!important; min-width:0; }
+.navbar-container { position:sticky; top:0; z-index:990; background:#080f20; border-bottom:1px solid rgba(130,154,195,.16); }
+.rw-topbar { max-width:none; width:100%; min-height:72px; box-sizing:border-box; display:flex; align-items:center; gap:clamp(12px,2vw,32px); padding:0 clamp(18px,2.5vw,44px); background:rgba(9,16,33,.95); }
+.rw-topbar-brand { display:flex; align-items:center; gap:12px; text-decoration:none; color:#f9fbff; flex-shrink:0; min-width:190px; }
+.rw-topbar-brand img { width:48px; height:48px; object-fit:cover; object-position:center 27%; border-radius:12px; background:#10233d; }
+.rw-topbar-brand-text { display:flex; flex-direction:column; gap:3px; white-space:nowrap; }
+.rw-topbar-brand-text strong { letter-spacing:-.055em; font-size:20px; font-weight:850; line-height:1; }
+.rw-topbar-brand-text strong span { color:#18d4ef; }
+.rw-topbar-brand-text small { letter-spacing:.15em; color:#7e91b0; font-size:8px; font-weight:650; }
+.rw-topbar-links { display:flex; align-items:center; justify-content:center; gap:4px; flex:1; min-width:0; height:72px; }
+.rw-topbar-links .nav-item { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 clamp(9px,1vw,17px); border-radius:9px; border:1px solid transparent; text-decoration:none; white-space:nowrap; color:#a6b3cb; font-weight:600; font-size:12px; letter-spacing:-.012em; background:transparent; position:relative; transition:background .16s,color .16s,border-color .16s; }
+.rw-topbar-links .nav-item:hover { color:#f4f8ff; background:#182540; }
+.rw-topbar-links .nav-item.active { color:#f8fcff; background:#1c3054; border-color:#2b4775; }
+.rw-topbar-links .nav-item.active::after { content:''; position:absolute; height:2px; left:12px; right:12px; bottom:-17px; background:#2ad4f5; border-radius:2px; }
+.rw-nav-glyph { font-size:16px; font-weight:400; opacity:.86; line-height:1; }
+.rw-topbar-tools { display:flex; align-items:center; justify-content:flex-end; gap:12px; flex-shrink:0; }
+.rw-topbar-tools .api-status { white-space:nowrap; font-size:11px; }
+.rw-topbar-tools .navbar-action { height:36px; width:36px; font-size:23px; flex-shrink:0; }
+.rw-topbar-avatar { width:34px; height:34px; flex-shrink:0; display:grid; place-items:center; background:#14294d; border:1px solid #27436e; border-radius:50%; color:#67a3ff; font-weight:800; font-size:11px; }
+.rw-contextbar { min-height:29px; display:flex; align-items:center; gap:10px; padding:0 clamp(18px,2.5vw,44px) 9px; box-sizing:border-box; background:#080f20; }
+.rw-contextbar .navbar-breadcrumb { display:inline; margin:0; color:#677e9d; font-size:9px; font-weight:750; letter-spacing:.12em; }
+.rw-context-sep { color:#405373; font-size:11px; }
+.rw-contextbar h2 { margin:0; color:#e8eef9; font-size:12px; font-weight:650; letter-spacing:.01em; }
+#page-content { min-height:calc(100vh - 102px); }
+@media(max-width:1250px) { .rw-topbar { flex-wrap:wrap; padding-top:10px; gap:0; } .rw-topbar-brand { min-width:0; flex:1; } .rw-topbar-links { order:3; flex:0 0 100%; justify-content:flex-start; height:52px; overflow:auto; scrollbar-width:none; } .rw-topbar-links::-webkit-scrollbar {display:none;} .rw-topbar-links .nav-item.active::after { bottom:-6px; } .rw-contextbar { padding-top:7px; } :root { --navbar-height:146px; } #page-content {min-height:calc(100vh - 146px);} }
+@media(max-width:640px) { .rw-topbar { padding:9px 12px 0; } .rw-topbar-brand img { height:38px; width:38px; border-radius:9px; } .rw-topbar-brand-text strong { font-size:17px; } .rw-topbar-brand-text small {font-size:7px;} .rw-topbar-tools {gap:6px;} .rw-topbar-tools .api-status {padding:5px 7px;} .rw-topbar-tools .api-status span:last-child {display:none;} .rw-topbar-avatar {display:none;} .rw-topbar-links .nav-item { font-size:11px; padding:0 11px; } .rw-contextbar { padding:7px 14px 9px; } .page-content {padding:var(--space-md);} }
+@media(prefers-reduced-motion:reduce) { .rw-topbar-links .nav-item {transition:none;} }

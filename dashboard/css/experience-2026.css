@@ -1,0 +1,197 @@
+/* ROADWATCH / 2026 EXPERIENCE SYSTEM
+
+   Presentation layer only. All original IDs, API handlers, and map behavior are retained. */
+
+:root{--xp-cyan:#35d7f4;--xp-blue:#5e8bff;--xp-ink:#071224;--xp-panel:rgba(12,25,47,.93);--xp-stroke:rgba(145,194,241,.16);--xp-ease:cubic-bezier(.2,.8,.2,1)}
+
+html{scroll-behavior:smooth}body{background:#070f20;overflow-x:hidden}
+
+#page-content{min-height:calc(100vh - 110px)}
+
+#page-content>.content-container{position:relative;z-index:1;padding-top:33px;padding-inline:clamp(16px,2.55vw,48px);padding-bottom:70px}
+
+/* Intentional, restrained atmospheric backdrop across every route */
+
+.main-content::after{content:"";position:fixed;inset:75px 0 0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 55% 38% at 70% 0%,rgba(23,105,235,.12),transparent 80%),radial-gradient(ellipse 40% 36% at 2% 85%,rgba(0,197,204,.075),transparent 80%);background-size:130% 130%;animation:xpAtmosphere 24s ease-in-out infinite alternate}
+
+@keyframes xpAtmosphere{from{background-position:0 0}to{background-position:30% 20%}}
+
+.roadwatch-background__trail{opacity:.36!important}
+
+/* Section headers are editorial, not stock template blocks */
+
+#page-content :is(.overview-header,.analytics-page-header,.activity-page-header,.records-page-header,.map-page-header,.settings-page-header){padding:5px 0 25px;margin-bottom:14px;border-bottom:1px solid rgba(149,184,236,.1)}
+
+#page-content :is(.overview-header,.analytics-page-header,.activity-page-header,.records-page-header,.map-page-header,.settings-page-header) h1{font-weight:760;letter-spacing:-.048em;line-height:1.13;text-wrap:balance;text-shadow:0 9px 24px rgba(0,0,0,.13)}
+
+#page-content :is(.section-eyebrow,.card-eyebrow){color:#91b5fd;font-weight:720;letter-spacing:.15em}
+
+#page-content :is(.overview-header,.analytics-page-header,.activity-page-header,.records-page-header,.map-page-header,.settings-page-header) p{line-height:1.68;max-width:760px;color:#b1c2da}
+
+/* Modern unified card surfaces and real pointer spotlight */
+
+#page-content :is(.dashboard-card,.stat-card,.records-toolbar,.records-table-card,.map-toolbar,.map-container-card,.settings-panel,.quick-action-card){--spot-x:50%;--spot-y:0%;position:relative;border-radius:19px;border:1px solid var(--xp-stroke);background-color:var(--xp-panel);box-shadow:0 10px 32px rgba(0,4,17,.16),inset 0 1px rgba(255,255,255,.04);transition:transform .35s var(--xp-ease),box-shadow .35s var(--xp-ease),border-color .3s ease,background-color .3s ease}
+
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card,.settings-card,.analytics-chart-card,.damage-breakdown-card,.system-health-card,.activity-timeline-card){background-image:radial-gradient(360px circle at var(--spot-x) var(--spot-y),rgba(79,166,252,.10),transparent 72%),linear-gradient(155deg,rgba(255,255,255,.03),transparent 45%)}
+
+@media(hover:hover) and (prefers-reduced-motion:no-preference){#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card,.settings-card,.damage-breakdown-card,.system-health-card,.analytics-chart-card,.analytics-breakdown-card,.activity-timeline-card):hover{transform:translateY(-5px);border-color:rgba(66,208,248,.36);box-shadow:0 22px 54px rgba(0,7,25,.36),0 0 28px rgba(35,159,234,.055),inset 0 1px rgba(255,255,255,.06)}}
+
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card){isolation:isolate}
+
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card)::after{content:"";position:absolute;z-index:-1;width:120px;height:120px;top:-65px;right:-45px;border-radius:50%;background:radial-gradient(circle,rgba(58,191,245,.19),transparent 72%);filter:blur(8px);pointer-events:none}
+
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card)::before{height:2px;background:linear-gradient(90deg,transparent,#309eff 35%,#4df3e6 66%,transparent);opacity:.55}
+
+#page-content :is(.stat-value,.analytics-metric-card strong,.activity-summary-card strong,.records-summary strong){font-variant-numeric:tabular-nums;letter-spacing:-.045em;font-feature-settings:"tnum" 1}
+
+#page-content .stat-value{font-size:clamp(1.85rem,2.8vw,2.6rem)}
+/* Latest Detection displays a date, not a numeric KPI.
+   Keep this override after the general .stat-value rule. */
+#page-content .overview-page #latest-detection.stat-value-time {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    font-size: clamp(1.05rem, 1.35vw, 1.4rem);
+    font-weight: 750;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+
+#page-content :is(.stat-icon,.analytics-metric-icon,.activity-summary-icon,.settings-card-icon){transition:transform .35s var(--xp-ease),box-shadow .35s ease}
+
+@media(hover:hover){#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card,.settings-card):hover :is(.stat-icon,.analytics-metric-icon,.activity-summary-icon,.settings-card-icon){transform:translateY(-3px) rotate(-6deg);box-shadow:0 8px 25px rgba(28,157,238,.15)}}
+
+#page-content :is(.dashboard-card-header,.analytics-card-heading){border-bottom-color:rgba(153,185,233,.10)!important}
+
+/* Status and telemetry feedback */
+
+#page-content :is(.live-badge,.settings-status,.activity-live-status,.analytics-header-status,.overview-status){backdrop-filter:blur(9px)}
+
+#page-content .progress-fill{position:relative;overflow:hidden;transition:width .9s var(--xp-ease)}
+
+#page-content .progress-fill::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-100%);animation:xpProgressShine 5s ease-in-out infinite}
+
+@keyframes xpProgressShine{0%,52%{transform:translateX(-100%)}88%,100%{transform:translateX(110%)}}
+
+#page-content :is(.health-item,.analytics-info-item,.activity-info-item,.settings-row){transition:*background* .22s ease,border-color .22s ease,transform .22s ease}
+
+#page-content :is(.health-item,.analytics-info-item,.activity-info-item,.settings-row):hover{background:rgba(54,126,215,.08);border-color:rgba(102,178,236,.23)}
+
+/* Proper buttons: compact glow, moving sheen, click ripple, no distracting idle bounce */
+
+#page-content :is(button,.map-control-button,.records-delete-selected,.activity-refresh-button),.rw-topbar button{position:relative;overflow:hidden;isolation:isolate;cursor:pointer;transition:transform .2s var(--xp-ease),*background* .23s ease,border-color .23s ease,box-shadow .25s ease,filter .25s ease}
+
+#page-content :is(button,.map-control-button,.records-delete-selected,.activity-refresh-button):not(:disabled)::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.09) 50%,transparent 80%);transform:translateX(-130%);transition:transform .6s ease;pointer-events:none}
+
+@media(hover:hover){#page-content :is(button,.map-control-button,.records-delete-selected,.activity-refresh-button):not(:disabled):hover{border-color:rgba(76,205,251,.46);box-shadow:0 7px 22px rgba(12,94,166,.16)}#page-content :is(button,.map-control-button,.records-delete-selected,.activity-refresh-button):not(:disabled):hover::before{transform:translateX(130%)}}
+
+#page-content button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none!important}
+
+.rw-click-ripple{position:absolute;width:18px;height:18px;border-radius:50%;background:rgba(172,234,255,.33);transform:translate(-50%,-50%) scale(0);animation:xpRipple .52s ease-out forwards;pointer-events:none;z-index:5}
+
+@keyframes xpRipple{to{transform:translate(-50%,-50%) scale(15);opacity:0}}
+
+/* Search, selects and data tables */
+
+#page-content :is(input[type="search"],input[type="text"],select,textarea){color:#f0f7ff;background-color:rgba(7,19,38,.8);border:1px solid rgba(139,182,229,.2);border-radius:12px;min-height:42px;transition:border-color .22s ease,box-shadow .22s ease,background-color .22s ease}
+
+#page-content :is(input[type="search"],input[type="text"],select,textarea):hover{border-color:rgba(89,182,245,.39)}
+
+#page-content :is(input[type="search"],input[type="text"],select,textarea):focus{outline:none!important;background-color:rgba(8,24,47,.97);border-color:#43c9ee!important;box-shadow:0 0 0 3px rgba(47,197,242,.13),0 8px 25px rgba(0,0,0,.13)!important}
+
+#page-content :is(input,select)::placeholder{color:#8a9cb4}
+
+.detection-records-page .records-toolbar,.detection-map-page .map-toolbar{padding:clamp(14px,2vw,24px);gap:16px;box-shadow:0 12px 40px rgba(0,5,24,.18)}
+
+.detection-records-page .records-search{background-image:none}
+
+.detection-records-page .records-table-card{border-radius:18px}
+
+.detection-records-page .records-table-container{scrollbar-color:#315074 transparent;scrollbar-width:thin}
+
+.detection-records-page .records-table thead{background:rgba(34,77,128,.18)}
+
+.detection-records-page .records-table th{position:sticky;top:0;z-index:2;background:#12233b;color:#a8c0df;letter-spacing:.07em}
+
+.detection-records-page .records-table tbody tr{transition:*background* .22s ease,box-shadow .2s ease}
+
+.detection-records-page .records-table tbody tr:hover{background:rgba(63,151,230,.105);box-shadow:inset 3px 0 0 #4ccfed}
+
+.detection-records-page .records-table tbody tr:has(input[type="checkbox"]:checked){background:rgba(43,149,237,.12);box-shadow:inset 3px 0 0 #47c8f5}
+
+.detection-records-page .records-table :is(th,td){padding-top:15px;padding-bottom:15px}
+
+.detection-records-page input[type="checkbox"]{accent-color:#30c9e9;cursor:pointer}
+
+.detection-records-page .records-bulk-actions{gap:10px}
+
+/* Map: polished chrome, markers still controlled entirely by Leaflet */
+
+.detection-map-page .map-container-card{border:1px solid rgba(75,187,246,.22);box-shadow:0 22px 55px rgba(0,4,17,.32);border-radius:20px}
+
+.detection-map-page .roadwatch-map{border-radius:16px}
+
+.detection-map-page .leaflet-bar{border:1px solid rgba(143,204,251,.23)!important;overflow:hidden;border-radius:12px;box-shadow:0 8px 20px rgba(2,9,25,.22)}
+
+.detection-map-page .leaflet-popup-content-wrapper{border-radius:14px}
+
+.detection-map-page .map-legend,.detection-map-page .selected-detection-card{backdrop-filter:blur(16px)}
+
+/* Charts: section distinction with no canvas animation override */
+
+.analytics-page .analytics-chart-card{border-radius:20px}
+
+.analytics-page .analytics-chart-card::before{content:"";display:block;height:3px;width:100%;position:absolute;top:0;left:0;background:linear-gradient(90deg,transparent,rgba(62,190,245,.55),transparent);pointer-events:none}
+
+.analytics-page .analytics-doughnut-wrap{filter:drop-shadow(0 12px 22px rgba(0,0,0,.18))}
+
+/* Activity: event chronology and status hierarchy */
+
+.activity-page .activity-timeline-card{border-radius:19px}
+
+.activity-page .activity-timeline>*{transition:background-color .22s ease,border-color .22s ease}
+
+.activity-page .activity-timeline>*:hover{background-color:rgba(48,140,230,.065)}
+
+/* Settings: calm grouping and readable operational information */
+
+.settings-page .settings-panel{border-radius:19px}
+
+.settings-page .settings-row{border-radius:10px}
+
+/* Subtle route entrance, then cascading card reveal. No transforms on Leaflet or charts. */
+
+@media(prefers-reduced-motion:no-preference){
+
+#page-content>.content-container.xp-enter{animation:xpPageEnter .46s var(--xp-ease) both}
+
+#page-content .xp-reveal{animation:xpCardEnter .6s var(--xp-ease) both;animation-delay:var(--xp-delay,0ms)}
+
+@keyframes xpPageEnter{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@keyframes xpCardEnter{from{opacity:.45;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+
+}
+
+/* Refined navigation */
+
+.rw-topbar{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 8px 35px rgba(0,6,21,.2)}
+
+.rw-topbar .nav-item{border-radius:11px;transition:background-color .22s,color .22s,box-shadow .22s,transform .22s}
+
+.rw-topbar .nav-item:hover{background:rgba(60,135,222,.11);color:white}
+
+/* Universal unobtrusive help overlay */
+
+#xp-shortcut-tip{position:fixed;z-index:9999;right:19px;bottom:19px;padding:10px 15px;border-radius:12px;background:rgba(14,32,56,.96);border:1px solid rgba(95,199,244,.23);color:#d8e9fa;font-size:12px;box-shadow:0 14px 40px rgba(0,0,0,.32);opacity:0;transform:translateY(9px);pointer-events:none;transition:opacity .25s,transform .25s}
+
+#xp-shortcut-tip.show{opacity:1;transform:translateY(0)}
+
+@media(max-width:900px){#page-content>.content-container{padding:22px 18px 50px}#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card){min-height:auto}.main-content::after{opacity:.55}}
+
+@media(max-width:600px){#page-content>.content-container{padding-inline:14px}#page-content :is(.overview-header,.analytics-page-header,.activity-page-header,.records-page-header,.map-page-header,.settings-page-header){padding-bottom:16px}#page-content :is(.dashboard-card,.stat-card,.map-toolbar,.records-toolbar){border-radius:14px}#page-content :is(button,.map-control-button){min-height:40px}#xp-shortcut-tip{left:14px;right:14px;text-align:center}}
+
+@media(prefers-reduced-motion:reduce){.main-content::after,#page-content .progress-fill::after{animation:none!important}#page-content .xp-reveal,#page-content>.content-container.xp-enter{animation:none!important}#page-content :is(.dashboard-card,.stat-card,.settings-card){transform:none!important}html{scroll-behavior:auto}}

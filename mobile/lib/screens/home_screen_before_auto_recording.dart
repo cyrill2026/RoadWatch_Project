@@ -64,11 +64,9 @@ class _HomeScreenState extends State<HomeScreen> {
   // LIVE DETECTION PERFORMANCE CONTROL
   // ============================================================
 
-  static const Duration liveInferenceInterval =
-      Duration(milliseconds: 1500);
+  static const Duration liveInferenceInterval = Duration(milliseconds: 1500);
 
-  static const Duration alertCooldown =
-      Duration(seconds: 3);
+  static const Duration alertCooldown = Duration(seconds: 3);
 
   // ============================================================
   // INITIALIZATION
@@ -168,9 +166,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     lastAlertTime = now;
 
-    unawaited(
-      audioService.playRoadDamageAlert(),
-    );
+    unawaited(audioService.playRoadDamageAlert());
   }
 
   // ============================================================
@@ -178,8 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   Future<void> startGpsTracking() async {
-    final serviceEnabled =
-        await Geolocator.isLocationServiceEnabled();
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
     if (!serviceEnabled) {
       throw Exception(
@@ -188,16 +183,13 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    LocationPermission permission =
-        await Geolocator.checkPermission();
+    LocationPermission permission = await Geolocator.checkPermission();
 
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
 
       if (permission == LocationPermission.denied) {
-        throw Exception(
-          'Location permission denied.',
-        );
+        throw Exception('Location permission denied.');
       }
     }
 
@@ -214,8 +206,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     gpsSubscription = null;
 
-    final initialPosition =
-        await GpsService.getCurrentLocation();
+    final initialPosition = await GpsService.getCurrentLocation();
 
     if (!mounted) {
       return;
@@ -233,39 +224,38 @@ class _HomeScreenState extends State<HomeScreen> {
 
     gpsSubscription =
         Geolocator.getPositionStream(
-      locationSettings: AndroidSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 1,
-        intervalDuration: const Duration(seconds: 1),
-        forceLocationManager: false,
-      ),
-    ).listen(
-      (Position position) {
-        if (!mounted) {
-          return;
-        }
+          locationSettings: AndroidSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 1,
+            intervalDuration: const Duration(seconds: 1),
+            forceLocationManager: false,
+          ),
+        ).listen(
+          (Position position) {
+            if (!mounted) {
+              return;
+            }
 
-        setState(() {
-          latitude = position.latitude;
+            setState(() {
+              latitude = position.latitude;
 
-          longitude = position.longitude;
+              longitude = position.longitude;
 
-          locationStatus =
-              'Latitude: ${position.latitude}\n'
-              'Longitude: ${position.longitude}';
-        });
-      },
-      onError: (error) {
-        if (!mounted) {
-          return;
-        }
+              locationStatus =
+                  'Latitude: ${position.latitude}\n'
+                  'Longitude: ${position.longitude}';
+            });
+          },
+          onError: (error) {
+            if (!mounted) {
+              return;
+            }
 
-        setState(() {
-          locationStatus =
-              'GPS tracking error: $error';
-        });
-      },
-    );
+            setState(() {
+              locationStatus = 'GPS tracking error: $error';
+            });
+          },
+        );
   }
 
   Future<void> stopGpsTracking() async {
@@ -279,8 +269,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   Future<void> runSingleDetection() async {
-    if (!isCameraReady ||
-        cameraService.controller == null) {
+    if (!isCameraReady || cameraService.controller == null) {
       if (mounted) {
         setState(() {
           status = 'Camera is not ready.';
@@ -317,8 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final captureStopwatch = Stopwatch()..start();
 
-      final image =
-          await cameraService.controller!.takePicture();
+      final image = await cameraService.controller!.takePicture();
 
       captureStopwatch.stop();
 
@@ -336,10 +324,7 @@ class _HomeScreenState extends State<HomeScreen> {
         status = 'Running YOLO inference...';
       });
 
-      final results =
-          await onnxService.detectFromJpeg(
-        imageBytes,
-      );
+      final results = await onnxService.detectFromJpeg(imageBytes);
 
       totalStopwatch.stop();
 
@@ -372,8 +357,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (results.isEmpty) {
           status = 'No road damage detected.';
         } else {
-          status =
-              'Detected ${results.length} object(s).';
+          status = 'Detected ${results.length} object(s).';
         }
       });
     } catch (e) {
@@ -396,8 +380,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   Future<void> startLiveDetection() async {
-    if (!isCameraReady ||
-        cameraService.controller == null) {
+    if (!isCameraReady || cameraService.controller == null) {
       if (mounted) {
         setState(() {
           status = 'Camera is not ready.';
@@ -440,9 +423,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       isProcessingStreamFrame = false;
 
-      await cameraService.startImageStream(
-        handleCameraImage,
-      );
+      await cameraService.startImageStream(handleCameraImage);
 
       if (!mounted) {
         return;
@@ -450,27 +431,21 @@ class _HomeScreenState extends State<HomeScreen> {
 
       liveDetectionTimer?.cancel();
 
-      liveDetectionTimer =
-          Timer.periodic(
-        liveInferenceInterval,
-        (_) {
-          if (!isLiveDetection) {
-            return;
-          }
+      liveDetectionTimer = Timer.periodic(liveInferenceInterval, (_) {
+        if (!isLiveDetection) {
+          return;
+        }
 
-          if (isProcessingStreamFrame) {
-            return;
-          }
+        if (isProcessingStreamFrame) {
+          return;
+        }
 
-          if (latestCameraImage == null) {
-            return;
-          }
+        if (latestCameraImage == null) {
+          return;
+        }
 
-          unawaited(
-            processLatestCameraImage(),
-          );
-        },
-      );
+        unawaited(processLatestCameraImage());
+      });
 
       setState(() {
         status = 'Live YOLO detection started.';
@@ -493,8 +468,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         locationStatus = 'Location error: $e';
 
-        status =
-            'Cannot start live detection: $e';
+        status = 'Cannot start live detection: $e';
       });
     }
   }
@@ -535,9 +509,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // CAMERA IMAGE STREAM
   // ============================================================
 
-  void handleCameraImage(
-    CameraImage image,
-  ) {
+  void handleCameraImage(CameraImage image) {
     if (!isLiveDetection) {
       return;
     }
@@ -574,13 +546,9 @@ class _HomeScreenState extends State<HomeScreen> {
       final conversionStopwatch = Stopwatch()..start();
 
       final sensorOrientation =
-          cameraService
-              .controller!
-              .description
-              .sensorOrientation;
+          cameraService.controller!.description.sensorOrientation;
 
-      final rgbImage =
-          ImageProcessingService.convertCameraImageToImage(
+      final rgbImage = ImageProcessingService.convertCameraImageToImage(
         image,
         sensorOrientation: sensorOrientation,
       );
@@ -591,10 +559,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
 
-      final results =
-          await onnxService.detectFromImage(
-        rgbImage,
-      );
+      final results = await onnxService.detectFromImage(rgbImage);
 
       totalStopwatch.stop();
 
@@ -636,8 +601,7 @@ class _HomeScreenState extends State<HomeScreen> {
         currentDetections = results;
 
         if (results.isEmpty) {
-          status =
-              'Live detection: No road damage.';
+          status = 'Live detection: No road damage.';
         } else {
           status =
               'Live detection: '
@@ -651,13 +615,10 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
 
-      debugPrint(
-        'RoadWatch stream frame error: $e',
-      );
+      debugPrint('RoadWatch stream frame error: $e');
 
       setState(() {
-        status =
-            'Live detection error: $e';
+        status = 'Live detection error: $e';
       });
     } finally {
       isProcessingStreamFrame = false;
@@ -669,11 +630,9 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   Future<void> sendDetection() async {
-    if (latitude == null ||
-        longitude == null) {
+    if (latitude == null || longitude == null) {
       setState(() {
-        status =
-            'GPS location is not available.';
+        status = 'GPS location is not available.';
       });
 
       return;
@@ -681,8 +640,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     if (currentDetections.isEmpty) {
       setState(() {
-        status =
-            'No YOLO detection available to send.';
+        status = 'No YOLO detection available to send.';
       });
 
       return;
@@ -693,11 +651,9 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      final detection =
-          currentDetections.first;
+      final detection = currentDetections.first;
 
-      final result =
-          await ApiService.createDetection(
+      final result = await ApiService.createDetection(
         damageType: detection.className,
         confidence: detection.confidence,
         latitude: latitude!,
@@ -739,16 +695,11 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     try {
-      final result =
-          await ApiService.getDetections();
+      final result = await ApiService.getDetections();
 
-      final loadedDetections =
-          result
-              .map(
-                (json) =>
-                    DetectionModel.fromJson(json),
-              )
-              .toList();
+      final loadedDetections = result
+          .map((json) => DetectionModel.fromJson(json))
+          .toList();
 
       if (!mounted) {
         return;
@@ -794,13 +745,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     liveDetectionTimer = null;
 
-    unawaited(
-      cameraService.stopImageStream(),
-    );
+    unawaited(cameraService.stopImageStream());
 
-    unawaited(
-      stopGpsTracking(),
-    );
+    unawaited(stopGpsTracking());
 
     latestCameraImage = null;
 
@@ -812,63 +759,39 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('RoadWatch'),
-      ),
+      appBar: AppBar(title: const Text('RoadWatch')),
       body: SingleChildScrollView(
         child: Column(
           children: [
             SizedBox(
               width: double.infinity,
               height: 300,
-              child:
-                  isCameraReady &&
-                          cameraService.controller !=
-                              null
-                      ? CameraView(
-                          controller:
-                              cameraService.controller!,
-                          detections:
-                              currentDetections,
-                        )
-                      : const Center(
-                          child:
-                              CircularProgressIndicator(),
-                        ),
+              child: isCameraReady && cameraService.controller != null
+                  ? CameraView(
+                      controller: cameraService.controller!,
+                      detections: currentDetections,
+                    )
+                  : const Center(child: CircularProgressIndicator()),
             ),
 
             const SizedBox(height: 20),
 
             Card(
-              margin:
-                  const EdgeInsets.symmetric(
-                horizontal: 16,
-              ),
+              margin: const EdgeInsets.symmetric(horizontal: 16),
               child: Padding(
-                padding:
-                    const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(16),
                 child: Row(
                   children: [
                     Icon(
-                      isModelLoaded
-                          ? Icons.check_circle
-                          : Icons.memory,
-                      color:
-                          isModelLoaded
-                              ? Colors.green
-                              : null,
+                      isModelLoaded ? Icons.check_circle : Icons.memory,
+                      color: isModelLoaded ? Colors.green : null,
                     ),
 
                     const SizedBox(width: 12),
 
-                    Expanded(
-                      child:
-                          Text(modelStatus),
-                    ),
+                    Expanded(child: Text(modelStatus)),
                   ],
                 ),
               ),
@@ -876,50 +799,31 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 20),
 
-            GpsStatus(
-              locationStatus:
-                  locationStatus,
-            ),
+            GpsStatus(locationStatus: locationStatus),
 
             const SizedBox(height: 20),
 
             ElevatedButton.icon(
-              onPressed:
-                  isDetecting ||
-                          isLiveDetection
-                      ? null
-                      : runSingleDetection,
-              icon:
-                  isDetecting
-                      ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child:
-                              CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : const Icon(
-                          Icons.camera,
-                        ),
-              label:
-                  const Text(
-                'Run Detection',
-              ),
+              onPressed: isDetecting || isLiveDetection
+                  ? null
+                  : runSingleDetection,
+              icon: isDetecting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.camera),
+              label: const Text('Run Detection'),
             ),
 
             const SizedBox(height: 10),
 
             ElevatedButton.icon(
-              onPressed:
-                  isLiveDetection
-                      ? stopLiveDetection
-                      : startLiveDetection,
-              icon: Icon(
-                isLiveDetection
-                    ? Icons.stop
-                    : Icons.play_arrow,
-              ),
+              onPressed: isLiveDetection
+                  ? stopLiveDetection
+                  : startLiveDetection,
+              icon: Icon(isLiveDetection ? Icons.stop : Icons.play_arrow),
               label: Text(
                 isLiveDetection
                     ? 'Stop Live Detection'
@@ -930,65 +834,40 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 10),
 
             ElevatedButton.icon(
-              onPressed:
-                  sendDetection,
-              icon: const Icon(
-                Icons.cloud_upload,
-              ),
-              label:
-                  const Text(
-                'Save Detection',
-              ),
+              onPressed: sendDetection,
+              icon: const Icon(Icons.cloud_upload),
+              label: const Text('Save Detection'),
             ),
 
             const SizedBox(height: 10),
 
             OutlinedButton.icon(
-              onPressed:
-                  loadDetections,
-              icon: const Icon(
-                Icons.history,
-              ),
-              label:
-                  const Text(
-                'Load Detection History',
-              ),
+              onPressed: loadDetections,
+              icon: const Icon(Icons.history),
+              label: const Text('Load Detection History'),
             ),
 
             const SizedBox(height: 20),
 
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(
-                horizontal: 16,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
                 status,
-                textAlign:
-                    TextAlign.center,
-                style:
-                    const TextStyle(
-                  fontWeight:
-                      FontWeight.w500,
-                ),
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontWeight: FontWeight.w500),
               ),
             ),
 
             const SizedBox(height: 20),
 
             DetectionResults(
-              detections:
-                  currentDetections,
-              isLiveDetection:
-                  isLiveDetection,
+              detections: currentDetections,
+              isLiveDetection: isLiveDetection,
             ),
 
             const SizedBox(height: 20),
 
-            DetectionList(
-              detections:
-                  detections,
-            ),
+            DetectionList(detections: detections),
 
             const SizedBox(height: 30),
           ],

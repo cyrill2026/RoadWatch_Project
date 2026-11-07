@@ -545,3 +545,17 @@
 
 </div>
 
+<section class="dashboard-card rw-settings-functional">
+  <div><span class="section-eyebrow">ADMIN ACCOUNT</span><h2>Account security</h2><p>Update your administrator password. Changes are verified by FastAPI.</p></div>
+  <form id="rw-change-password" autocomplete="off">
+    <label>Current password<input type="password" name="current_password" required autocomplete="current-password"></label>
+    <label>New password (12+ characters)<input type="password" name="new_password" minlength="12" required autocomplete="new-password"></label>
+    <button type="submit">Update password</button><span id="rw-password-feedback" role="status"></span>
+  </form>
+</section>
+<section class="dashboard-card rw-settings-functional">
+  <div><span class="section-eyebrow">DASHBOARD PREFERENCES</span><h2>Display & refresh</h2><p>Preferences apply to this browser only and do not change detection settings.</p></div>
+  <label>Accent color <select id="rw-theme-select"><option value="cyan">Arctic cyan</option><option value="violet">Electric violet</option><option value="mint">Emerald mint</option><option value="amber">Warm amber</option></select></label>
+  <label>Auto-refresh interval <select id="rw-refresh-select"><option value="0">Off</option><option value="30000">Every 30 seconds</option><option value="60000">Every minute</option><option value="300000">Every 5 minutes</option></select></label>
+  <small>Auto-refresh reloads dashboard data only when the tab is visible and no form is focused.</small>
+</section>

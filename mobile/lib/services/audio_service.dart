@@ -7,9 +7,7 @@ class AudioService {
     await _player.stop();
 
     await _player.play(
-      AssetSource(
-        'audio/mixkit-double-beep-tone-alert-2868.wav',
-      ),
+      AssetSource('audio/mixkit-double-beep-tone-alert-2868.wav'),
     );
   }
 

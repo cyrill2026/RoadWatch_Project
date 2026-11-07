@@ -13,14 +13,13 @@ class CameraService {
     }
 
     final camera = cameras.firstWhere(
-      (camera) =>
-          camera.lensDirection == CameraLensDirection.back,
+      (camera) => camera.lensDirection == CameraLensDirection.back,
       orElse: () => cameras.first,
     );
 
     controller = CameraController(
       camera,
-      ResolutionPreset.medium,
+      ResolutionPreset.high,
       enableAudio: false,
     );
 

@@ -1,0 +1,61 @@
+/* RoadWatch 2026 cinematic experience. Isolated login and Home surfaces. */
+#login-gate.rw-login-gate{display:flex;align-items:stretch;justify-content:center;background:#040915;padding:0;overflow:auto;color:#e9f5ff}
+.rw-login-shell{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(380px,.78fr);min-height:100svh;width:100%;max-width:1920px;margin:auto;background:#081321;box-shadow:0 0 120px #0008}
+.rw-login-scene{position:relative;min-height:700px;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 67% 45%,#153d52 0,#0b2137 38%,#050d1b 76%);padding:34px clamp(28px,5vw,82px);display:flex;flex-direction:column}
+.rw-login-scene::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 70%,transparent 10%,#040b18a6 96%);z-index:-1}
+.rw-login-scene-grid{position:absolute;inset:0;background-image:linear-gradient(#7bdbea0e 1px,transparent 1px),linear-gradient(90deg,#7bdbea0e 1px,transparent 1px);background-size:64px 64px;mask-image:linear-gradient(90deg,transparent,#000 40%,#000 80%,transparent);transform:perspective(550px) rotateX(20deg) scale(1.2);animation:rw-grid-flow 18s linear infinite;opacity:.8;pointer-events:none}
+.rw-login-scene-header{display:flex;gap:10px;align-items:center;font-size:10px;font-weight:800;letter-spacing:2.1px;color:#a7cbd8;position:relative;z-index:2}
+.rw-scene-indicator,.rw-login-spark,.rw-art-dot{width:7px;height:7px;border-radius:50%;background:#44efdc;box-shadow:0 0 15px #4af7df;display:inline-block;flex:none;animation:rw-blink 2.5s ease-in-out infinite}
+.rw-scene-edition{margin-left:auto;opacity:.55;font-size:9px;letter-spacing:1.5px}
+.rw-login-scene-copy{position:relative;z-index:2;margin-top:clamp(45px,8vh,115px);max-width:760px}
+.rw-login-kicker{font-size:11px;letter-spacing:3px;color:#56e8df;font-weight:800;margin-bottom:21px}
+.rw-login-scene-copy h2{font-size:clamp(36px,4.4vw,78px);font-weight:760;line-height:1.07;letter-spacing:-.055em;margin:0;color:#fff;text-wrap:balance}
+.rw-login-scene-copy h2 em{font-style:normal;background:linear-gradient(90deg,#bdfcf4,#48c8e9);background-clip:text;color:transparent}
+.rw-login-scene-copy p{font-size:clamp(13px,1vw,16px);color:#a7c1cf;line-height:1.8;max-width:480px;margin:24px 0 0}
+.rw-login-art{position:relative;z-index:1;flex:1;min-height:265px;margin:-35px -8% -32px 0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.rw-login-art img{width:100%;min-width:530px;max-width:970px;filter:drop-shadow(0 10px 45px #04aabd24);animation:rw-art-float 7s ease-in-out infinite;transform-origin:50% 55%}
+.rw-art-tag{position:absolute;padding:13px 16px;background:#081b2add;border:1px solid #3acbce57;border-radius:11px;backdrop-filter:blur(12px);box-shadow:0 14px 40px #0005;color:#dcf9ff;display:grid;gap:4px;letter-spacing:1.3px;font-size:10px;animation:rw-bob 5s ease-in-out infinite}
+.rw-art-tag small{font-size:9px;color:#84b6c5}.rw-art-tag b{font-size:11px}.rw-art-tag-one{top:24%;right:5%}.rw-art-tag-two{left:4%;bottom:22%;animation-delay:-1.7s}.rw-art-tag-three{right:13%;bottom:11%;display:flex;align-items:center;gap:8px;font-weight:800;animation-delay:-2.7s}.rw-art-pulse{width:8px;height:8px;border-radius:50%;background:#62f3e9;box-shadow:0 0 0 6px #4ae7dc22}
+.rw-login-scene-bottom{position:relative;z-index:2;display:flex;gap:30px;padding:22px 0;border-top:1px solid #b8faff25;color:#64b7c6;letter-spacing:1px;font-size:10px}.rw-login-scene-bottom b{color:#d8f6fa;font-weight:650;margin-left:7px}.rw-illustration-note{position:absolute;right:20px;bottom:9px;font-size:9px;color:#769aa7;letter-spacing:.3px}
+#login-gate .rw-login-card{width:auto;max-width:none;min-width:0;border:0;border-left:1px solid #c8f9ff14;border-radius:0;box-shadow:none;padding:clamp(32px,5.4vw,92px);background:linear-gradient(135deg,#0a1726,#08111e);display:flex;flex-direction:column;justify-content:center;backdrop-filter:none;position:relative}
+#login-gate .rw-login-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(transparent,#53dcd94d,transparent)}
+#login-gate .rw-login-brand{margin-bottom:clamp(48px,9vh,96px)}
+#login-gate .rw-login-brand img{width:54px;height:54px;filter:drop-shadow(0 0 16px #37b0c04f)}
+#login-gate .rw-login-brand strong{font-size:23px;letter-spacing:1.2px;color:#f2fbff}
+#login-gate .rw-login-brand small{font-size:9px;letter-spacing:1.7px;margin-top:5px}
+#login-gate .rw-login-eyebrow{display:flex;align-items:center;gap:10px;color:#4fe4d9;letter-spacing:2px}
+#login-gate .rw-login-card h1{font-size:clamp(34px,3vw,49px);letter-spacing:-1.8px;margin:17px 0 15px;font-weight:740;line-height:1.12}
+.rw-title-period{color:#49dfe3}
+#login-gate .rw-login-card>p{color:#9aafc1;font-size:14px;line-height:1.85;max-width:400px;margin-bottom:31px}
+#login-gate .rw-login-card label{font-size:12px;letter-spacing:.1px;color:#d9e8f0;margin:19px 0 9px}
+#login-gate .rw-login-card input{background:#0d1d2d;border:1px solid #274157;padding:17px 17px;border-radius:10px;font-size:14px;color:#fff;transition:border-color .2s,box-shadow .2s}
+#login-gate .rw-login-card input:hover{border-color:#3b6476}
+#login-gate .rw-login-card input:focus{border-color:#50e5d7;box-shadow:0 0 0 4px #50e5d714}
+#login-gate .rw-password-wrap button{right:12px;font-size:12px;font-weight:750;color:#71dcd9}
+#login-gate .rw-login-submit{background:linear-gradient(100deg,#5af2df,#3bbae7);color:#062235;font-size:13px;letter-spacing:.1px;margin-top:31px;padding:19px 21px;box-shadow:0 14px 40px #14bdcd21;transition:transform .22s,filter .22s,box-shadow .22s}
+#login-gate .rw-login-submit:hover{transform:translateY(-3px);box-shadow:0 18px 52px #22c9cf38}
+#login-gate .rw-login-foot{margin-top:25px;color:#8199a8;font-size:11px;text-align:left;display:flex;align-items:center;gap:8px}.rw-security-icon{color:#65e8e1;font-size:19px}
+.rw-login-side-copyright{font-size:9px;letter-spacing:1.2px;color:#6d8797;position:absolute;bottom:28px;left:clamp(32px,5.4vw,92px)}
+.rw-home-wrap{margin:-4px -2px 0;position:relative;min-height:400px;background:#040914;border-radius:18px;overflow:hidden;box-shadow:0 16px 55px #0002}
+.rw-home-wrap iframe{width:100%;height:calc(100svh - 160px);min-height:520px;border:0;display:block;background:#040914}
+@keyframes rw-grid-flow{from{background-position:0 0}to{background-position:0 64px}}
+@keyframes rw-art-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-13px)}}
+@keyframes rw-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes rw-blink{0%,100%{opacity:1}50%{opacity:.35}}
+@media(max-width:1050px){.rw-login-shell{grid-template-columns:minmax(0,1fr) minmax(350px,.9fr)}.rw-login-scene{padding:30px;min-height:620px}.rw-login-scene-copy h2{font-size:clamp(38px,4.4vw,54px)}#login-gate .rw-login-card{padding:32px}.rw-login-side-copyright{left:32px}.rw-art-tag-one{right:0}.rw-login-scene-bottom{gap:11px;flex-wrap:wrap}}
+@media(max-width:760px){.rw-login-shell{grid-template-columns:1fr}.rw-login-scene{min-height:390px;padding:22px 25px 0}.rw-login-scene-copy{margin-top:36px}.rw-login-scene-copy h2{font-size:clamp(33px,7vw,52px)}.rw-login-scene-copy p{font-size:12px;margin:14px 0}.rw-login-art{min-height:190px;height:205px;margin:-12px -20px -33px}.rw-login-art img{width:75%;min-width:355px;max-width:540px}.rw-art-tag{padding:8px 10px;transform:scale(.85)}.rw-art-tag-one{top:5%}.rw-art-tag-two{bottom:10%}.rw-art-tag-three{display:none}.rw-login-scene-bottom,.rw-illustration-note{display:none}#login-gate .rw-login-card{padding:33px 26px 74px}#login-gate .rw-login-brand{margin-bottom:33px}#login-gate .rw-login-card>p{margin-bottom:13px}#login-gate .rw-login-card h1{font-size:36px}.rw-login-side-copyright{left:26px;bottom:20px}.rw-home-wrap iframe{height:calc(100svh - 138px);min-height:440px}}
+@media(max-width:440px){.rw-login-scene{min-height:345px}.rw-login-scene-header{font-size:8px;letter-spacing:1px}.rw-scene-edition{display:none}.rw-login-scene-copy h2{font-size:32px}.rw-login-scene-copy p{max-width:290px}.rw-art-tag{display:none}}
+@media(prefers-reduced-motion:reduce){.rw-login-scene-grid,.rw-login-art img,.rw-art-tag,.rw-scene-indicator,.rw-login-spark,.rw-art-dot{animation:none!important}#login-gate .rw-login-submit{transition:none}}
+
+/* Revision 2 — genuine projected-geometry car and full-height Home story. */
+#login-gate .rw-login-art{pointer-events:auto;min-height:325px;margin:-15px -7% -15px 0;overflow:visible;align-items:stretch}
+#login-gate .rw-login-art canvas{display:block;width:100%;height:100%;min-height:335px;cursor:grab;touch-action:none;filter:drop-shadow(0 13px 35px #37cce128)}
+#login-gate .rw-login-art canvas:active{cursor:grabbing}
+#login-gate .rw-login-scene{min-height:100svh}
+#login-gate .rw-login-scene-copy{margin-top:clamp(36px,5vh,75px)}
+#login-gate .rw-login-scene-copy h2{font-size:clamp(36px,4.1vw,72px)}
+#login-gate .rw-login-card{overflow:visible}
+#page-content:has(.rw-home-wrap){padding:0!important;max-width:none!important;width:100%!important;overflow:visible!important}
+#page-content .rw-home-wrap{margin:0;border:0;border-radius:0;box-shadow:none;overflow:visible;min-height:100vh}
+#page-content .rw-home-wrap iframe{width:100%;height:1100px;min-height:0;display:block;border:0;overflow:hidden;background:#fff}
+@media(max-width:760px){#login-gate .rw-login-scene{min-height:480px}#login-gate .rw-login-art{height:235px;min-height:220px;margin:0 -20px -10px}#login-gate .rw-login-art canvas{min-height:230px}}

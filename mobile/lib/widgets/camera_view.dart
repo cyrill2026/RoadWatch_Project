@@ -16,9 +16,7 @@ class CameraView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!controller.value.isInitialized) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     return LayoutBuilder(
@@ -60,10 +58,7 @@ class DetectionBoxPainter extends CustomPainter {
   });
 
   @override
-  void paint(
-    Canvas canvas,
-    Size size,
-  ) {
+  void paint(Canvas canvas, Size size) {
     if (detections.isEmpty) {
       return;
     }
@@ -78,26 +73,14 @@ class DetectionBoxPainter extends CustomPainter {
     for (final detection in detections) {
       boxPaint.color = Colors.red;
 
-      final left =
-          detection.x1 * scaleX;
-      final top =
-          detection.y1 * scaleY;
-      final right =
-          detection.x2 * scaleX;
-      final bottom =
-          detection.y2 * scaleY;
+      final left = detection.x1 * scaleX;
+      final top = detection.y1 * scaleY;
+      final right = detection.x2 * scaleX;
+      final bottom = detection.y2 * scaleY;
 
-      final rect = Rect.fromLTRB(
-        left,
-        top,
-        right,
-        bottom,
-      );
+      final rect = Rect.fromLTRB(left, top, right, bottom);
 
-      canvas.drawRect(
-        rect,
-        boxPaint,
-      );
+      canvas.drawRect(rect, boxPaint);
 
       final label =
           '${detection.className} '
@@ -119,34 +102,24 @@ class DetectionBoxPainter extends CustomPainter {
 
       final labelBackground = Rect.fromLTWH(
         left,
-        (top - textPainter.height - 4)
-            .clamp(0.0, size.height),
+        (top - textPainter.height - 4).clamp(0.0, size.height),
         textPainter.width + 8,
         textPainter.height + 4,
       );
 
-      final backgroundPaint = Paint()
-        ..color = Colors.red;
+      final backgroundPaint = Paint()..color = Colors.red;
 
-      canvas.drawRect(
-        labelBackground,
-        backgroundPaint,
-      );
+      canvas.drawRect(labelBackground, backgroundPaint);
 
       textPainter.paint(
         canvas,
-        Offset(
-          labelBackground.left + 4,
-          labelBackground.top + 2,
-        ),
+        Offset(labelBackground.left + 4, labelBackground.top + 2),
       );
     }
   }
 
   @override
-  bool shouldRepaint(
-    covariant DetectionBoxPainter oldDelegate,
-  ) {
+  bool shouldRepaint(covariant DetectionBoxPainter oldDelegate) {
     return oldDelegate.detections != detections;
   }
 }

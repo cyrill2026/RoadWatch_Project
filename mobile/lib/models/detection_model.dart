@@ -15,18 +15,14 @@ class DetectionModel {
     required this.detectedAt,
   });
 
-  factory DetectionModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory DetectionModel.fromJson(Map<String, dynamic> json) {
     return DetectionModel(
       id: json['id'],
       damageType: json['damage_type'],
       confidence: (json['confidence'] as num).toDouble(),
       latitude: (json['latitude'] as num).toDouble(),
       longitude: (json['longitude'] as num).toDouble(),
-      detectedAt: DateTime.parse(
-        json['detected_at'],
-      ),
+      detectedAt: DateTime.parse(json['detected_at']),
     );
   }
 }

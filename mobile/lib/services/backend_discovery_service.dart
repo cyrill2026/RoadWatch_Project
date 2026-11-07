@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -22,21 +21,17 @@ import 'package:http/http.dart' as http;
 // ============================================================
 
 class BackendDiscoveryService {
-
   static const String serviceType = '_roadwatch._tcp';
 
   static const String serviceName = 'RoadWatch API';
 
   static const int backendPort = 8000;
 
-  static const Duration discoveryTimeout =
-      Duration(seconds: 8);
+  static const Duration discoveryTimeout = Duration(seconds: 8);
 
-  static const Duration connectionTimeout =
-      Duration(seconds: 2);
+  static const Duration connectionTimeout = Duration(seconds: 2);
 
-  static const Duration scanTimeout =
-      Duration(milliseconds: 600);
+  static const Duration scanTimeout = Duration(milliseconds: 600);
 
   static const int maxConcurrentChecks = 24;
 
@@ -44,18 +39,11 @@ class BackendDiscoveryService {
   // VERIFY ROADWATCH BACKEND
   // ==========================================================
 
-  static Future<bool> verifyBackend(
-    Uri baseUri,
-  ) async {
-
+  static Future<bool> verifyBackend(Uri baseUri) async {
     try {
-
-      final response = await http.get(
-        baseUri.resolve('/'),
-        headers: {
-          'Accept': 'application/json',
-        },
-      ).timeout(connectionTimeout);
+      final response = await http
+          .get(baseUri.resolve('/'), headers: {'Accept': 'application/json'})
+          .timeout(connectionTimeout);
 
       if (response.statusCode != 200) {
         return false;
@@ -64,11 +52,8 @@ class BackendDiscoveryService {
       final decoded = jsonDecode(response.body);
 
       return decoded is Map &&
-          decoded['message'] ==
-              'RoadWatch API is running!';
-
+          decoded['message'] == 'RoadWatch API is running!';
     } catch (_) {
-
       return false;
     }
   }
@@ -78,10 +63,7 @@ class BackendDiscoveryService {
   // ==========================================================
 
   static Future<Uri?> discoverBackend() async {
-
-    debugPrint(
-      '[RoadWatch] Starting automatic backend discovery...',
-    );
+    debugPrint('[RoadWatch] Starting automatic backend discovery...');
 
     // --------------------------------------------------------
     // METHOD 1: mDNS
@@ -90,10 +72,7 @@ class BackendDiscoveryService {
     final mdnsBackend = await _discoverUsingMdns();
 
     if (mdnsBackend != null) {
-
-      debugPrint(
-        '[RoadWatch] Connected using mDNS: $mdnsBackend',
-      );
+      debugPrint('[RoadWatch] Connected using mDNS: $mdnsBackend');
 
       return mdnsBackend;
     }
@@ -107,11 +86,9 @@ class BackendDiscoveryService {
       'Trying local network discovery...',
     );
 
-    final localBackend =
-        await _discoverUsingLocalNetwork();
+    final localBackend = await _discoverUsingLocalNetwork();
 
     if (localBackend != null) {
-
       debugPrint(
         '[RoadWatch] Connected using local network: '
         '$localBackend',
@@ -120,9 +97,7 @@ class BackendDiscoveryService {
       return localBackend;
     }
 
-    debugPrint(
-      '[RoadWatch] No reachable backend found.',
-    );
+    debugPrint('[RoadWatch] No reachable backend found.');
 
     return null;
   }
@@ -132,27 +107,19 @@ class BackendDiscoveryService {
   // ==========================================================
 
   static Future<Uri?> _discoverUsingMdns() async {
+    final discovery = BonsoirDiscovery(type: serviceType);
 
-    final discovery = BonsoirDiscovery(
-      type: serviceType,
-    );
-
-    StreamSubscription<BonsoirDiscoveryEvent>?
-        subscription;
+    StreamSubscription<BonsoirDiscoveryEvent>? subscription;
 
     final result = Completer<Uri?>();
 
     try {
-
-      debugPrint(
-        '[RoadWatch] Searching using mDNS...',
-      );
+      debugPrint('[RoadWatch] Searching using mDNS...');
 
       await discovery.initialize();
 
       subscription = discovery.eventStream!.listen(
         (event) {
-
           debugPrint(
             '[RoadWatch] Discovery event: '
             '${event.runtimeType}',
@@ -162,15 +129,10 @@ class BackendDiscoveryService {
           // SERVICE FOUND
           // --------------------------------------------------
 
-          if (
-            event is BonsoirDiscoveryServiceFoundEvent
-          ) {
-
+          if (event is BonsoirDiscoveryServiceFoundEvent) {
             final service = event.service;
 
-            if (
-              !service.name.startsWith(serviceName)
-            ) {
+            if (!service.name.startsWith(serviceName)) {
               return;
             }
 
@@ -180,16 +142,11 @@ class BackendDiscoveryService {
             );
 
             unawaited(
-              service.resolve(
-                discovery.serviceResolver,
-              ).catchError(
-                (Object error) {
-
-                  debugPrint(
-                    '[RoadWatch] Resolution error: $error',
-                  );
-                },
-              ),
+              service.resolve(discovery.serviceResolver).catchError((
+                Object error,
+              ) {
+                debugPrint('[RoadWatch] Resolution error: $error');
+              }),
             );
           }
 
@@ -197,15 +154,10 @@ class BackendDiscoveryService {
           // SERVICE RESOLVED
           // --------------------------------------------------
 
-          if (
-            event is BonsoirDiscoveryServiceResolvedEvent
-          ) {
-
+          if (event is BonsoirDiscoveryServiceResolvedEvent) {
             final service = event.service;
 
-            if (
-              !service.name.startsWith(serviceName)
-            ) {
+            if (!service.name.startsWith(serviceName)) {
               return;
             }
 
@@ -214,19 +166,11 @@ class BackendDiscoveryService {
               '${service.name}',
             );
 
-            for (
-              final address
-              in service.hostAddresses
-            ) {
+            for (final address in service.hostAddresses) {
+              final parsedAddress = InternetAddress.tryParse(address);
 
-              final parsedAddress =
-                  InternetAddress.tryParse(address);
-
-              if (
-                parsedAddress == null ||
-                parsedAddress.type !=
-                    InternetAddressType.IPv4
-              ) {
+              if (parsedAddress == null ||
+                  parsedAddress.type != InternetAddressType.IPv4) {
                 continue;
               }
 
@@ -242,24 +186,16 @@ class BackendDiscoveryService {
               );
 
               unawaited(
-                verifyBackend(candidate).then(
-                  (connected) {
-
-                    if (
-                      connected &&
-                      !result.isCompleted
-                    ) {
-
-                      result.complete(candidate);
-                    }
-                  },
-                ),
+                verifyBackend(candidate).then((connected) {
+                  if (connected && !result.isCompleted) {
+                    result.complete(candidate);
+                  }
+                }),
               );
             }
           }
         },
         onError: (Object error) {
-
           debugPrint(
             '[RoadWatch] Discovery stream error: '
             '$error',
@@ -273,34 +209,19 @@ class BackendDiscoveryService {
         discoveryTimeout,
         onTimeout: () => null,
       );
-
     } catch (error) {
-
-      debugPrint(
-        '[RoadWatch] mDNS error: $error',
-      );
+      debugPrint('[RoadWatch] mDNS error: $error');
 
       return null;
-
     } finally {
-
       await subscription?.cancel();
 
       try {
-
-        if (
-          discovery.isReady &&
-          !discovery.isStopped
-        ) {
-
+        if (discovery.isReady && !discovery.isStopped) {
           await discovery.stop();
         }
-
       } catch (error) {
-
-        debugPrint(
-          '[RoadWatch] Discovery cleanup: $error',
-        );
+        debugPrint('[RoadWatch] Discovery cleanup: $error');
       }
     }
   }
@@ -309,13 +230,9 @@ class BackendDiscoveryService {
   // METHOD 2: LOCAL NETWORK DISCOVERY
   // ==========================================================
 
-  static Future<Uri?> _discoverUsingLocalNetwork()
-      async {
-
+  static Future<Uri?> _discoverUsingLocalNetwork() async {
     try {
-
-      final interfaces =
-          await NetworkInterface.list(
+      final interfaces = await NetworkInterface.list(
         type: InternetAddressType.IPv4,
         includeLoopback: false,
       );
@@ -329,9 +246,7 @@ class BackendDiscoveryService {
       // ------------------------------------------------------
 
       for (final networkInterface in interfaces) {
-
-        final interfaceName =
-            networkInterface.name.toLowerCase();
+        final interfaceName = networkInterface.name.toLowerCase();
 
         debugPrint(
           '[RoadWatch] Network interface: '
@@ -356,16 +271,10 @@ class BackendDiscoveryService {
           continue;
         }
 
-        for (
-          final address
-          in networkInterface.addresses
-        ) {
-
+        for (final address in networkInterface.addresses) {
           final ip = address.address;
 
-          debugPrint(
-            '[RoadWatch] Local interface IP: $ip',
-          );
+          debugPrint('[RoadWatch] Local interface IP: $ip');
 
           final parts = ip.split('.');
 
@@ -373,13 +282,9 @@ class BackendDiscoveryService {
             continue;
           }
 
-          final octets = parts
-              .map(int.tryParse)
-              .toList();
+          final octets = parts.map(int.tryParse).toList();
 
-          if (octets.any(
-            (value) => value == null,
-          )) {
+          if (octets.any((value) => value == null)) {
             continue;
           }
 
@@ -399,8 +304,7 @@ class BackendDiscoveryService {
 
           ownAddresses.add(ip);
 
-          final prefix =
-              '${parts[0]}.${parts[1]}.${parts[2]}';
+          final prefix = '${parts[0]}.${parts[1]}.${parts[2]}';
 
           prefixes.add(prefix);
 
@@ -412,7 +316,6 @@ class BackendDiscoveryService {
       }
 
       if (prefixes.isEmpty) {
-
         debugPrint(
           '[RoadWatch] No usable Wi-Fi IPv4 '
           'interface found.',
@@ -428,13 +331,7 @@ class BackendDiscoveryService {
       final candidates = <Uri>[];
 
       for (final prefix in prefixes) {
-
-        for (
-          var host = 1;
-          host <= 254;
-          host++
-        ) {
-
+        for (var host = 1; host <= 254; host++) {
           final address = '$prefix.$host';
 
           // Do not probe the phone's own address.
@@ -443,13 +340,7 @@ class BackendDiscoveryService {
             continue;
           }
 
-          candidates.add(
-            Uri(
-              scheme: 'http',
-              host: address,
-              port: backendPort,
-            ),
-          );
+          candidates.add(Uri(scheme: 'http', host: address, port: backendPort));
         }
       }
 
@@ -465,47 +356,33 @@ class BackendDiscoveryService {
       final client = http.Client();
 
       try {
-
         final found = Completer<Uri?>();
 
         var nextCandidate = 0;
 
         Future<void> worker() async {
-
-          while (
-            !found.isCompleted &&
-            nextCandidate < candidates.length
-          ) {
-
-            final candidate =
-                candidates[nextCandidate++];
+          while (!found.isCompleted && nextCandidate < candidates.length) {
+            final candidate = candidates[nextCandidate++];
 
             try {
-
-              final response = await client.get(
-                candidate.resolve('/'),
-                headers: {
-                  'Accept': 'application/json',
-                },
-              ).timeout(scanTimeout);
+              final response = await client
+                  .get(
+                    candidate.resolve('/'),
+                    headers: {'Accept': 'application/json'},
+                  )
+                  .timeout(scanTimeout);
 
               if (response.statusCode != 200) {
                 continue;
               }
 
-              final decoded =
-                  jsonDecode(response.body);
+              final decoded = jsonDecode(response.body);
 
               final isRoadWatch =
                   decoded is Map &&
-                  decoded['message'] ==
-                      'RoadWatch API is running!';
+                  decoded['message'] == 'RoadWatch API is running!';
 
-              if (
-                isRoadWatch &&
-                !found.isCompleted
-              ) {
-
+              if (isRoadWatch && !found.isCompleted) {
                 debugPrint(
                   '[RoadWatch] Backend found: '
                   '$candidate',
@@ -513,36 +390,24 @@ class BackendDiscoveryService {
 
                 found.complete(candidate);
               }
-
             } catch (_) {
-
               // Unreachable addresses are expected.
               // Continue checking the local network.
             }
           }
         }
 
-        await Future.wait(
-          List.generate(
-            maxConcurrentChecks,
-            (_) => worker(),
-          ),
-        );
+        await Future.wait(List.generate(maxConcurrentChecks, (_) => worker()));
 
         if (found.isCompleted) {
-
           return await found.future;
         }
 
         return null;
-
       } finally {
-
         client.close();
       }
-
     } catch (error) {
-
       debugPrint(
         '[RoadWatch] Local network discovery error: '
         '$error',

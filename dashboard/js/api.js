@@ -37,6 +37,7 @@ baseURL: "http://127.0.0.1:8000",
             `${this.baseURL}${endpoint}`,
             {
                 ...options,
+                credentials: "include",
 
                 headers: {
 
@@ -56,6 +57,7 @@ baseURL: "http://127.0.0.1:8000",
         );
 
 
+        if (response.status === 401 && typeof RoadWatchAuth !== "undefined") { RoadWatchAuth.expire(); }
         if (!response.ok) {
 
             throw new Error(
@@ -217,7 +219,7 @@ baseURL: "http://127.0.0.1:8000",
 
         const response = await fetch(
             `${this.baseURL}/detections/${numericId}`,
-            { method: "DELETE", headers: { Accept: "application/json" } }
+            { method: "DELETE", credentials: "include", headers: { Accept: "application/json" } }
         );
 
         if (!response.ok) {
@@ -255,7 +257,7 @@ baseURL: "http://127.0.0.1:8000",
     // Download the PDF response directly; it is NOT a JSON endpoint.
     async downloadPotholeReport() {
         const response = await fetch(`${this.baseURL}/reports/potholes.pdf`, {
-            headers: { Accept: "application/pdf" }
+            headers: { Accept: "application/pdf" }, credentials: "include"
         });
         if (!response.ok) {
             throw new Error(`PDF export failed (HTTP ${response.status}).`);

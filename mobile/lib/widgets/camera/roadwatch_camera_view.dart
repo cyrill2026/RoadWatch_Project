@@ -21,15 +21,12 @@ class RoadWatchCameraView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!controller.value.isInitialized) {
-      return const Center(
-        child: CircularProgressIndicator(),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final previewSize =
-            controller.value.previewSize;
+        final previewSize = controller.value.previewSize;
 
         if (previewSize == null) {
           return CameraPreview(controller);
@@ -47,7 +44,6 @@ class RoadWatchCameraView extends StatelessWidget {
             // ==================================================
             // YOLO DETECTION OVERLAY
             // ==================================================
-
             CustomPaint(
               painter: RoadWatchDetectionPainter(
                 detections: detections,
@@ -66,13 +62,11 @@ class RoadWatchCameraView extends StatelessWidget {
   }
 }
 
-
 // ============================================================
 // RoadWatch Detection Painter
 // ============================================================
 
-class RoadWatchDetectionPainter
-    extends CustomPainter {
+class RoadWatchDetectionPainter extends CustomPainter {
   final List<OnnxDetection> detections;
 
   final double imageWidth;
@@ -85,19 +79,14 @@ class RoadWatchDetectionPainter
   });
 
   @override
-  void paint(
-    Canvas canvas,
-    Size size,
-  ) {
+  void paint(Canvas canvas, Size size) {
     if (detections.isEmpty) {
       return;
     }
 
-    final scaleX =
-        size.width / imageWidth;
+    final scaleX = size.width / imageWidth;
 
-    final scaleY =
-        size.height / imageHeight;
+    final scaleY = size.height / imageHeight;
 
     final boxPaint = Paint()
       ..style = PaintingStyle.stroke
@@ -105,34 +94,21 @@ class RoadWatchDetectionPainter
       ..color = Colors.red;
 
     for (final detection in detections) {
-      final left =
-          detection.x1 * scaleX;
+      final left = detection.x1 * scaleX;
 
-      final top =
-          detection.y1 * scaleY;
+      final top = detection.y1 * scaleY;
 
-      final right =
-          detection.x2 * scaleX;
+      final right = detection.x2 * scaleX;
 
-      final bottom =
-          detection.y2 * scaleY;
+      final bottom = detection.y2 * scaleY;
 
-      final rect =
-          Rect.fromLTRB(
-        left,
-        top,
-        right,
-        bottom,
-      );
+      final rect = Rect.fromLTRB(left, top, right, bottom);
 
       // ======================================================
       // DETECTION BOX
       // ======================================================
 
-      canvas.drawRect(
-        rect,
-        boxPaint,
-      );
+      canvas.drawRect(rect, boxPaint);
 
       // ======================================================
       // DETECTION LABEL
@@ -142,8 +118,7 @@ class RoadWatchDetectionPainter
           '${detection.className} '
           '${(detection.confidence * 100).toStringAsFixed(1)}%';
 
-      final textPainter =
-          TextPainter(
+      final textPainter = TextPainter(
         text: TextSpan(
           text: label,
           style: const TextStyle(
@@ -152,53 +127,33 @@ class RoadWatchDetectionPainter
             fontWeight: FontWeight.bold,
           ),
         ),
-        textDirection:
-            TextDirection.ltr,
+        textDirection: TextDirection.ltr,
       );
 
       textPainter.layout();
 
-      final labelTop =
-          (top -
-                  textPainter.height -
-                  4)
-              .clamp(
-                0.0,
-                size.height,
-              );
+      final labelTop = (top - textPainter.height - 4).clamp(0.0, size.height);
 
-      final labelBackground =
-          Rect.fromLTWH(
+      final labelBackground = Rect.fromLTWH(
         left,
         labelTop,
         textPainter.width + 8,
         textPainter.height + 4,
       );
 
-      final backgroundPaint =
-          Paint()
-            ..color = Colors.red;
+      final backgroundPaint = Paint()..color = Colors.red;
 
-      canvas.drawRect(
-        labelBackground,
-        backgroundPaint,
-      );
+      canvas.drawRect(labelBackground, backgroundPaint);
 
       textPainter.paint(
         canvas,
-        Offset(
-          labelBackground.left + 4,
-          labelBackground.top + 2,
-        ),
+        Offset(labelBackground.left + 4, labelBackground.top + 2),
       );
     }
   }
 
   @override
-  bool shouldRepaint(
-    covariant RoadWatchDetectionPainter
-        oldDelegate,
-  ) {
+  bool shouldRepaint(covariant RoadWatchDetectionPainter oldDelegate) {
     return oldDelegate.detections != detections;
   }
 }

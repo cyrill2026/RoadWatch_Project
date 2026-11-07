@@ -15,6 +15,10 @@ let filteredDetectionRecords = [];
 
 let selectedDetectionRecord = null;
 
+// Selection belongs to the records page; reset when the page is reopened.
+let selectedRecordIds = new Set();
+let isDeletingRecords = false;
+
 
 // ============================================================
 // INITIALIZE DETECTION RECORDS PAGE
@@ -138,6 +142,22 @@ async function initializeDetections() {
     );
 
 
+    selectedRecordIds.clear();
+    const selectAll = document.getElementById("records-select-all");
+    if (selectAll) selectAll.addEventListener("change", event => {
+        if (event.target.checked) {
+            filteredDetectionRecords.forEach(record => {
+                const id = Number(record.id);
+                if (Number.isSafeInteger(id) && id > 0) selectedRecordIds.add(id);
+            });
+        } else {
+            filteredDetectionRecords.forEach(record => selectedRecordIds.delete(Number(record.id)));
+        }
+        renderDetectionRecords();
+    });
+    const deleteSelected = document.getElementById("records-delete-selected");
+    if (deleteSelected) deleteSelected.addEventListener("click", deleteSelectedDetectionRecords);
+
     await loadDetectionRecords();
 }
 
@@ -190,8 +210,10 @@ async function loadDetectionRecords() {
             );
 
 
+        // Discard selections for records that no longer exist.
+        const activeIds = new Set(detectionRecords.map(record => Number(record.id)));
+        selectedRecordIds.forEach(id => { if (!activeIds.has(id)) selectedRecordIds.delete(id); });
         updateRecordsTotal();
-
 
         applyDetectionFilters();
 
@@ -210,6 +232,7 @@ async function loadDetectionRecords() {
 
 
         detectionRecords = [];
+        selectedRecordIds.clear();
 
         filteredDetectionRecords = [];
 
@@ -493,6 +516,7 @@ function renderDetectionRecords() {
 
 
     updateVisibleRecordCount();
+    updateRecordSelectionControls();
 
 
     if (
@@ -545,7 +569,12 @@ function renderDetectionRecords() {
                 );
 
 
+            const recordId = Number(detection.id);
+            const validRecordId = Number.isSafeInteger(recordId) && recordId > 0;
             row.innerHTML = `
+                <td>
+                    <input type="checkbox" class="record-select-checkbox" aria-label="Select detection ${escapeRecordValue(detection.id)}" ${selectedRecordIds.has(recordId) ? "checked" : ""} ${!validRecordId || isDeletingRecords ? "disabled" : ""}>
+                </td>
                 <td>
 
                     <span class="record-id">
@@ -626,6 +655,10 @@ function renderDetectionRecords() {
                     >
                         View
                     </button>
+                    <button type="button" class="record-delete-button"
+                        ${!validRecordId || isDeletingRecords ? "disabled" : ""}>
+                        Delete
+                    </button>
 
                 </td>
             `;
@@ -651,6 +684,15 @@ function renderDetectionRecords() {
             }
 
 
+            const checkbox = row.querySelector(".record-select-checkbox");
+            if (checkbox) checkbox.addEventListener("change", event => {
+                if (event.target.checked) selectedRecordIds.add(recordId);
+                else selectedRecordIds.delete(recordId);
+                updateRecordSelectionControls();
+            });
+            const deleteButton = row.querySelector(".record-delete-button");
+            if (deleteButton) deleteButton.addEventListener("click", () => deleteDetectionRecords([recordId]));
+
             tableBody.appendChild(
                 row
             );
@@ -663,6 +705,63 @@ function renderDetectionRecords() {
     );
 }
 
+
+// ============================================================
+// SINGLE / BULK SOFT DELETE (EXISTING API)
+// ============================================================
+function updateRecordSelectionControls() {
+    const visibleIds = filteredDetectionRecords.map(r => Number(r.id))
+        .filter(id => Number.isSafeInteger(id) && id > 0);
+    const selectedVisible = visibleIds.filter(id => selectedRecordIds.has(id)).length;
+    const selectAll = document.getElementById("records-select-all");
+    if (selectAll) {
+        selectAll.checked = visibleIds.length > 0 && selectedVisible === visibleIds.length;
+        selectAll.indeterminate = selectedVisible > 0 && selectedVisible < visibleIds.length;
+        selectAll.disabled = isDeletingRecords || visibleIds.length === 0;
+    }
+    const selectedCount = document.getElementById("records-selected-count");
+    if (selectedCount) selectedCount.textContent = `${selectedRecordIds.size} selected`;
+    const bulkButton = document.getElementById("records-delete-selected");
+    if (bulkButton) {
+        bulkButton.disabled = isDeletingRecords || selectedRecordIds.size === 0;
+        bulkButton.textContent = isDeletingRecords ? "Deleting..." : `Delete Selected (${selectedRecordIds.size})`;
+    }
+}
+
+async function deleteSelectedDetectionRecords() {
+    await deleteDetectionRecords([...selectedRecordIds]);
+}
+
+async function deleteDetectionRecords(ids) {
+    if (isDeletingRecords) return;
+    const validIds = [...new Set(ids.map(Number))]
+        .filter(id => Number.isSafeInteger(id) && id > 0);
+    if (!validIds.length) return;
+    const message = validIds.length === 1
+        ? `Delete pothole detection #${validIds[0]}?`
+        : `Delete ${validIds.length} selected pothole detections?`;
+    if (!window.confirm(`${message} Deleted records will be hidden from the dashboard.`)) return;
+
+    isDeletingRecords = true;
+    updateRecordSelectionControls();
+    // Use the same backend endpoint as the pothole map. One failure does not
+    // prevent other requested deletions from being attempted.
+    const results = await Promise.allSettled(validIds.map(id => RoadWatchAPI.deleteDetection(id)));
+    const successful = validIds.filter((id, index) => results[index].status === "fulfilled");
+    const failed = validIds.filter((id, index) => results[index].status === "rejected");
+    successful.forEach(id => selectedRecordIds.delete(id));
+    isDeletingRecords = false;
+
+    // Update in place: filters, search, scroll position and page remain untouched.
+    const successfulSet = new Set(successful);
+    detectionRecords = detectionRecords.filter(record => !successfulSet.has(Number(record.id)));
+    updateRecordsTotal();
+    applyDetectionFilters();
+    if (failed.length) {
+        const firstError = results.find(result => result.status === "rejected");
+        window.alert(`${successful.length} deleted, ${failed.length} failed. ${firstError.reason?.message || "Check the backend connection."}`);
+    }
+}
 
 // ============================================================
 // POTHOLE BADGE

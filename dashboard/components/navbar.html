@@ -1,85 +1,25 @@
-<div class="navbar">
-
-    <!-- ======================================================
-         PAGE TITLE
-    ======================================================= -->
-
-    <div class="navbar-left">
-
-        <button
-            id="mobile-menu-button"
-            class="mobile-menu-button"
-            aria-label="Open navigation"
-        >
-            ☰
-        </button>
-
-        <div>
-
-            <span
-                id="navbar-breadcrumb"
-                class="navbar-breadcrumb"
-            >
-                Monitoring
-            </span>
-
-            <h2 id="navbar-title">
-                Overview
-            </h2>
-
-        </div>
-
-    </div>
-
-
-    <!-- ======================================================
-         NAVBAR ACTIONS
-    ======================================================= -->
-
-    <div class="navbar-actions">
-
-        <div
-            id="api-status"
-            class="api-status"
-        >
-            <span class="status-dot"></span>
-
-            <span>
-                API Connected
-            </span>
-        </div>
-
-
-        <button
-            id="refresh-dashboard"
-            class="navbar-action"
-            title="Refresh dashboard"
-        >
-            ↻
-        </button>
-
-
-        <div class="navbar-profile">
-
-            <div class="profile-avatar">
-                RW
-            </div>
-
-            <div class="profile-info">
-
-                <strong>
-                    RoadWatch
-                </strong>
-
-                <span>
-                    Monitoring System
-                </span>
-
-            </div>
-
-        </div>
-
-    </div>
-
+<div class="rw-topbar">
+  <a class="rw-topbar-brand" href="#home" data-page="home" aria-label="RoadWatch home">
+    <img src="assets/branding/mark-128.webp" width="48" height="48" alt="" />
+    <span class="rw-topbar-brand-text"><strong>ROAD<span>WATCH</span></strong><small>ROAD MONITORING CENTER</small></span>
+  </a>
+  <nav class="rw-topbar-links" aria-label="Main navigation">
+    <a class="nav-item" href="#home" data-page="home"><span class="rw-nav-glyph" aria-hidden="true">⌂</span>Home</a>
+    <a class="nav-item" href="#overview" data-page="overview"><span class="rw-nav-glyph" aria-hidden="true">◫</span>Overview</a>
+    <a class="nav-item" href="#map" data-page="map"><span class="rw-nav-glyph" aria-hidden="true">⌖</span>Pothole Map</a>
+    <a class="nav-item" href="#detections" data-page="detections"><span class="rw-nav-glyph" aria-hidden="true">▤</span>Detection Records</a>
+    <a class="nav-item" href="#analytics" data-page="analytics"><span class="rw-nav-glyph" aria-hidden="true">◴</span>Analytics</a>
+    <a class="nav-item" href="#activity" data-page="activity"><span class="rw-nav-glyph" aria-hidden="true">◷</span>Activity</a>
+    <a class="nav-item" href="#subscriptions" data-page="subscriptions"><span class="rw-nav-glyph" aria-hidden="true">◇</span>Subscriptions</a>
+    <a class="nav-item" href="#settings" data-page="settings"><span class="rw-nav-glyph" aria-hidden="true">⚙</span>Settings</a>
+  </nav>
+  <div class="rw-topbar-tools">
+    <button type="button" class="rwf-command-button" id="rwf-open-command" aria-label="Open quick navigation" aria-keyshortcuts="Control+K Meta+K"><span aria-hidden="true">⌕</span><kbd>⌘ K</kbd></button>
+    <div id="api-status" class="api-status"><span class="status-dot"></span><span>API Connected</span></div>
+    <button id="refresh-dashboard" class="navbar-action" type="button" title="Refresh current page" aria-label="Refresh current page">↻</button>
+    <button id="rw-account-menu" class="rw-account-button" type="button" title="Sign out" aria-label="Sign out of RoadWatch">
+      <span class="rw-topbar-avatar">AD</span><span>Sign out</span>
+    </button>
+  </div>
 </div>
-
+<div class="rw-contextbar" aria-live="polite"><span id="navbar-breadcrumb" class="navbar-breadcrumb">MONITORING</span><span class="rw-context-sep">/</span><h2 id="navbar-title">Overview</h2></div>

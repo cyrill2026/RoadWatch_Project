@@ -1870,3 +1870,14 @@ body.record-details-open {
         padding-right: 17px;
     }
 }
+/* Detection Records deletion controls */
+.detection-records-page .records-bulk-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.detection-records-page #records-selected-count { font-size:13px; opacity:.75; }
+.detection-records-page .record-select-checkbox,
+.detection-records-page #records-select-all { width:17px; height:17px; cursor:pointer; accent-color:#2563eb; }
+.detection-records-page .record-delete-button,
+.detection-records-page .records-delete-selected { border:1px solid #dc2626; border-radius:8px; background:#fff; color:#b91c1c; padding:9px 13px; cursor:pointer; font-weight:600; margin-left:8px; }
+.detection-records-page .record-delete-button:hover:not(:disabled),
+.detection-records-page .records-delete-selected:hover:not(:disabled) { background:#fee2e2; }
+.detection-records-page .record-delete-button:disabled,
+.detection-records-page .records-delete-selected:disabled { opacity:.45; cursor:not-allowed; }

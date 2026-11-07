@@ -11,13 +11,20 @@
 
     <meta
         name="description"
-        content="RoadWatch Web Monitoring Dashboard"
+        content="RoadWatch — Intelligent Road Observation and Monitoring"
     >
 
-    <title>
-        RoadWatch | Monitoring Dashboard
-    </title>
+    <title>RoadWatch | Road Intelligence</title>
 
+
+    <!-- RoadWatch final identity / device icon sizes -->
+    <meta name="theme-color" content="#070b12">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/branding/icon-32.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="assets/branding/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/branding/icon-180.png">
+    <link rel="manifest" href="site.webmanifest">
 
     <!-- ========================================================
          ROADWATCH CSS
@@ -77,11 +84,92 @@
     ========================================================= -->
 
     <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="css/topnav.css">
+    <link rel="stylesheet" href="css/polish-2026.css">
+    <link rel="stylesheet" href="css/experience-2026.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/roadwatch-cinematic.css">
+    <link rel="stylesheet" href="css/vision-final.css">
+    <link rel="stylesheet" href="css/vehicle-3d-polish.css"><link rel="stylesheet" href="css/roadwatch-showcase.css"><link rel="stylesheet" href="css/roadwatch-v8.css">
+    <link rel="stylesheet" href="css/roadwatch-v9.css">
+    <link rel="stylesheet" href="css/roadwatch-v10.css">
+    <link rel="stylesheet" href="css/roadwatch-final.css">
+    <link rel="stylesheet" href="css/roadwatch-signature.css">
+    <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 
 </head>
 
 
 <body>
+<section id="login-gate" class="rw-login-gate" aria-label="RoadWatch administrator sign in and system introduction">
+  <div class="rv-login-top">
+    <div class="rv-login-story">
+      <div class="rv-story-eyebrow"><span class="rv-live-dot"></span> ROADWATCH / INTELLIGENT ROAD OBSERVATION</div>
+      <div class="rv-story-copy"><span class="rv-kicker">AI VISION. REAL ROADS.</span><h2>Road intelligence<br>begins <em>on the move.</em></h2><p>From mobile road scanning to GPS-linked pothole observations, RoadWatch turns every journey into a clearer picture of our roads.</p></div>
+      <div class="rv-login-vision" data-vision-scene>
+        <canvas data-vision-drive aria-label="Interactive animated 3D car and motorcycle scanning a digital road until pothole detection and location mapping"></canvas>
+        <div class="rv-vision-legend"><span class="rv-breath-dot"></span> <span data-vision-phase>01 / MOBILE CAPTURE</span><strong data-vision-status>Observing the road ahead</strong></div>
+        <div class="rv-vision-control"><button type="button" data-vehicle="car" aria-pressed="true">Car</button><button type="button" data-vehicle="bike" aria-pressed="false">Motorcycle</button><button type="button" data-replay aria-label="Replay detection animation">↻ Replay</button></div>
+        <div class="rv-vision-progress"><span data-vision-progress></span></div>
+      </div>
+      <div class="rv-login-story-bottom"><span><b>01</b> CAPTURE</span><span><b>02</b> DETECT</span><span><b>03</b> LOCATE</span><span><b>04</b> MONITOR</span><small>ILLUSTRATIVE ANIMATION</small></div>
+    </div>
+    <div class="rw-login-card rv-login-form-panel">
+      <div class="rw-login-brand rwf-login-brand"><img src="assets/branding/mark-128.webp" width="48" height="48" alt=""/><div><strong>ROAD<span>WATCH</span></strong><small>ROAD INTELLIGENCE SYSTEM</small></div></div>
+      <div class="rw-login-eyebrow"><span class="rv-live-dot"></span> SECURE ADMINISTRATOR ACCESS</div>
+      <h1>Welcome back<span class="rw-title-period">.</span></h1>
+      <p>Sign in to review pothole detections, mapped observations, monitoring activity, and analytics.</p>
+      <form id="rw-login-form" autocomplete="on">
+        <label for="rw-login-username">Username</label><input id="rw-login-username" name="username" type="text" autocomplete="username" required maxlength="80" placeholder="Enter your username"/>
+        <label for="rw-login-password">Password</label><div class="rw-password-wrap"><input id="rw-login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"/><button id="rw-password-toggle" type="button" aria-label="Show password">Show</button></div>
+        <p id="rw-login-error" class="rw-login-error" role="alert" hidden></p>
+        <button id="rw-signin" class="rw-login-submit" type="submit">Access monitoring center <span aria-hidden="true">↗</span></button>
+      </form>
+      <div class="rw-login-foot"><span class="rw-security-icon">◇</span> Authorized RoadWatch personnel only. Authentication is verified by the backend.</div>
+      <div class="rv-login-scroll-hint"><span class="rv-mouse-icon"></span> Scroll to learn more about RoadWatch ↓</div>
+    </div>
+  </div>
+  <div class="rv-login-information">
+    <div class="rwf-login-brand-strip" aria-label="RoadWatch brand introduction">
+      <div class="rwf-login-brand-strip__inner">
+        <div class="rwf-login-brand-strip__mark"><img src="assets/branding/emblem-256.webp" width="115" height="115" loading="lazy" alt="RoadWatch silver road emblem"></div>
+        <div class="rwf-login-brand-strip__copy"><span>ROADWATCH / A CLEARER ROAD AHEAD</span><strong>Not every risk is obvious.<br>Every observation matters.</strong><p>A connected view of mobile capture, pothole identification, location evidence, and monitoring.</p></div>
+        <img class="rwf-login-brand-strip__wide" src="assets/branding/lockup-480.webp" width="350" height="105" loading="lazy" alt="RoadWatch metallic logo">
+      </div>
+    </div>
+    <div class="rv-about-wrap"><div class="rv-about-head"><div><span class="rv-kicker">BEYOND THE LOGIN</span><h2>A smarter way to<br><em>see the road ahead.</em></h2></div><p>RoadWatch combines computer vision, mobile location capture and a web monitoring center to make pothole observations more visible and easier to review.</p></div>
+    <div class="rv-about-cards"><article><span>01 / OBSERVE</span><h3>Capture where it happens.</h3><p>Mobile dashcam imagery lets RoadWatch observe road surfaces during travel.</p></article><article><span>02 / IDENTIFY</span><h3>Recognize potholes.</h3><p>YOLO inference on the mobile device highlights potential pothole damage in captured frames.</p></article><article><span>03 / REVIEW</span><h3>Turn findings into context.</h3><p>GPS-linked detection records can be inspected through the monitoring dashboard and map.</p></article></div></div>
+    <section data-rw-showcase="login" data-assets-prefix="assets/mobile-ui/"></section>
+    
+<section class="rws-about" id="roadwatch-about" aria-labelledby="rws-about-title">
+  <div class="rws-container">
+    <div class="rws-about-heading">
+      <div><span class="rws-eyebrow"><i></i> ABOUT ROADWATCH / THE PROJECT</span><h2 id="rws-about-title">Technology for the road.<br><em>Clarity for the people.</em></h2></div>
+      <p>RoadWatch is a research-driven pothole observation system designed to connect what a mobile device sees on the road with an organized web monitoring workspace. Its purpose is to make road damage evidence easier to capture, locate and review—not to replace professional road inspections or maintenance decisions.</p>
+    </div>
+    <div class="rws-about-mosaic">
+      <article class="rws-about-feature rws-about-feature--primary"><span class="rws-feature-index">01 / OUR PURPOSE</span><div class="rws-orbit-art" aria-hidden="true"><i></i><b>RW</b><i></i></div><h3>Turn each observation into something useful.</h3><p>RoadWatch connects a moving camera, AI-assisted identification and map-based evidence so observations can be reviewed together, not lost as individual photos.</p><div class="rws-feature-foot">CAPTURE <span>→</span> DETECT <span>→</span> LOCATE <span>→</span> REVIEW</div></article>
+      <article class="rws-about-feature rws-about-feature--vision"><span class="rws-feature-index">02 / OUR APPROACH</span><span class="rws-feature-icon" aria-hidden="true">⌖</span><h3>Location-aware by design.</h3><p>Where location information is available, detections can be linked to GPS coordinates for geographic context in the monitoring system.</p></article>
+      <article class="rws-about-feature rws-about-feature--offline"><span class="rws-feature-index">03 / ON THE MOVE</span><span class="rws-feature-icon" aria-hidden="true">↻</span><h3>Built for changing connectivity.</h3><p>Mobile observations can be queued offline and synchronized when a connection is available, supporting work beyond reliable network coverage.</p></article>
+      <article class="rws-about-feature rws-about-feature--review"><span class="rws-feature-index">04 / HUMAN REVIEW</span><span class="rws-feature-icon" aria-hidden="true">◇</span><h3>Evidence before decisions.</h3><p>AI findings are supporting observations. The monitoring interface presents the information for human interpretation and follow-up.</p></article>
+    </div>
+    <div class="rws-architecture" aria-label="RoadWatch technology architecture">
+      <div class="rws-architecture-head"><span class="rws-eyebrow">FROM MOBILE TO MONITORING</span><h3>One connected observation workflow.</h3><p>An overview of the technology behind RoadWatch.</p></div>
+      <div class="rws-architecture-flow"><div><span>01 / MOBILE</span><strong>Flutter camera</strong><small>Capture road imagery</small></div><b aria-hidden="true">→</b><div><span>02 / INTELLIGENCE</span><strong>YOLO · ONNX</strong><small>Identify pothole candidates</small></div><b aria-hidden="true">→</b><div><span>03 / EVIDENCE</span><strong>GPS + offline queue</strong><small>Retain observations</small></div><b aria-hidden="true">→</b><div><span>04 / WEB</span><strong>FastAPI + PostgreSQL</strong><small>Map, records and analytics</small></div></div>
+    </div>
+  </div>
+</section>
+<section class="rws-questions" aria-labelledby="rws-faq-title"><div class="rws-container rws-questions-grid"><div><span class="rws-eyebrow">COMMON QUESTIONS</span><h2 id="rws-faq-title">Understand the system<br>before you explore.</h2><p>Clear answers about RoadWatch's scope and how the website relates to the mobile application.</p><div class="rws-questions-mark" aria-hidden="true"><img src="assets/branding/emblem-256.webp" alt="" loading="lazy" width="150" height="150"></div></div>
+  <div class="rws-accordions">
+    <details><summary>What does RoadWatch detect?<span aria-hidden="true">+</span></summary><p>The current production monitoring target is potholes. The mobile application performs AI inference on road imagery and presents candidate detections for review.</p></details>
+    <details><summary>Does the website scan roads directly?<span aria-hidden="true">+</span></summary><p>No. The mobile app handles road capture and on-device inference. The web system organizes synchronized observations using maps, records, activity and analytics.</p></details>
+    <details><summary>Can the mobile application work without internet?<span aria-hidden="true">+</span></summary><p>RoadWatch supports local saving and pending synchronization when a connection is unavailable. GPS availability is separate from network connectivity.</p></details>
+    <details><summary>Are the animations and demo records real?<span aria-hidden="true">+</span></summary><p>No. The 3D vehicle animations, interactive mobile demonstration and example detections on this introduction are illustrative. Authenticated monitoring data is handled separately through the RoadWatch backend.</p></details>
+  </div></div></section>
+<div class="rv-about-workflow"><div class="rv-about-wrap rv-workflow-inner"><div><span class="rv-kicker">ONE CONNECTED WORKFLOW</span><h2>Capture. Detect.<br>Locate. Monitor.</h2><p>The Flutter application performs on-device inference and supports offline queuing. When data is synchronized, the RoadWatch web interface presents the observations through maps, records, and analytics.</p></div><div class="rv-workflow-steps"><div><b>01</b><span>Mobile capture</span></div><div><b>02</b><span>YOLO / ONNX detection</span></div><div><b>03</b><span>GPS-linked observation</span></div><div><b>04</b><span>FastAPI monitoring workspace</span></div></div></div></div>
+    <div class="rv-about-foot"><span>ROADWATCH / 2026</span><span>Animations and examples are illustrative, not live detections.</span><a href="#login-gate" id="rv-return-login">RETURN TO SIGN IN ↑</a></div>
+  </div>
+</section>
 
     <div id="app">
 
@@ -90,10 +178,7 @@
              SIDEBAR
         ===================================================== -->
 
-        <aside
-            id="sidebar-container"
-            class="sidebar-container"
-        ></aside>
+
 
 
         <!-- ====================================================
@@ -154,6 +239,7 @@
     ========================================================= -->
 
     <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
     <script src="js/dashboard.js"></script>
     <script src="js/statistics.js"></script>
     <script src="js/detections.js"></script>
@@ -186,6 +272,13 @@
     <script src="js/activity.js"></script>
     <script src="js/settings.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/polish-2026.js"></script>
+    <script src="js/experience-2026.js"></script>
+    <script src="js/roadwatch-cinematic.js"></script>
+    <script type="module" src="assets/roadwatch-scene-3d.js"></script>
+    <script src="js/vision-final.js"></script>
+    <script src="js/roadwatch-final.js" defer></script><script src="js/roadwatch-showcase.js"></script><script src="js/roadwatch-v8.js"></script><script src="js/roadwatch-v9.js"></script><script src="js/roadwatch-v9-showcase.js"></script><script src="js/roadwatch-v10-workspaces.js"></script>
 
+    <script src="js/roadwatch-signature.js" defer></script>
 </body>
 </html>

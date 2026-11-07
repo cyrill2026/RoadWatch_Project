@@ -1,0 +1,144 @@
+/* ROADWATCH / PRISM EDITION — v10
+   A self-contained interface layer based on RoadWatch's existing components.
+   Operational tables, Leaflet, data canvases and backend flows are NOT transformed.
+ */
+:root{
+  --rw10-ink:#071825;--rw10-surface:#10253a;--rw10-blue:#6abef9;
+  --rw10-mint:#75eddf;--rw10-muted:#a5c6d4;
+  --rw10-line:rgba(122,185,211,.20);--rw10-ease:cubic-bezier(.22,1,.36,1)
+}
+/* The actual interactive mobile simulation now occupies the platform area.
+   No more screenshot inside a second simulated phone, cropped image, or buttons
+   overlapping the caption. Keep the original, functional RoadWatch mini-game.
+ */
+.vh-platform-layout{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;align-items:stretch!important;min-height:820px;border:1px solid #dae8e7;border-radius:19px;overflow:hidden;box-shadow:0 26px 95px rgba(10,57,67,.10)!important}
+.vh-platform-text{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding:clamp(35px,4vw,75px)!important;background:linear-gradient(154deg,#ebf8f4,#f6fbf9)}
+.vh-platform-picture{min-width:0;min-height:820px!important;display:grid;place-items:center;overflow:visible!important;background:radial-gradient(ellipse at 46% 37%,rgba(44,188,184,.21),transparent 58%),linear-gradient(150deg,#081e2b,#0a3441 80%,#071923);padding:22px 10px!important;position:relative}
+.vh-platform-picture::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(113,223,214,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(113,223,214,.04) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(180deg,transparent,#000 17%,#000 82%,transparent);pointer-events:none}
+.vh-platform-picture>[data-rw-showcase="platform"]{min-width:0;max-width:100%;position:relative;z-index:1}
+.vh-platform-picture .rw-showcase[data-rw-showcase="platform"]{padding:0!important;overflow:visible!important;background:none!important;isolation:auto}
+.vh-platform-picture .rw-showcase[data-rw-showcase="platform"]::before{display:none}
+.vh-platform-picture .rw-showcase[data-rw-showcase="platform"] .rw-showcase-inner{width:100%;max-width:none}
+.vh-platform-picture .rw-showcase[data-rw-showcase="platform"] :is(.rw-showcase-header,.rw-demo-guide,.rw-demo-screenshot-section,.rw-demo-footnote,.rw-demo-lightbox){display:none!important}
+.vh-platform-picture .rw-showcase[data-rw-showcase="platform"] .rw-showcase-layout{display:block!important;padding:0!important;min-height:0}
+.vh-platform-picture .rw-showcase[data-rw-showcase="platform"] .rw-demo-device-side{margin:auto;max-width:370px;min-height:0}
+.vh-platform-picture .rw-showcase[data-rw-showcase="platform"] .rw-demo-phone{width:min(340px,calc(100% - 28px));height:707px;transform:none!important;margin:0!important;box-shadow:0 32px 80px rgba(0,6,19,.45),0 0 0 8px rgba(115,247,235,.035),inset 0 1px 3px rgba(255,255,255,.18)}
+.vh-platform-picture .rw-showcase[data-rw-showcase="platform"] .rw-demo-halo{opacity:.67}
+.vh-platform-picture .rw-showcase[data-rw-showcase="platform"] .rw-demo-under-device{margin-top:16px;font-size:8px;letter-spacing:.07em;line-height:1.6;padding-inline:10px}
+.vh-platform-picture .rw-showcase[data-rw-showcase="platform"] .rw-demo-under-device span{display:block}
+.vh-platform-picture:has(.rw-showcase)::after{content:"TRY IT · TAP SCAN ONCE INSIDE THE PHONE";position:absolute;top:16px;left:50%;transform:translateX(-50%);color:#a3ded9;font-size:9px;font-weight:850;letter-spacing:.14em;white-space:nowrap}
+.vh-platform-picture .vh-web-device{max-width:min(550px,90%);filter:drop-shadow(0 16px 37px rgba(0,0,0,.26));margin:auto}
+.vh-platform-tabs{margin-bottom:22px!important}
+.vh-platform-tabs button{border-radius:11px!important;min-height:48px;padding-inline:22px!important;font-weight:750;transition:background-color .25s,transform .22s,box-shadow .25s}
+.vh-platform-tabs button:hover{transform:translateY(-2px)}
+.vh-platform-chips>span{border-radius:8px!important;border-color:#c8e3df!important}
+@media(max-width:900px){.vh-platform-layout{grid-template-columns:1fr!important}.vh-platform-text{padding:37px!important}.vh-platform-picture{min-height:790px!important}.vh-platform-picture .rw-showcase[data-rw-showcase="platform"] .rw-demo-phone{height:707px}}
+@media(max-width:580px){.vh-platform-layout{border-radius:13px;min-height:0}.vh-platform-picture{padding:48px 9px 20px!important;min-height:785px!important}.vh-platform-picture .rw-showcase[data-rw-showcase="platform"] .rw-demo-phone{width:min(330px,calc(100% - 10px));height:700px;transform:none!important}.vh-platform-text{padding:30px 26px!important}.vh-platform-picture::after{font-size:8px}}
+/* Operational pages: large, intentionally differentiated workspace intros.
+   These are navigation + visual orientation, never fabricated dashboard data. */
+#page-content .rw10-workspace{
+  position:relative;display:grid;grid-template-columns:minmax(0,1.33fr) minmax(230px,.67fr);min-height:285px;
+  gap:22px;padding:clamp(28px,3.5vw,55px);margin:0 0 24px;border-radius:23px;
+  overflow:hidden;isolation:isolate;
+  background:linear-gradient(116deg,#0a2233 4%,#0d3544 57%,#0e293c 100%);
+  border:1px solid rgba(119,233,223,.27);
+  box-shadow:0 23px 65px rgba(1,11,29,.25),inset 0 1px rgba(222,255,254,.075)
+}
+#page-content .rw10-workspace::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 30% 65% at 87% 49%,rgba(72,193,194,.21),transparent),linear-gradient(90deg,transparent 0 96%,rgba(114,243,226,.09) 100%);pointer-events:none;z-index:-1}
+#page-content .rw10-workspace::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.55;background:repeating-linear-gradient(90deg,transparent 0 82px,rgba(140,233,225,.045) 82px 83px),repeating-linear-gradient(0deg,transparent 0 82px,rgba(140,233,225,.032) 82px 83px);mask-image:linear-gradient(90deg,transparent 20%,black 100%)}
+.rw10-workspace__copy{position:relative;z-index:2;align-self:center}
+.rw10-workspace__eyebrow{display:flex;align-items:center;gap:10px;color:#82eede;font-weight:850;font-size:10px;letter-spacing:.19em}
+.rw10-workspace__dot{width:7px;height:7px;border-radius:50%;background:#69f4d9;box-shadow:0 0 0 5px rgba(90,241,217,.09),0 0 15px rgba(87,248,223,.39)}
+.rw10-workspace h2{font-size:clamp(30px,3.5vw,54px)!important;line-height:1.04!important;font-weight:800;letter-spacing:-.055em;color:#f3fffd;margin:19px 0 12px!important}
+.rw10-workspace p{font-size:clamp(12px,1.12vw,15px);line-height:1.8;color:#aecbd1;max-width:680px;margin:0}
+.rw10-workspace__nav{display:flex;gap:9px;flex-wrap:wrap;margin-top:28px;align-items:center}
+#page-content .rw10-workspace__jump{display:inline-flex;align-items:center;gap:9px;min-height:37px;padding:9px 11px;background:rgba(2,33,47,.45);border:1px solid rgba(126,232,220,.25);border-radius:9px;color:#80e9df;font-size:9px;font-weight:850;letter-spacing:.08em;cursor:pointer;box-shadow:none;transition:transform .24s var(--rw10-ease),border-color .24s,background .24s,color .24s}
+.rw10-workspace__jump span{font-weight:700;font-size:11px;letter-spacing:0;color:#d6f2f0}
+.rw10-workspace__jump svg{width:13px;height:13px;color:#94deda}
+#page-content .rw10-workspace__jump:hover,#page-content .rw10-workspace__jump[aria-pressed="true"]{background:rgba(69,193,181,.20);border-color:rgba(132,254,228,.65);color:#b3fff0;transform:translateY(-2px)}
+.rw10-workspace__visual{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:205px}
+.rw10-workspace__index{position:absolute;top:0;right:0;font-size:11px;color:#b7e9e5;font-weight:850;letter-spacing:.18em}
+.rw10-workspace__caption{position:absolute;bottom:0;right:0;text-align:right;font-size:8px;font-weight:800;color:#7da9b3;letter-spacing:.16em;white-space:nowrap}
+.rw10-diorama{--rw10-tilt-x:0deg;--rw10-tilt-y:0deg;position:relative;width:min(260px,100%);aspect-ratio:1;transform-style:preserve-3d;transform:perspective(760px) rotateX(var(--rw10-tilt-x)) rotateY(var(--rw10-tilt-y));transition:transform .42s var(--rw10-ease)}
+.rw10-diorama__grid{position:absolute;inset:12%;border-radius:32%;border:1px solid rgba(142,238,226,.08);background:radial-gradient(circle,rgba(54,198,185,.18),transparent 60%)}
+.rw10-diorama__orbit{position:absolute;inset:9%;border:1px solid rgba(135,233,233,.33);border-radius:50%;box-shadow:inset 0 0 35px rgba(36,190,189,.06),0 0 32px rgba(24,151,168,.12)}
+.rw10-diorama__orbit.orbit-b{inset:20%;border-style:dashed;opacity:.65}
+.rw10-diorama__core{position:absolute;inset:32%;display:grid;place-items:center;border-radius:29px;background:linear-gradient(145deg,rgba(27,100,117,.46),rgba(7,31,49,.82));border:1px solid rgba(134,236,232,.37);transform:rotate(-8deg) translateZ(20px);box-shadow:0 15px 35px rgba(0,15,30,.25)}
+.rw10-diorama__core svg{width:80%;height:80%;filter:drop-shadow(0 5px 15px rgba(107,245,215,.3))}
+.rw10-diorama__node{position:absolute;width:9px;height:9px;border-radius:50%;background:#9afde7;box-shadow:0 0 0 7px rgba(104,249,228,.09),0 0 20px rgba(116,244,224,.37)}
+.rw10-diorama__node.node-1{left:11%;top:42%}.rw10-diorama__node.node-2{right:8%;bottom:34%;width:6px;height:6px;background:#75bef1}
+@media(prefers-reduced-motion:no-preference){
+ .rw10-diorama__orbit.orbit-b{animation:rw10Orbit 28s linear infinite}
+ .rw10-diorama__node.node-1{animation:rw10Node 4s ease-in-out infinite}
+ #page-content .rw10-workspace{animation:rw10Enter .6s var(--rw10-ease) both}
+}
+@keyframes rw10Orbit{to{transform:rotate(360deg)}}
+@keyframes rw10Node{50%{box-shadow:0 0 0 14px rgba(104,249,228,0),0 0 22px rgba(116,244,224,.47)}}
+@keyframes rw10Enter{from{opacity:.35;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* Distinctive color accents by actual functional page (not arbitrary badges) */
+#page-content .detection-map-page .rw10-workspace{background:linear-gradient(112deg,#092a36,#0e3844 55%,#0b273b)}
+#page-content .detection-records-page .rw10-workspace{background:linear-gradient(112deg,#0c2438,#103748 52%,#0b2e38)}
+#page-content .analytics-page .rw10-workspace{background:linear-gradient(112deg,#0b2939,#133d50 57%,#10263b)}
+#page-content .activity-page .rw10-workspace{background:linear-gradient(112deg,#0b2837,#153745 60%,#0b2035)}
+#page-content .settings-page .rw10-workspace{background:linear-gradient(112deg,#0b263c,#143645 60%,#102436)}
+/* Operational cards should feel intentionally designed, not an undifferentiated grid. */
+#page-content :is(.statistics-grid,.analytics-metrics-grid,.activity-summary-grid){gap:16px!important}
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card){border-radius:20px!important;min-height:190px;background:linear-gradient(156deg,#163149,#0b1d31)!important;box-shadow:0 14px 42px rgba(0,9,22,.20)!important;transition:transform .34s var(--rw10-ease),border-color .3s,box-shadow .34s!important}
+#page-content :is(.dashboard-card,.stat-card,.records-table-card,.map-container-card,.settings-card,.settings-panel){border-radius:19px!important}
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card)::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,rgba(116,240,224,.60),rgba(87,182,245,.37),transparent);opacity:.78;pointer-events:none}
+#page-content :is(.stat-icon,.analytics-metric-icon,.activity-summary-icon){border-radius:14px!important;transform-origin:center;transition:transform .28s var(--rw10-ease),box-shadow .28s ease}
+@media(hover:hover){
+ #page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card):hover{transform:translateY(-5px)!important;border-color:rgba(110,238,229,.45)!important;box-shadow:0 25px 65px rgba(1,11,29,.34)!important}
+ #page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card):hover :is(.stat-icon,.analytics-metric-icon,.activity-summary-icon){transform:rotate(-8deg) scale(1.08);box-shadow:0 9px 20px rgba(62,214,227,.16)}
+}
+/* Emphasize actionable work areas without rewriting their JS modules. */
+#page-content :is(.overview-main-grid,.analytics-visual-grid,.activity-summary-grid,.settings-grid){margin-top:14px}
+#page-content :is(.damage-breakdown-card,.system-health-card,.overview-map-card,.recent-detections-card,.analytics-chart-card,.activity-timeline-card,.settings-panel){border:1px solid rgba(107,192,220,.23)!important;box-shadow:0 20px 53px rgba(0,11,31,.24)!important}
+#page-content :is(.dashboard-card-header,.analytics-card-heading){background:linear-gradient(90deg,rgba(59,127,163,.12),transparent);border-bottom:1px solid rgba(127,189,215,.16)!important}
+#page-content :is(.map-toolbar,.records-toolbar){border-radius:19px!important;padding:clamp(17px,2.3vw,28px)!important;border:1px solid rgba(122,224,220,.25)!important;background:linear-gradient(113deg,rgba(19,50,69,.96),rgba(10,28,47,.97))!important;box-shadow:0 15px 46px rgba(0,10,27,.22)!important}
+#page-content :is(.map-control-button,.activity-refresh-button,.records-delete-selected){border-radius:10px!important;transition:transform .2s ease,box-shadow .25s ease,border-color .25s ease}
+#page-content :is(.records-table-card,.activity-timeline-card,.settings-card){overflow:hidden}
+#page-content .records-table tbody tr{transition:background-color .19s ease,box-shadow .19s ease!important}
+#page-content .records-table tbody tr:hover{box-shadow:inset 3px 0 0 #6df0df!important;background:rgba(60,190,200,.10)!important}
+#page-content .records-table th{letter-spacing:.08em}
+#page-content :is(.records-search,.records-filter select,.map-filter select){border-radius:11px!important}
+#page-content :is(.settings-row,.activity-info-item,.analytics-info-item){border-radius:12px;transition:background-color .25s ease,transform .25s ease}
+@media(hover:hover){#page-content :is(.settings-row,.activity-info-item,.analytics-info-item):hover{background:rgba(70,163,196,.095);transform:translateX(2px)}}
+/* Charts and geospatial elements remain geometrically fixed. */
+#page-content :is(.roadwatch-map,canvas){animation:none!important}
+#page-content .detection-map-page .map-container-card{overflow:hidden}
+#page-content .detection-map-page .roadwatch-map{min-height:470px;border-radius:16px;background:#092334}
+#page-content .detection-map-page .map-legend{border-radius:14px;backdrop-filter:blur(12px)}
+#page-content .analytics-page .analytics-chart-card{min-height:290px}
+#page-content .analytics-page canvas{max-width:100%}
+#page-content .settings-page .settings-grid{gap:16px}
+/* Loading states and route entrances */
+@media(prefers-reduced-motion:no-preference){
+ #page-content>.content-container:not(.rw-subscriptions-page)>.rw10-workspace+section{animation:rw10ContentEnter .6s var(--rw10-ease) both .12s}
+}
+@keyframes rw10ContentEnter{from{opacity:.65;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:990px){#page-content .rw10-workspace{grid-template-columns:minmax(0,1fr) 200px;min-height:245px;padding:27px}.rw10-workspace__caption{font-size:7px}.rw10-diorama{width:195px}.vh-platform-layout{grid-template-columns:1fr!important}}
+@media(max-width:680px){
+ #page-content .rw10-workspace{display:block;min-height:auto;padding:27px 20px 30px;border-radius:17px}
+ #page-content .rw10-workspace h2{font-size:clamp(31px,7vw,43px)!important}
+ .rw10-workspace__visual{position:absolute;right:-8px;top:7px;opacity:.24;width:150px;min-height:0;pointer-events:none}
+ .rw10-workspace__index,.rw10-workspace__caption{display:none}
+ .rw10-diorama{width:150px}
+ .rw10-workspace__nav{position:relative;z-index:2;gap:7px}
+ #page-content .rw10-workspace__jump{padding:8px 9px;gap:6px}
+ .rw10-workspace__jump span{font-size:10px}
+ #page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card){min-height:unset}
+ #page-content :is(.map-toolbar,.records-toolbar){padding:16px!important}
+}
+@media(prefers-reduced-motion:reduce){.rw10-diorama__orbit,.rw10-diorama__node,#page-content .rw10-workspace{animation:none!important;transition:none!important}.vh-platform-picture .rw-demo-phone{transition:none!important}}
+/* Protect geospatial geometry from inherited card hover transformations. */
+#page-content :is(.detection-map-page .map-container-card,.overview-page .overview-map-card),
+#page-content :is(.detection-map-page .map-container-card,.overview-page .overview-map-card):hover{transform:none!important}
+
+/* Keep the Web Monitoring option balanced without an empty 800px demo stage. */
+.vh-platform-layout:has(.vh-platform-picture[data-platform="web"]){min-height:650px}
+.vh-platform-picture[data-platform="web"]{min-height:650px!important;padding:35px 14px!important}
+.vh-platform-picture[data-platform="web"]::after{display:none}
+.vh-platform-picture[data-platform="web"] .vh-web-device{transform:perspective(950px) rotateY(-4deg);transition:transform .36s var(--rw10-ease)}
+@media(hover:hover){.vh-platform-picture[data-platform="web"] .vh-web-device:hover{transform:none}}
+@media(max-width:900px){.vh-platform-picture[data-platform="web"]{min-height:550px!important}}

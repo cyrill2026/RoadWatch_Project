@@ -1,0 +1,120 @@
+/* ROADWATCH / STUDIO V8 — final visual integration.
+   Scoped presentational overrides. Do not mutate operational map, chart,
+   data, authentication or detection behavior. 
+*/
+:root{--rw8-cyan:#64eadd;--rw8-blue:#71caff;--rw8-ink:#eef7ff;--rw8-hair:rgba(131,191,216,.16);--rw8-ease:cubic-bezier(.22,1,.36,1)}
+
+/* 3D overlay decluttering. The old phase chip must never sit behind the
+   detailed detection result. Hide it only while the result is present. */
+[data-vision-scene].rw-result-active .rv-vision-legend,
+[data-vision-scene].rw-result-active .vh-float-detection{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .19s ease!important}
+[data-vision-scene] .rw-vision-result{top:13%!important;right:20px!important;bottom:auto!important;width:189px!important;max-width:calc(100% - 40px);box-shadow:0 24px 58px rgba(0,8,21,.3),inset 0 1px rgba(211,254,255,.055);border-color:rgba(97,231,215,.53)}
+[data-vision-scene] .rw-vision-result__head{font-size:8px;line-height:1.3}
+[data-vision-scene] .rw-vision-result__title{font-size:14px;margin-bottom:8px}
+[data-vision-scene] .rw-vision-result__row{padding:8px 0 5px}
+[data-vision-scene] .rw-vision-result__foot{color:#8dbec6;font-size:7px;line-height:1.55;margin-top:8px}
+[data-vision-scene] .rw-mobile-camera-hud{border-color:rgba(106,225,219,.45);backdrop-filter:blur(12px)}
+[data-vision-scene] .rw-gps-marker{filter:drop-shadow(0 6px 15px #03131b88)}
+/* Pothole tracks world coordinates while the road and car remain visible. */
+[data-vision-scene] .rw-pothole-target{filter:drop-shadow(0 0 7px #5cddca3b)}
+/* Steady pointer-reactive POV; don't scroll-jack or imply drag gestures. */
+[data-vision-drive]{cursor:crosshair!important;touch-action:pan-y!important}
+[data-vision-scene]::after{content:"";position:absolute;z-index:0;inset:0;pointer-events:none;background:radial-gradient(ellipse 65% 65% at 55% 54%,transparent 50%,rgba(3,12,21,.22) 100%)}
+
+/* Home remains an extension of the existing header, not a second application. */
+.rw-home-wrap{padding:0!important;margin:0!important;background:#061822!important}
+.rw-home-wrap iframe{display:block!important;width:100%!important;min-height:calc(100vh - 150px);margin:0!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#061822!important}
+#page-content:has(.rw-home-wrap){padding:0!important;max-width:none!important}
+#page-content>.content-container:has(.rw-home-wrap){max-width:none!important;padding:0!important;margin:0!important}
+
+/* Desktop sections: clear separation and hierarchy */
+#page-content :is(.overview-page,.detection-map-page,.detection-records-page,.analytics-page,.activity-page,.settings-page){--rw8-card-outline:rgba(126,174,222,.17)}
+#page-content :is(.overview-header,.map-page-header,.records-page-header,.analytics-page-header,.activity-page-header,.settings-page-header){padding-bottom:clamp(16px,2vw,26px);position:relative}
+#page-content :is(.overview-header,.map-page-header,.records-page-header,.analytics-page-header,.activity-page-header,.settings-page-header) h1,
+#page-content :is(.overview-header,.map-page-header,.records-page-header,.analytics-page-header,.activity-page-header,.settings-page-header) h2{letter-spacing:-.045em;line-height:1.1}
+#page-content :is(.dashboard-card,.stat-card,.analytics-chart-card,.records-table-card,.activity-timeline-card,.settings-panel,.settings-card){border-color:var(--rw8-card-outline,rgba(126,174,222,.17))!important;box-shadow:0 11px 28px rgba(1,9,22,.21),inset 0 1px rgba(255,255,255,.035)}
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card){background:linear-gradient(155deg,#152b43,#0d1e35 84%)!important}
+#page-content :is(.dashboard-card,.analytics-chart-card,.settings-card) .dashboard-card-header{background:linear-gradient(90deg,rgba(66,166,207,.055),transparent 80%)}
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card)::before{background:linear-gradient(90deg,rgba(66,166,218,0),rgba(75,199,244,.62),rgba(110,243,217,.48),transparent)}
+#page-content .stat-value{font-feature-settings:'tnum';letter-spacing:-.045em}
+#page-content .dashboard-card-header h3{font-weight:760}
+/* Restrained hovering with attention to active monitoring. */
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #page-content :is(.dashboard-card,.stat-card,.settings-card,.analytics-chart-card,.quick-action-card):hover{border-color:rgba(84,210,236,.34)!important;box-shadow:0 22px 50px rgba(0,8,22,.27),inset 0 1px rgba(213,255,255,.05)!important}
+ #page-content :is(.dashboard-card,.stat-card,.analytics-chart-card,.settings-card):hover::before{opacity:.95}
+}
+/* Overview status should be visually anchored but not pretending a service is ready. */
+.overview-page :is(.overview-status,.live-badge,.health-item){backdrop-filter:blur(8px)}
+.overview-page .health-item{border-radius:11px;transition:background .25s,border-color .25s}
+.overview-page .health-item:hover{background:rgba(37,125,153,.085)!important;border-color:rgba(82,197,215,.25)!important}
+/* Charts remain controlled by Chart.js, we only animate chrome. */
+.analytics-page :is(.analytics-chart-card,.analytics-metric-card){overflow:hidden}
+.analytics-page .analytics-chart-card::after{content:"";position:absolute;pointer-events:none;inset:auto 14px 0;height:1px;background:linear-gradient(90deg,transparent,rgba(79,217,227,.45),transparent)}
+.analytics-page .analytics-card-heading{border-color:var(--rw8-hair)!important}
+.analytics-page canvas{max-width:100%}
+/* Records & activity: clearer row targeting, not changes to delete or filters. */
+.detection-records-page .records-table-card{overflow:hidden;border-radius:17px}
+.detection-records-page tbody tr{transition:background-color .2s ease,box-shadow .2s ease}
+.detection-records-page tbody tr:hover{background:rgba(66,151,218,.11)!important;box-shadow:inset 3px 0 rgba(84,233,223,.83)}
+.detection-records-page thead th{position:sticky;top:0;z-index:2;background:#12263b}
+.activity-page .activity-timeline>*{border-radius:10px;transition:background .24s,border-color .24s}
+.activity-page .activity-timeline>*:hover{background:rgba(41,145,190,.075)}
+/* Leaflet remains entirely interactive. Never scale/transform its tile panes. */
+.detection-map-page .map-container-card{border-radius:20px;overflow:hidden}
+.detection-map-page .leaflet-container{background:#112838;isolation:isolate}
+.detection-map-page .leaflet-popup-content-wrapper{border-radius:14px;box-shadow:0 18px 40px #00152b50}
+.detection-map-page .leaflet-control-zoom a{transition:background-color .2s,color .2s}
+/* Settings: meaningful grouping; no switch animation that changes values. */
+.settings-page .settings-row{transition:background-color .2s,border-color .2s}
+.settings-page .settings-row:hover{background:rgba(48,153,202,.06)}
+/* Navigation and controls */
+.rw-topbar .nav-item{transition:background-color .22s ease,box-shadow .22s ease,color .22s ease!important}
+.rw-topbar .nav-item.active{box-shadow:inset 0 -2px 0 #55dfe6!important}
+#page-content :is(.filter-select,.records-search,.settings-select,.map-search){transition:border-color .22s,box-shadow .22s}
+#page-content :is(.filter-select,.records-search,.settings-select,.map-search):focus{border-color:#67e9df!important;box-shadow:0 0 0 3px #56d8de22!important}
+/* Login form and informational areas */
+#login-gate .rw-login-card .rw-login-submit{transition:transform .23s var(--rw8-ease),box-shadow .23s,filter .23s;box-shadow:0 15px 35px #0b81891b}
+#login-gate .rw-login-card .rw-login-submit:hover{transform:translateY(-2px);box-shadow:0 18px 43px #1bc8c03c;filter:brightness(1.035)}
+.rv-login-information{overflow:hidden}
+.rv-login-information>.rw-showcase{width:100%;box-shadow:none}
+/* Actual Flutter screenshot inside the product section, replacing the flat illustration. */
+.rw-platform-actual{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#1b727b44,#092531 75%);overflow:hidden}
+.rw-platform-glow{position:absolute;width:420px;height:420px;background:radial-gradient(circle,#62ead738,transparent 70%);filter:blur(16px)}
+.rw-platform-screenshot{position:relative;width:min(230px,56%);height:86%;transform:rotate(-8deg);border-radius:25px;padding:7px;background:linear-gradient(125deg,#6a8999,#122e41);border:1px solid #76adba;box-shadow:0 22px 60px #0008,0 0 60px #59ebcb16;overflow:hidden;transition:transform .45s var(--rw8-ease)}
+.rw-platform-screenshot img{width:100%;height:100%;object-fit:cover;object-position:top center;border-radius:19px;display:block}
+.rw-platform-actual>span{position:absolute;left:20px;bottom:17px;font-size:9px;letter-spacing:.13em;font-weight:800;color:#9bdbd2}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.rw-platform-actual:hover .rw-platform-screenshot{transform:translateY(-5px) rotate(-3deg) scale(1.02)}}
+/* Independent Home sections with professional restraint */
+.vh-hero-visual{border-radius:16px;box-shadow:0 24px 72px #0005;overflow:hidden}
+.vh-platform-picture{position:relative;overflow:hidden}
+.vh-purpose .vh-pillar,.vh-platform-layout,.vh-process-panel,.vh-intel-graphic{box-shadow:0 13px 34px rgba(10,41,48,.09)}
+.vh-pillar,.vh-process-panel{transition:transform .3s var(--rw8-ease),box-shadow .3s,border-color .3s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.vh-pillar:hover{transform:translateY(-4px);box-shadow:0 23px 52px #001e1b20}}
+/* Small screens */
+@media(max-width:900px){
+  [data-vision-scene] .rw-vision-result{top:20px!important;right:12px!important;width:165px!important}
+  #page-content :is(.stat-card,.dashboard-card,.analytics-chart-card){border-radius:15px}
+  .vh-hero-visual{border-radius:12px}
+}
+@media(max-width:600px){
+  [data-vision-scene] .rw-vision-result{top:26px!important;right:9px!important;width:145px!important;padding:9px!important}
+  [data-vision-scene] .rw-vision-result__head{font-size:7px;letter-spacing:.05em}
+  [data-vision-scene] .rw-vision-result__title{font-size:12px}
+  [data-vision-scene].rw-result-active .rw-mobile-camera-hud{opacity:0!important;visibility:hidden!important}
+  #page-content :is(.dashboard-card,.stat-card,.map-container-card,.records-toolbar){border-radius:14px}
+  .rw-platform-screenshot{width:170px;max-width:60%}
+  .rw-platform-actual>span{font-size:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .rw-platform-actual:hover .rw-platform-screenshot{transform:none!important}
+  .rw-result-active .rv-vision-legend,.rw-result-active .vh-float-detection{transition:none!important}
+  #page-content *{animation-duration:.001ms!important;animation-iteration-count:1!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .rw-v8-reveal{opacity:.02;transform:translateY(21px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1);transition-delay:var(--rw-v8-delay,0ms)}
+ .rw-v8-reveal.rw-v8-revealed{opacity:1;transform:none}
+}
+/* Fix pre-existing 43% + 57% + gap overflow in the Home workflow grid. */
+.vh-process-grid{grid-template-columns:minmax(0,43fr) minmax(0,57fr)!important;gap:4%!important}
+.vh-process-panel,.vh-process-steps{min-width:0}
+@media(max-width:900px){.vh-process-grid{grid-template-columns:minmax(0,1fr)!important;gap:38px!important}}

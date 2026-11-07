@@ -1,0 +1,132 @@
+/* RoadWatch v7 — presentation polish only.
+   This layer enhances spacing, transitions, depth, and page-level motion
+   without changing routing, data logic, Leaflet behavior, or backend flows.
+*/
+:root{
+  --rw-accent:#46d6ff;
+  --rw-accent-soft:#6df0df;
+  --rw-panel:rgba(9,21,41,.90);
+  --rw-panel-strong:rgba(8,17,34,.96);
+  --rw-line:rgba(144,179,223,.14);
+  --rw-line-strong:rgba(101,196,245,.24);
+  --rw-shadow:0 18px 48px rgba(2,10,24,.22);
+  --rw-shadow-lg:0 28px 72px rgba(2,10,24,.34);
+  --rw-ease:cubic-bezier(.22,1,.36,1);
+}
+html{scroll-behavior:smooth}
+body{background:#071221;color:#edf5ff;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(ellipse 50% 45% at 90% 2%,rgba(34,114,198,.13),transparent 70%),
+  radial-gradient(ellipse 36% 40% at 5% 92%,rgba(18,171,163,.11),transparent 76%)}
+.main-content{isolation:isolate}
+#page-content{position:relative;z-index:1}
+#page-content>.content-container{max-width:1740px;margin-inline:auto;padding-bottom:52px}
+
+/* Shared surfaces */
+#page-content :is(.dashboard-card,.stat-card,.records-table-card,.map-container-card,.map-toolbar,.quick-action-card,.analytics-chart-card,.activity-timeline-card,.settings-panel,.settings-card){
+  position:relative;border:1px solid var(--rw-line);box-shadow:var(--rw-shadow);background:linear-gradient(180deg,rgba(13,25,46,.94),rgba(9,20,38,.96));
+  transition:border-color .26s ease,box-shadow .26s ease,transform .26s var(--rw-ease),background-color .26s ease;
+}
+#page-content :is(.dashboard-card,.stat-card,.records-table-card,.map-container-card,.analytics-chart-card,.activity-timeline-card,.settings-panel,.settings-card)::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;opacity:.55;
+  background:linear-gradient(90deg,transparent,rgba(55,193,255,.78),rgba(94,239,222,.78),transparent);
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #page-content :is(.dashboard-card,.stat-card,.quick-action-card,.analytics-chart-card,.activity-timeline-card,.settings-card):hover{
+    transform:translateY(-2px);border-color:var(--rw-line-strong);box-shadow:var(--rw-shadow-lg);
+  }
+}
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card,.quick-action-card){overflow:hidden;isolation:isolate}
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card,.quick-action-card)::after{
+  content:"";position:absolute;width:120px;height:120px;top:-64px;right:-42px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(61,200,247,.17),transparent 72%);filter:blur(8px)
+}
+#page-content :is(.dashboard-card-header,.analytics-card-heading,.stat-card-footer){border-color:var(--rw-line)!important}
+#page-content :is(.stat-value,.analytics-metric-card strong,.activity-summary-card strong,.records-summary strong){font-variant-numeric:tabular-nums;letter-spacing:-.04em;font-feature-settings:"tnum" 1}
+#page-content .stat-value{font-size:clamp(1.9rem,2.8vw,2.65rem)}
+#page-content .overview-page #latest-detection.stat-value-time{display:block;max-width:100%;min-width:0;font-size:clamp(1.02rem,1.3vw,1.38rem);font-weight:750;line-height:1.4;white-space:normal;overflow-wrap:anywhere;letter-spacing:-.015em}
+
+/* Buttons + fields */
+#page-content :is(button,.map-control-button,.records-delete-selected,.activity-refresh-button),.rw-topbar button{
+  position:relative;overflow:hidden;isolation:isolate;transition:transform .2s var(--rw-ease),filter .2s ease,border-color .2s ease,box-shadow .25s ease,background-color .25s ease
+}
+#page-content :is(button,.map-control-button,.records-delete-selected,.activity-refresh-button):not(:disabled)::before,.rw-topbar button:not(:disabled)::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;transform:translateX(-130%);
+  background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.09) 50%,transparent 80%);transition:transform .65s ease
+}
+@media(hover:hover){
+  #page-content :is(button,.map-control-button,.records-delete-selected,.activity-refresh-button):not(:disabled):hover,
+  .rw-topbar button:not(:disabled):hover{filter:brightness(1.06);box-shadow:0 8px 24px rgba(7,103,182,.16)}
+  #page-content :is(button,.map-control-button,.records-delete-selected,.activity-refresh-button):not(:disabled):hover::before,
+  .rw-topbar button:not(:disabled):hover::before{transform:translateX(130%)}
+}
+#page-content :is(button,.map-control-button,.records-delete-selected,.activity-refresh-button):not(:disabled):active,.rw-topbar button:not(:disabled):active{transform:scale(.975)}
+#page-content button:disabled{opacity:.55;cursor:not-allowed;box-shadow:none!important}
+#page-content :is(input,select,textarea){transition:border-color .22s ease,box-shadow .22s ease,background-color .22s ease}
+#page-content :is(input[type="search"],input[type="text"],select,textarea){color:#f0f7ff;background-color:rgba(7,19,38,.82);border:1px solid rgba(139,182,229,.2);border-radius:12px;min-height:42px}
+#page-content :is(input[type="search"],input[type="text"],select,textarea):hover{border-color:rgba(89,182,245,.39)}
+#page-content :is(input[type="search"],input[type="text"],select,textarea):focus{outline:none!important;background-color:rgba(8,24,47,.98);border-color:#43c9ee!important;box-shadow:0 0 0 3px rgba(47,197,242,.13),0 8px 25px rgba(0,0,0,.13)!important}
+#page-content :is(input,select,textarea)::placeholder{color:#8a9cb4}
+:where(button,a,input,select,textarea):focus-visible{outline:2px solid #43d5f8!important;outline-offset:3px}
+
+/* Navigation + app chrome */
+.rw-topbar{backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border-bottom:1px solid rgba(157,189,232,.10);box-shadow:0 8px 32px rgba(0,6,21,.22)}
+.rw-topbar .nav-item{border-radius:11px;transition:background-color .22s ease,color .22s ease,box-shadow .22s ease,transform .22s ease}
+.rw-topbar .nav-item.active{box-shadow:inset 0 -2px 0 #38cbed}
+@media(hover:hover){.rw-topbar .nav-item:hover{background:rgba(60,135,222,.11);color:#fff}}
+#api-status .status-dot{box-shadow:0 0 0 0 rgba(32,216,136,.25)}
+@media(prefers-reduced-motion:no-preference){#api-status .status-dot{animation:rwStatusBreathe 3.6s ease-in-out infinite}}
+@keyframes rwStatusBreathe{50%{box-shadow:0 0 0 6px rgba(32,216,136,0)}}
+.roadwatch-background__glow{opacity:.72;filter:blur(8px)}
+
+/* Home iframe page */
+.rw-home-wrap{padding:26px 28px 38px}
+.rw-home-wrap iframe{width:100%;min-height:calc(100vh - 188px);border:1px solid rgba(102,188,244,.18);border-radius:22px;background:#07121d;box-shadow:0 30px 80px rgba(1,8,24,.30)}
+
+/* Map and records */
+.detection-map-page .map-container-card{overflow:hidden;border-radius:20px;border-color:rgba(75,187,246,.22);box-shadow:0 22px 55px rgba(0,4,17,.32)}
+.detection-map-page .roadwatch-map{border-radius:16px;background:#0d1e34}
+.detection-map-page .leaflet-bar{border:1px solid rgba(143,204,251,.23)!important;overflow:hidden;border-radius:12px;box-shadow:0 8px 20px rgba(2,9,25,.22)}
+.detection-map-page .leaflet-control-zoom a{background:#101e36;color:#eefaff;border-color:#31425b}
+.detection-map-page .leaflet-control-zoom a:hover{background:#1a3557;color:#fff}
+.detection-map-page .map-legend,.detection-map-page .selected-detection-card,.detection-map-page .leaflet-popup-content-wrapper{backdrop-filter:blur(14px);border-radius:14px}
+.detection-records-page .records-toolbar,.detection-map-page .map-toolbar{padding:clamp(14px,2vw,24px);gap:16px;box-shadow:0 12px 40px rgba(0,5,24,.18);border-radius:16px}
+.detection-records-page .records-table-card{overflow:hidden;border-radius:18px}
+.detection-records-page .records-table-container{scrollbar-width:thin;scrollbar-color:#315074 transparent}
+.detection-records-page .records-table thead{background:rgba(34,77,128,.18)}
+.detection-records-page .records-table th{position:sticky;top:0;z-index:2;background:#12233b;color:#a8c0df;letter-spacing:.07em}
+.detection-records-page .records-table tbody tr{transition:background-color .22s ease,box-shadow .2s ease}
+.detection-records-page .records-table tbody tr:hover{background:rgba(63,151,230,.105);box-shadow:inset 3px 0 0 #4ccfed}
+.detection-records-page .records-table tbody tr:has(input[type="checkbox"]:checked){background:rgba(43,149,237,.12);box-shadow:inset 3px 0 0 #47c8f5}
+.detection-records-page input[type=checkbox]{accent-color:#30c9e9;cursor:pointer;width:16px;height:16px}
+
+/* Analytics, activity, settings */
+.analytics-page .analytics-chart-card,.activity-page .activity-timeline-card,.settings-page .settings-panel,.settings-page .settings-card{border-radius:19px}
+.analytics-page canvas{max-width:100%}
+.analytics-page .analytics-doughnut-wrap{filter:drop-shadow(0 12px 22px rgba(0,0,0,.18))}
+.activity-page .activity-timeline>*{transition:background-color .22s ease,border-color .22s ease}
+.activity-page .activity-timeline>*:hover{background-color:rgba(48,140,230,.065)}
+#page-content :is(.health-item,.analytics-info-item,.activity-info-item,.settings-row){transition:background-color .22s ease,border-color .22s ease,transform .22s ease}
+#page-content :is(.health-item,.analytics-info-item,.activity-info-item,.settings-row):hover{background:rgba(54,126,215,.08);border-color:rgba(102,178,236,.23)}
+
+/* Route progress + reveals */
+#rw-route-progress{position:fixed;z-index:2500;top:0;left:0;width:100%;height:2px;pointer-events:none;opacity:0;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#2563eb,#36d2f5,#72efd0);transition:opacity .2s,transform .45s var(--rw-ease)}
+#rw-route-progress.is-loading{opacity:1;transform:scaleX(.76)}
+#rw-route-progress.is-done{opacity:0;transform:scaleX(1)}
+@media(prefers-reduced-motion:no-preference){
+  #page-content>.content-container.rw-polish-mounted{animation:rwSurfaceAppear .42s var(--rw-ease) both}
+  #page-content .rw-polish-reveal{animation:rwCardEnter .54s var(--rw-ease) both;animation-delay:var(--rw-delay,0ms)}
+}
+@keyframes rwSurfaceAppear{from{opacity:.58;transform:translateY(6px);filter:blur(1.5px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes rwCardEnter{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rw-click-ripple{position:absolute;width:18px;height:18px;border-radius:50%;background:rgba(172,234,255,.33);transform:translate(-50%,-50%) scale(0);animation:rwRipple .52s ease-out forwards;pointer-events:none;z-index:5}
+@keyframes rwRipple{to{transform:translate(-50%,-50%) scale(15);opacity:0}}
+
+/* Login + intro sections subtle polish */
+.rw-login-card,.rv-login-vision,.rv-about-wrap,.rv-workflow-inner{box-shadow:0 22px 60px rgba(0,10,26,.25)}
+.rv-about-cards article,.rv-workflow-steps>div{transition:transform .26s var(--rw-ease),border-color .26s ease,box-shadow .26s ease}
+@media(hover:hover){.rv-about-cards article:hover,.rv-workflow-steps>div:hover{transform:translateY(-3px);box-shadow:0 18px 44px rgba(2,8,24,.15)}}
+
+@media(max-width:900px){#page-content>.content-container{padding-bottom:34px}.rw-home-wrap{padding:18px}.rw-home-wrap iframe{min-height:calc(100vh - 176px)}}
+@media(max-width:600px){#page-content>.content-container{padding-inline:14px}#page-content :is(.dashboard-card,.stat-card,.map-toolbar,.records-toolbar){border-radius:14px}.rw-topbar-links{scrollbar-width:none}.rw-topbar-links::-webkit-scrollbar{display:none}.rw-home-wrap{padding:14px}.rw-home-wrap iframe{border-radius:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#rw-route-progress{display:none}.roadwatch-background *{animation:none!important}#page-content .rw-polish-reveal,#page-content>.content-container.rw-polish-mounted{animation:none!important}}

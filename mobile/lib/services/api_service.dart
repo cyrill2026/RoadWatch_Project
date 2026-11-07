@@ -1,4 +1,3 @@
-
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -23,19 +22,15 @@ import 'backend_discovery_service.dart';
 // ============================================================
 
 class ApiService {
-
   // ==========================================================
   // CONNECTION CONFIGURATION
   // ==========================================================
 
-  static const Duration connectivityTimeout =
-      Duration(seconds: 3);
+  static const Duration connectivityTimeout = Duration(seconds: 3);
 
-  static const Duration apiRequestTimeout =
-      Duration(seconds: 4);
+  static const Duration apiRequestTimeout = Duration(seconds: 4);
 
-  static const Duration discoveryRetryDelay =
-      Duration(seconds: 6);
+  static const Duration discoveryRetryDelay = Duration(seconds: 6);
 
   // Current discovered backend address.
   //
@@ -60,7 +55,6 @@ class ApiService {
   // ==========================================================
 
   static Future<Uri?> _resolveBackend() async {
-
     // Reuse the currently discovered backend.
 
     if (_backendUri != null) {
@@ -76,10 +70,7 @@ class ApiService {
     // Avoid repeated discovery attempts while offline.
 
     if (_lastDiscoveryFailure != null) {
-
-      final elapsed = DateTime.now().difference(
-        _lastDiscoveryFailure!,
-      );
+      final elapsed = DateTime.now().difference(_lastDiscoveryFailure!);
 
       if (elapsed < discoveryRetryDelay) {
         return null;
@@ -88,18 +79,14 @@ class ApiService {
 
     // Search for the RoadWatch backend.
 
-    final discoveryFuture =
-        BackendDiscoveryService.discoverBackend();
+    final discoveryFuture = BackendDiscoveryService.discoverBackend();
 
     _discoveryFuture = discoveryFuture;
 
     try {
-
-      final discoveredBackend =
-          await discoveryFuture;
+      final discoveredBackend = await discoveryFuture;
 
       if (discoveredBackend != null) {
-
         _backendUri = discoveredBackend;
 
         _lastDiscoveryFailure = null;
@@ -110,13 +97,8 @@ class ApiService {
       _lastDiscoveryFailure = DateTime.now();
 
       return null;
-
     } finally {
-
-      if (identical(
-        _discoveryFuture,
-        discoveryFuture,
-      )) {
+      if (identical(_discoveryFuture, discoveryFuture)) {
         _discoveryFuture = null;
       }
     }
@@ -127,7 +109,6 @@ class ApiService {
   // ==========================================================
 
   static void _invalidateBackend(Uri address) {
-
     if (_backendUri == address) {
       _backendUri = null;
     }
@@ -138,9 +119,7 @@ class ApiService {
   // ==========================================================
 
   static Future<bool> checkBackendConnection() async {
-
     try {
-
       // Find the backend if no address is currently known.
 
       final backend = await _resolveBackend();
@@ -152,10 +131,7 @@ class ApiService {
       // Verify that the currently selected backend
       // is still reachable.
 
-      final connected =
-          await BackendDiscoveryService.verifyBackend(
-        backend,
-      );
+      final connected = await BackendDiscoveryService.verifyBackend(backend);
 
       if (connected) {
         return true;
@@ -174,12 +150,8 @@ class ApiService {
         return false;
       }
 
-      return await BackendDiscoveryService.verifyBackend(
-        newBackend,
-      );
-
+      return await BackendDiscoveryService.verifyBackend(newBackend);
     } catch (_) {
-
       _backendUri = null;
 
       return false;
@@ -191,14 +163,11 @@ class ApiService {
   // ==========================================================
 
   static Future<http.Response> _executeRequest(
-    Future<http.Response> Function(Uri backend)
-        request,
+    Future<http.Response> Function(Uri backend) request,
   ) async {
-
     final backend = await _resolveBackend();
 
     if (backend == null) {
-
       throw Exception(
         'RoadWatch backend unavailable. '
         'Detection records must remain in the '
@@ -207,27 +176,20 @@ class ApiService {
     }
 
     try {
-
       return await request(backend);
-
     } on SocketException {
-
       // The current backend may have changed its IP.
 
       _invalidateBackend(backend);
 
       rethrow;
-
     } on TimeoutException {
-
       // The backend may be unreachable.
 
       _invalidateBackend(backend);
 
       rethrow;
-
     } on http.ClientException {
-
       // A network connection error may have occurred.
 
       _invalidateBackend(backend);
@@ -263,7 +225,6 @@ class ApiService {
     DateTime? detectedAt,
     String? clientDetectionId,
   }) async {
-
     final body = <String, dynamic>{
       'damage_type': damageType,
       'confidence': confidence,
@@ -272,51 +233,40 @@ class ApiService {
     };
 
     if (detectedAt != null) {
-
-      body['detected_at'] =
-          detectedAt.toIso8601String();
+      body['detected_at'] = detectedAt.toIso8601String();
     }
 
-    if (clientDetectionId != null &&
-        clientDetectionId.trim().isNotEmpty) {
-
-      body['client_detection_id'] =
-          clientDetectionId.trim();
+    if (clientDetectionId != null && clientDetectionId.trim().isNotEmpty) {
+      body['client_detection_id'] = clientDetectionId.trim();
     }
 
     // Use the automatically discovered backend.
 
     final response = await _executeRequest(
-      (backend) => http.post(
-        backend.resolve('/detections'),
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: jsonEncode(body),
-      ).timeout(apiRequestTimeout),
+      (backend) => http
+          .post(
+            backend.resolve('/detections'),
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode(body),
+          )
+          .timeout(apiRequestTimeout),
     );
 
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300) {
-
-      final decoded = jsonDecode(
-        response.body,
-      );
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      final decoded = jsonDecode(response.body);
 
       if (decoded is Map<String, dynamic>) {
         return decoded;
       }
 
       if (decoded is Map) {
-        return Map<String, dynamic>.from(
-          decoded,
-        );
+        return Map<String, dynamic>.from(decoded);
       }
 
-      throw Exception(
-        'Invalid detection response received.',
-      );
+      throw Exception('Invalid detection response received.');
     }
 
     throw Exception(
@@ -331,22 +281,17 @@ class ApiService {
   // ==========================================================
 
   static Future<List<dynamic>> getDetections() async {
-
     final response = await _executeRequest(
-      (backend) => http.get(
-        backend.resolve('/detections'),
-        headers: {
-          'Accept': 'application/json',
-        },
-      ).timeout(apiRequestTimeout),
+      (backend) => http
+          .get(
+            backend.resolve('/detections'),
+            headers: {'Accept': 'application/json'},
+          )
+          .timeout(apiRequestTimeout),
     );
 
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300) {
-
-      return List<dynamic>.from(
-        jsonDecode(response.body),
-      );
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return List<dynamic>.from(jsonDecode(response.body));
     }
 
     throw Exception(
@@ -359,24 +304,18 @@ class ApiService {
   // GET DETECTION STATISTICS
   // ==========================================================
 
-  static Future<Map<String, dynamic>>
-      getDetectionStatistics() async {
-
+  static Future<Map<String, dynamic>> getDetectionStatistics() async {
     final response = await _executeRequest(
-      (backend) => http.get(
-        backend.resolve('/detections/statistics'),
-        headers: {
-          'Accept': 'application/json',
-        },
-      ).timeout(apiRequestTimeout),
+      (backend) => http
+          .get(
+            backend.resolve('/detections/statistics'),
+            headers: {'Accept': 'application/json'},
+          )
+          .timeout(apiRequestTimeout),
     );
 
-    if (response.statusCode >= 200 &&
-        response.statusCode < 300) {
-
-      return Map<String, dynamic>.from(
-        jsonDecode(response.body),
-      );
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return Map<String, dynamic>.from(jsonDecode(response.body));
     }
 
     throw Exception(

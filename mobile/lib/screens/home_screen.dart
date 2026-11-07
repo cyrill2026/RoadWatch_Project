@@ -1,3 +1,4 @@
+import 'appearance_settings_screen.dart';
 // ============================================================
 // RoadWatch — Home Screen
 // File: lib/screens/home_screen.dart
@@ -22,13 +23,12 @@ import '../services/onnx_service.dart';
 import '../widgets/camera/camera_controls.dart';
 import '../widgets/camera/camera_status_overlay.dart';
 import '../widgets/camera/roadwatch_camera_view.dart';
-import '../widgets/detection_list.dart';
 import 'pothole_map_screen.dart';
+import 'offline_insights_screen.dart';
+import '../services/local_insights_service.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({
-    super.key,
-  });
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -43,6 +43,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Timer? liveDetectionTimer;
   Timer? backendConnectivityTimer;
+  DateTime? _lastHistoryAutoRefresh;
 
   bool isCameraReady = false;
   bool isModelLoaded = false;
@@ -64,25 +65,32 @@ class _HomeScreenState extends State<HomeScreen> {
   bool hasCheckedBackend = false;
   bool isCheckingBackendConnection = false;
 
-  static const Duration backendCheckInterval =
-      Duration(seconds: 5);
+  static const Duration backendCheckInterval = Duration(seconds: 5);
 
   CameraImage? latestCameraImage;
 
   String status = 'Starting RoadWatch...';
 
-  String locationStatus =
-      'Location not loaded';
+  String locationStatus = 'Location not loaded';
 
-  String modelStatus =
-      'YOLO model not loaded';
+  String modelStatus = 'YOLO model not loaded';
 
   double? latitude;
   double? longitude;
 
   List<DetectionModel> detections = [];
 
+  // Detections used by the camera preview.
   List<OnnxDetection> currentDetections = [];
+
+  // Display-only persistence for briefly missed frames.
+  List<OnnxDetection> _lastDisplayedDetections = [];
+
+  DateTime? _lastDisplayedDetectionTime;
+
+  static const Duration _detectionDisplayGracePeriod = Duration(
+    milliseconds: 500,
+  );
 
   DateTime? lastAlertTime;
 
@@ -90,11 +98,9 @@ class _HomeScreenState extends State<HomeScreen> {
   // AUTOMATIC RECORDING CONTROL
   // ============================================================
 
-  static const Duration automaticSaveCooldown =
-      Duration(seconds: 5);
+  static const Duration automaticSaveCooldown = Duration(seconds: 5);
 
-  static const double automaticSaveDistanceMeters =
-      10.0;
+  static const double automaticSaveDistanceMeters = 10.0;
 
   DateTime? lastAutomaticSaveTime;
   DateTime? lastAutomaticAttemptTime;
@@ -108,11 +114,11 @@ class _HomeScreenState extends State<HomeScreen> {
   // LIVE DETECTION PERFORMANCE CONTROL
   // ============================================================
 
-  static const Duration liveInferenceInterval =
-      Duration(milliseconds: 1500);
+  static const Duration liveInferenceInterval = Duration(milliseconds: 300);
 
-  static const Duration alertCooldown =
-      Duration(seconds: 3);
+  static const Duration alertCooldown = Duration(seconds: 3);
+
+  int _liveDebugFrameCount = 0;
 
   // ============================================================
   // PRODUCTION DETECTION TARGET
@@ -124,23 +130,39 @@ class _HomeScreenState extends State<HomeScreen> {
   // before alerts, display, automatic recording, or manual save.
   // ============================================================
 
-  static const String productionDetectionClass =
-      'Pothole';
+  static const String productionDetectionClass = 'Pothole';
 
-  List<OnnxDetection>
-      filterProductionDetections(
-    List<OnnxDetection> results,
-  ) {
+  List<OnnxDetection> filterProductionDetections(List<OnnxDetection> results) {
     return results
         .where(
           (detection) =>
-              detection.className
-                  .trim()
-                  .toLowerCase() ==
-              productionDetectionClass
-                  .toLowerCase(),
+              detection.className.trim().toLowerCase() ==
+              productionDetectionClass.toLowerCase(),
         )
         .toList();
+  }
+
+  void _updateDisplayedDetections(List<OnnxDetection> freshDetections) {
+    final now = DateTime.now();
+
+    if (freshDetections.isNotEmpty) {
+      _lastDisplayedDetections = List<OnnxDetection>.of(freshDetections);
+
+      _lastDisplayedDetectionTime = now;
+      currentDetections = freshDetections;
+      return;
+    }
+
+    final lastSeen = _lastDisplayedDetectionTime;
+
+    if (lastSeen != null &&
+        now.difference(lastSeen) < _detectionDisplayGracePeriod) {
+      currentDetections = List<OnnxDetection>.of(_lastDisplayedDetections);
+    } else {
+      currentDetections = [];
+      _lastDisplayedDetections = [];
+      _lastDisplayedDetectionTime = null;
+    }
   }
 
   // ============================================================
@@ -171,19 +193,36 @@ class _HomeScreenState extends State<HomeScreen> {
 
     await initializeModel();
 
-    await checkBackendConnection(
-      refreshStatisticsOnReconnect: false,
-    );
+    await checkBackendConnection(refreshStatisticsOnReconnect: false);
 
     if (isBackendOnline) {
       await synchronizePendingDetections();
 
       if (isBackendOnline) {
         await loadDetectionStatistics();
+        unawaited(_refreshHistorySnapshot());
       }
     }
 
     startBackendConnectivityMonitoring();
+  }
+
+  // Fetch history in the background when connected, without changing camera state.
+  // Throttle refresh to avoid network work on each connectivity check.
+  Future<void> _refreshHistorySnapshot() async {
+    if (!isBackendOnline) return;
+    final now = DateTime.now();
+    if (_lastHistoryAutoRefresh != null &&
+        now.difference(_lastHistoryAutoRefresh!) < const Duration(minutes: 2)) {
+      return;
+    }
+    _lastHistoryAutoRefresh = now;
+    try {
+      final records = await ApiService.getDetections();
+      await LocalInsightsService.cacheServerRecords(records);
+    } catch (error) {
+      debugPrint('RoadWatch background history refresh skipped: $error');
+    }
   }
 
   // ============================================================
@@ -199,14 +238,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
     isCheckingBackendConnection = true;
 
-    final previousOnlineState =
-        isBackendOnline;
+    final previousOnlineState = isBackendOnline;
 
-    final previousCheckCompleted =
-        hasCheckedBackend;
+    final previousCheckCompleted = hasCheckedBackend;
 
-    final online =
-        await ApiService.checkBackendConnection();
+    final online = await ApiService.checkBackendConnection();
 
     if (!mounted) {
       isCheckingBackendConnection = false;
@@ -214,9 +250,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     final hasReconnected =
-        previousCheckCompleted &&
-        !previousOnlineState &&
-        online;
+        previousCheckCompleted && !previousOnlineState && online;
 
     setState(() {
       isBackendOnline = online;
@@ -236,20 +270,14 @@ class _HomeScreenState extends State<HomeScreen> {
       );
 
       unawaited(
-        handleBackendReconnect(
-          refreshStatistics:
-              refreshStatisticsOnReconnect,
-        ),
+        handleBackendReconnect(refreshStatistics: refreshStatisticsOnReconnect),
       );
 
       return;
     }
 
-    if (previousCheckCompleted &&
-        online) {
-      unawaited(
-        synchronizePendingDetections(),
-      );
+    if (previousCheckCompleted && online) {
+      unawaited(synchronizePendingDetections());
     }
   }
 
@@ -257,29 +285,25 @@ class _HomeScreenState extends State<HomeScreen> {
   // HANDLE BACKEND RECONNECT
   // ============================================================
 
-  Future<void> handleBackendReconnect({
-    bool refreshStatistics = true,
-  }) async {
+  Future<void> handleBackendReconnect({bool refreshStatistics = true}) async {
     await synchronizePendingDetections();
 
-    if (!mounted ||
-        !isBackendOnline) {
+    if (!mounted || !isBackendOnline) {
       return;
     }
 
     if (refreshStatistics) {
       await loadDetectionStatistics();
     }
+    unawaited(_refreshHistorySnapshot());
   }
 
   // ============================================================
   // SYNCHRONIZE PENDING OFFLINE DETECTIONS
   // ============================================================
 
-  Future<void>
-      synchronizePendingDetections() async {
-    if (!hasCheckedBackend ||
-        !isBackendOnline) {
+  Future<void> synchronizePendingDetections() async {
+    if (!hasCheckedBackend || !isBackendOnline) {
       return;
     }
 
@@ -298,8 +322,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     try {
       final pendingDetections =
-          await OfflineDetectionService
-              .getPendingDetections();
+          await OfflineDetectionService.getPendingDetections();
 
       if (pendingDetections.isEmpty) {
         debugPrint(
@@ -316,8 +339,7 @@ class _HomeScreenState extends State<HomeScreen> {
         '============================================',
       );
 
-      for (final record
-          in pendingDetections) {
+      for (final record in pendingDetections) {
         if (!isBackendOnline) {
           debugPrint(
             'RoadWatch pending sync stopped: '
@@ -327,26 +349,17 @@ class _HomeScreenState extends State<HomeScreen> {
           break;
         }
 
-        final localId =
-            record['local_id']
-                ?.toString();
+        final localId = record['local_id']?.toString();
 
-        final damageType =
-            record['damage_type']
-                ?.toString();
+        final damageType = record['damage_type']?.toString();
 
-        final confidenceValue =
-            record['confidence'];
+        final confidenceValue = record['confidence'];
 
-        final latitudeValue =
-            record['latitude'];
+        final latitudeValue = record['latitude'];
 
-        final longitudeValue =
-            record['longitude'];
+        final longitudeValue = record['longitude'];
 
-        final detectedAtValue =
-            record['detected_at']
-                ?.toString();
+        final detectedAtValue = record['detected_at']?.toString();
 
         if (localId == null ||
             localId.isEmpty ||
@@ -368,10 +381,7 @@ class _HomeScreenState extends State<HomeScreen> {
         DateTime detectedAt;
 
         try {
-          detectedAt =
-              DateTime.parse(
-            detectedAtValue,
-          ).toUtc();
+          detectedAt = DateTime.parse(detectedAtValue).toUtc();
         } catch (_) {
           debugPrint(
             'RoadWatch pending sync skipped: '
@@ -382,26 +392,16 @@ class _HomeScreenState extends State<HomeScreen> {
         }
 
         try {
-          final result =
-              await ApiService
-                  .createDetection(
-            damageType:
-                damageType,
+          final result = await ApiService.createDetection(
+            damageType: damageType,
 
-            confidence:
-                confidenceValue
-                    .toDouble(),
+            confidence: confidenceValue.toDouble(),
 
-            latitude:
-                latitudeValue
-                    .toDouble(),
+            latitude: latitudeValue.toDouble(),
 
-            longitude:
-                longitudeValue
-                    .toDouble(),
+            longitude: longitudeValue.toDouble(),
 
-            detectedAt:
-                detectedAt,
+            detectedAt: detectedAt,
 
             // ==================================================
             // DUPLICATE PROTECTION
@@ -414,14 +414,10 @@ class _HomeScreenState extends State<HomeScreen> {
             // the existing PostgreSQL row instead of inserting
             // another one.
             // ==================================================
-
-            clientDetectionId:
-                localId,
+            clientDetectionId: localId,
           );
 
-          final removed =
-              await OfflineDetectionService
-                  .removePendingDetection(
+          final removed = await OfflineDetectionService.removePendingDetection(
             localId,
           );
 
@@ -458,8 +454,7 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       final remainingCount =
-          await OfflineDetectionService
-              .getPendingDetectionCount();
+          await OfflineDetectionService.getPendingDetectionCount();
 
       debugPrint(
         '========== ROADWATCH SYNC COMPLETE ==========\n'
@@ -468,12 +463,8 @@ class _HomeScreenState extends State<HomeScreen> {
         '=============================================',
       );
 
-      if (syncedCount > 0 &&
-          mounted &&
-          isBackendOnline) {
-        unawaited(
-          loadDetectionStatistics(),
-        );
+      if (syncedCount > 0 && mounted && isBackendOnline) {
+        unawaited(loadDetectionStatistics());
       }
     } catch (e) {
       debugPrint(
@@ -492,15 +483,9 @@ class _HomeScreenState extends State<HomeScreen> {
   void startBackendConnectivityMonitoring() {
     backendConnectivityTimer?.cancel();
 
-    backendConnectivityTimer =
-        Timer.periodic(
-      backendCheckInterval,
-      (_) {
-        unawaited(
-          checkBackendConnection(),
-        );
-      },
-    );
+    backendConnectivityTimer = Timer.periodic(backendCheckInterval, (_) {
+      unawaited(checkBackendConnection());
+    });
   }
 
   // ============================================================
@@ -540,11 +525,9 @@ class _HomeScreenState extends State<HomeScreen> {
     }
 
     setState(() {
-      modelStatus =
-          'Loading YOLO model...';
+      modelStatus = 'Loading YOLO model...';
 
-      status =
-          'Loading YOLO model...';
+      status = 'Loading YOLO model...';
     });
 
     try {
@@ -557,11 +540,9 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         isModelLoaded = true;
 
-        modelStatus =
-            'YOLO model loaded successfully';
+        modelStatus = 'YOLO model loaded successfully';
 
-        status =
-            'RoadWatch ready';
+        status = 'RoadWatch ready';
       });
     } catch (e) {
       if (!mounted) {
@@ -569,11 +550,9 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       setState(() {
-        modelStatus =
-            'YOLO model error: $e';
+        modelStatus = 'YOLO model error: $e';
 
-        status =
-            'Model loading failed';
+        status = 'Model loading failed';
       });
     }
   }
@@ -586,18 +565,13 @@ class _HomeScreenState extends State<HomeScreen> {
     final now = DateTime.now();
 
     if (lastAlertTime != null &&
-        now.difference(
-              lastAlertTime!,
-            ) <
-            alertCooldown) {
+        now.difference(lastAlertTime!) < alertCooldown) {
       return;
     }
 
     lastAlertTime = now;
 
-    unawaited(
-      audioService.playRoadDamageAlert(),
-    );
+    unawaited(audioService.playRoadDamageAlert());
   }
 
   // ============================================================
@@ -605,9 +579,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   Future<void> startGpsTracking() async {
-    final serviceEnabled =
-        await Geolocator
-            .isLocationServiceEnabled();
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
 
     if (!serviceEnabled) {
       throw Exception(
@@ -616,25 +588,17 @@ class _HomeScreenState extends State<HomeScreen> {
       );
     }
 
-    LocationPermission permission =
-        await Geolocator.checkPermission();
+    LocationPermission permission = await Geolocator.checkPermission();
 
-    if (permission ==
-        LocationPermission.denied) {
-      permission =
-          await Geolocator
-              .requestPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
 
-      if (permission ==
-          LocationPermission.denied) {
-        throw Exception(
-          'Location permission denied.',
-        );
+      if (permission == LocationPermission.denied) {
+        throw Exception('Location permission denied.');
       }
     }
 
-    if (permission ==
-        LocationPermission.deniedForever) {
+    if (permission == LocationPermission.deniedForever) {
       await Geolocator.openAppSettings();
 
       throw Exception(
@@ -647,20 +611,16 @@ class _HomeScreenState extends State<HomeScreen> {
 
     gpsSubscription = null;
 
-    final initialPosition =
-        await GpsService
-            .getCurrentLocation();
+    final initialPosition = await GpsService.getCurrentLocation();
 
     if (!mounted) {
       return;
     }
 
     setState(() {
-      latitude =
-          initialPosition.latitude;
+      latitude = initialPosition.latitude;
 
-      longitude =
-          initialPosition.longitude;
+      longitude = initialPosition.longitude;
 
       locationStatus =
           'Latitude: ${initialPosition.latitude}\n'
@@ -669,46 +629,38 @@ class _HomeScreenState extends State<HomeScreen> {
 
     gpsSubscription =
         Geolocator.getPositionStream(
-      locationSettings:
-          AndroidSettings(
-        accuracy:
-            LocationAccuracy.high,
-        distanceFilter: 1,
-        intervalDuration:
-            const Duration(
-          seconds: 1,
-        ),
-        forceLocationManager: false,
-      ),
-    ).listen(
-      (Position position) {
-        if (!mounted) {
-          return;
-        }
+          locationSettings: AndroidSettings(
+            accuracy: LocationAccuracy.high,
+            distanceFilter: 1,
+            intervalDuration: const Duration(seconds: 1),
+            forceLocationManager: false,
+          ),
+        ).listen(
+          (Position position) {
+            if (!mounted) {
+              return;
+            }
 
-        setState(() {
-          latitude =
-              position.latitude;
+            setState(() {
+              latitude = position.latitude;
 
-          longitude =
-              position.longitude;
+              longitude = position.longitude;
 
-          locationStatus =
-              'Latitude: ${position.latitude}\n'
-              'Longitude: ${position.longitude}';
-        });
-      },
-      onError: (error) {
-        if (!mounted) {
-          return;
-        }
+              locationStatus =
+                  'Latitude: ${position.latitude}\n'
+                  'Longitude: ${position.longitude}';
+            });
+          },
+          onError: (error) {
+            if (!mounted) {
+              return;
+            }
 
-        setState(() {
-          locationStatus =
-              'GPS tracking error: $error';
-        });
-      },
-    );
+            setState(() {
+              locationStatus = 'GPS tracking error: $error';
+            });
+          },
+        );
   }
 
   Future<void> stopGpsTracking() async {
@@ -721,13 +673,10 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   Future<void> runSingleDetection() async {
-    if (!isCameraReady ||
-        cameraService.controller ==
-            null) {
+    if (!isCameraReady || cameraService.controller == null) {
       if (mounted) {
         setState(() {
-          status =
-              'Camera is not ready.';
+          status = 'Camera is not ready.';
         });
       }
 
@@ -737,8 +686,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!isModelLoaded) {
       if (mounted) {
         setState(() {
-          status =
-              'YOLO model is not loaded.';
+          status = 'YOLO model is not loaded.';
         });
       }
 
@@ -752,31 +700,23 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       isDetecting = true;
 
-      status =
-          'Capturing camera frame...';
+      status = 'Capturing camera frame...';
 
       currentDetections = [];
     });
 
-    final totalStopwatch =
-        Stopwatch()..start();
+    final totalStopwatch = Stopwatch()..start();
 
     try {
-      final captureStopwatch =
-          Stopwatch()..start();
+      final captureStopwatch = Stopwatch()..start();
 
-      final image =
-          await cameraService
-              .controller!
-              .takePicture();
+      final image = await cameraService.controller!.takePicture();
 
       captureStopwatch.stop();
 
-      final readStopwatch =
-          Stopwatch()..start();
+      final readStopwatch = Stopwatch()..start();
 
-      final imageBytes =
-          await image.readAsBytes();
+      final imageBytes = await image.readAsBytes();
 
       readStopwatch.stop();
 
@@ -785,19 +725,12 @@ class _HomeScreenState extends State<HomeScreen> {
       }
 
       setState(() {
-        status =
-            'Running YOLO inference...';
+        status = 'Running YOLO inference...';
       });
 
-      final rawResults =
-          await onnxService.detectFromJpeg(
-        imageBytes,
-      );
+      final rawResults = await onnxService.detectFromJpeg(imageBytes);
 
-      final results =
-          filterProductionDetections(
-        rawResults,
-      );
+      final results = filterProductionDetections(rawResults);
 
       totalStopwatch.stop();
 
@@ -828,8 +761,7 @@ class _HomeScreenState extends State<HomeScreen> {
         isDetecting = false;
 
         if (results.isEmpty) {
-          status =
-              'No pothole detected.';
+          status = 'No pothole detected.';
         } else {
           status =
               'Detected '
@@ -846,8 +778,7 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         isDetecting = false;
 
-        status =
-            'Detection error: $e';
+        status = 'Detection error: $e';
       });
     }
   }
@@ -857,13 +788,10 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   Future<void> startLiveDetection() async {
-    if (!isCameraReady ||
-        cameraService.controller ==
-            null) {
+    if (!isCameraReady || cameraService.controller == null) {
       if (mounted) {
         setState(() {
-          status =
-              'Camera is not ready.';
+          status = 'Camera is not ready.';
         });
       }
 
@@ -873,8 +801,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (!isModelLoaded) {
       if (mounted) {
         setState(() {
-          status =
-              'YOLO model is not loaded.';
+          status = 'YOLO model is not loaded.';
         });
       }
 
@@ -888,11 +815,9 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       isLiveDetection = true;
 
-      locationStatus =
-          'Starting GPS tracking...';
+      locationStatus = 'Starting GPS tracking...';
 
-      status =
-          'LIVE: Starting GPS and camera stream...';
+      status = 'LIVE: Starting GPS and camera stream...';
     });
 
     try {
@@ -906,9 +831,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       isProcessingStreamFrame = false;
 
-      await cameraService.startImageStream(
-        handleCameraImage,
-      );
+      await cameraService.startImageStream(handleCameraImage);
 
       if (!mounted) {
         return;
@@ -916,40 +839,31 @@ class _HomeScreenState extends State<HomeScreen> {
 
       liveDetectionTimer?.cancel();
 
-      liveDetectionTimer =
-          Timer.periodic(
-        liveInferenceInterval,
-        (_) {
-          if (!isLiveDetection) {
-            return;
-          }
+      liveDetectionTimer = Timer.periodic(liveInferenceInterval, (_) {
+        if (!isLiveDetection) {
+          return;
+        }
 
-          if (isProcessingStreamFrame) {
-            return;
-          }
+        if (isProcessingStreamFrame) {
+          return;
+        }
 
-          if (latestCameraImage ==
-              null) {
-            return;
-          }
+        if (latestCameraImage == null) {
+          return;
+        }
 
-          unawaited(
-            processLatestCameraImage(),
-          );
-        },
-      );
+        unawaited(processLatestCameraImage());
+      });
 
       setState(() {
-        status =
-            'Live YOLO detection started.';
+        status = 'Live YOLO detection started.';
       });
     } catch (e) {
       liveDetectionTimer?.cancel();
 
       liveDetectionTimer = null;
 
-      await cameraService
-          .stopImageStream();
+      await cameraService.stopImageStream();
 
       await stopGpsTracking();
 
@@ -960,11 +874,9 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() {
         isLiveDetection = false;
 
-        locationStatus =
-            'Location error: $e';
+        locationStatus = 'Location error: $e';
 
-        status =
-            'Cannot start live detection: $e';
+        status = 'Cannot start live detection: $e';
       });
     }
   }
@@ -978,8 +890,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     liveDetectionTimer = null;
 
-    await cameraService
-        .stopImageStream();
+    await cameraService.stopImageStream();
 
     await stopGpsTracking();
 
@@ -996,9 +907,10 @@ class _HomeScreenState extends State<HomeScreen> {
       isDetecting = false;
 
       currentDetections = [];
+      _lastDisplayedDetections = [];
+      _lastDisplayedDetectionTime = null;
 
-      status =
-          'Live YOLO detection stopped.';
+      status = 'Live YOLO detection stopped.';
     });
   }
 
@@ -1006,9 +918,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // CAMERA IMAGE STREAM
   // ============================================================
 
-  void handleCameraImage(
-    CameraImage image,
-  ) {
+  void handleCameraImage(CameraImage image) {
     if (!isLiveDetection) {
       return;
     }
@@ -1021,24 +931,17 @@ class _HomeScreenState extends State<HomeScreen> {
   // ============================================================
 
   int _getLiveFrameRotation() {
-    final controller =
-        cameraService.controller;
+    final controller = cameraService.controller;
 
     if (controller == null) {
       return 0;
     }
 
-    final cameraDescription =
-        controller.description;
+    final cameraDescription = controller.description;
 
-    final sensorOrientation =
-        cameraDescription
-            .sensorOrientation;
+    final sensorOrientation = cameraDescription.sensorOrientation;
 
-    final deviceOrientation =
-        controller
-            .value
-            .deviceOrientation;
+    final deviceOrientation = controller.value.deviceOrientation;
 
     final int deviceRotation;
 
@@ -1060,30 +963,18 @@ class _HomeScreenState extends State<HomeScreen> {
         break;
     }
 
-    if (cameraDescription
-            .lensDirection ==
-        CameraLensDirection.front) {
-      return (
-        sensorOrientation +
-        deviceRotation
-      ) %
-          360;
+    if (cameraDescription.lensDirection == CameraLensDirection.front) {
+      return (sensorOrientation + deviceRotation) % 360;
     }
 
-    return (
-      sensorOrientation -
-      deviceRotation +
-      360
-    ) %
-        360;
+    return (sensorOrientation - deviceRotation + 360) % 360;
   }
 
   // ============================================================
   // PROCESS LATEST STREAM FRAME
   // ============================================================
 
-  Future<void>
-      processLatestCameraImage() async {
+  Future<void> processLatestCameraImage() async {
     if (!isLiveDetection) {
       return;
     }
@@ -1092,8 +983,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    final image =
-        latestCameraImage;
+    final image = latestCameraImage;
 
     if (image == null) {
       return;
@@ -1103,39 +993,26 @@ class _HomeScreenState extends State<HomeScreen> {
 
     latestCameraImage = null;
 
-    final totalStopwatch =
-        Stopwatch()..start();
+    final totalStopwatch = Stopwatch()..start();
 
     try {
-      final conversionStopwatch =
-          Stopwatch()..start();
+      final conversionStopwatch = Stopwatch()..start();
 
-      final controller =
-          cameraService.controller;
+      final controller = cameraService.controller;
 
       if (controller == null) {
         return;
       }
 
-      final sensorOrientation =
-          controller
-              .description
-              .sensorOrientation;
+      final sensorOrientation = controller.description.sensorOrientation;
 
-      final deviceOrientation =
-          controller
-              .value
-              .deviceOrientation;
+      final deviceOrientation = controller.value.deviceOrientation;
 
-      final liveFrameRotation =
-          _getLiveFrameRotation();
+      final liveFrameRotation = _getLiveFrameRotation();
 
-      final rgbImage =
-          ImageProcessingService
-              .convertCameraImageToImage(
+      final rgbImage = ImageProcessingService.convertCameraImageToImage(
         image,
-        sensorOrientation:
-            liveFrameRotation,
+        sensorOrientation: liveFrameRotation,
       );
 
       conversionStopwatch.stop();
@@ -1144,71 +1021,62 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
 
-      final rawResults =
-          await onnxService
-              .detectFromImage(
-        rgbImage,
-      );
+      final rawResults = await onnxService.detectFromImage(rgbImage);
 
-      final results =
-          filterProductionDetections(
-        rawResults,
-      );
+      final results = filterProductionDetections(rawResults);
 
       totalStopwatch.stop();
 
-      debugPrint(
-        '========== ROADWATCH LIVE STREAM FRAME ==========\n'
-        'Camera source:      Continuous Image Stream\n'
-        'Sensor orientation: $sensorOrientation°\n'
-        'Device orientation: $deviceOrientation\n'
-        'Applied rotation:   $liveFrameRotation°\n'
-        'Raw frame size:     '
-        '${image.width} x ${image.height}\n'
-        'YOLO frame size:    '
-        '${rgbImage.width} x ${rgbImage.height}\n'
-        'YUV → RGB:          '
-        '${(conversionStopwatch.elapsedMicroseconds / 1000).toStringAsFixed(1)} ms\n'
-        'Decode:             '
-        '${onnxService.lastPerformance?.decodeMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
-        'Resize:             '
-        '${onnxService.lastPerformance?.resizeMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
-        'Tensor:             '
-        '${onnxService.lastPerformance?.tensorMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
-        'Inference:          '
-        '${onnxService.lastPerformance?.inferenceMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
-        'Parsing:            '
-        '${onnxService.lastPerformance?.parsingMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
-        'NMS:                '
-        '${onnxService.lastPerformance?.nmsMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
-        'YOLO pipeline:      '
-        '${onnxService.lastPerformance?.totalMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
-        'TOTAL cycle:        '
-        '${(totalStopwatch.elapsedMicroseconds / 1000).toStringAsFixed(1)} ms\n'
-        'Raw detections:     '
-        '${rawResults.length}\n'
-        'Pothole detections: '
-        '${results.length}\n'
-        '=================================================',
-      );
+      if (_liveDebugFrameCount++ % 10 == 0) {
+        debugPrint(
+          '========== ROADWATCH LIVE STREAM FRAME ==========\n'
+          '========== ROADWATCH LIVE STREAM FRAME ==========\n'
+          'Camera source:      Continuous Image Stream\n'
+          'Sensor orientation: $sensorOrientation°\n'
+          'Device orientation: $deviceOrientation\n'
+          'Applied rotation:   $liveFrameRotation°\n'
+          'Raw frame size:     '
+          '${image.width} x ${image.height}\n'
+          'YOLO frame size:    '
+          '${rgbImage.width} x ${rgbImage.height}\n'
+          'YUV → RGB:          '
+          '${(conversionStopwatch.elapsedMicroseconds / 1000).toStringAsFixed(1)} ms\n'
+          'Decode:             '
+          '${onnxService.lastPerformance?.decodeMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+          'Resize:             '
+          '${onnxService.lastPerformance?.resizeMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+          'Tensor:             '
+          '${onnxService.lastPerformance?.tensorMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+          'Inference:          '
+          '${onnxService.lastPerformance?.inferenceMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+          'Parsing:            '
+          '${onnxService.lastPerformance?.parsingMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+          'NMS:                '
+          '${onnxService.lastPerformance?.nmsMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+          'YOLO pipeline:      '
+          '${onnxService.lastPerformance?.totalMs.toStringAsFixed(1) ?? 'N/A'} ms\n'
+          'TOTAL cycle:        '
+          '${(totalStopwatch.elapsedMicroseconds / 1000).toStringAsFixed(1)} ms\n'
+          'Raw detections:     '
+          '${rawResults.length}\n'
+          'Pothole detections: '
+          '${results.length}\n'
+          '=================================================',
+        );
+      }
 
-      if (!mounted ||
-          !isLiveDetection) {
+      if (!mounted || !isLiveDetection) {
         return;
       }
 
       if (results.isNotEmpty) {
         playDetectionAlert();
 
-        unawaited(
-          automaticallyRecordDetection(
-            results,
-          ),
-        );
+        unawaited(automaticallyRecordDetection(results));
       }
 
       setState(() {
-        currentDetections = results;
+        _updateDisplayedDetections(results);
 
         if (results.isEmpty) {
           status =
@@ -1224,8 +1092,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       totalStopwatch.stop();
 
-      if (!mounted ||
-          !isLiveDetection) {
+      if (!mounted || !isLiveDetection) {
         return;
       }
 
@@ -1235,8 +1102,7 @@ class _HomeScreenState extends State<HomeScreen> {
       );
 
       setState(() {
-        status =
-            'Live detection error: $e';
+        status = 'Live detection error: $e';
       });
     } finally {
       isProcessingStreamFrame = false;
@@ -1257,34 +1123,23 @@ class _HomeScreenState extends State<HomeScreen> {
       'writing pending detection locally...',
     );
 
-    final localRecord =
-        await OfflineDetectionService
-            .savePendingDetection(
-      damageType:
-          detection.className,
-      confidence:
-          detection.confidence,
-      latitude:
-          currentLatitude,
-      longitude:
-          currentLongitude,
+    final localRecord = await OfflineDetectionService.savePendingDetection(
+      damageType: detection.className,
+      confidence: detection.confidence,
+      latitude: currentLatitude,
+      longitude: currentLongitude,
     );
 
-    lastAutomaticSaveTime =
-        DateTime.now();
+    lastAutomaticSaveTime = DateTime.now();
 
-    lastAutomaticDamageType =
-        detection.className;
+    lastAutomaticDamageType = detection.className;
 
-    lastAutomaticLatitude =
-        currentLatitude;
+    lastAutomaticLatitude = currentLatitude;
 
-    lastAutomaticLongitude =
-        currentLongitude;
+    lastAutomaticLongitude = currentLongitude;
 
     final pendingCount =
-        await OfflineDetectionService
-            .getPendingDetectionCount();
+        await OfflineDetectionService.getPendingDetectionCount();
 
     debugPrint(
       '========== ROADWATCH OFFLINE RECORD ==========\n'
@@ -1304,10 +1159,7 @@ class _HomeScreenState extends State<HomeScreen> {
   // AUTOMATIC DETECTION RECORDING
   // ============================================================
 
-  Future<void>
-      automaticallyRecordDetection(
-    List<OnnxDetection> results,
-  ) async {
+  Future<void> automaticallyRecordDetection(List<OnnxDetection> results) async {
     if (!isLiveDetection) {
       debugPrint(
         'RoadWatch automatic recording skipped: '
@@ -1316,10 +1168,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    final potholeResults =
-        filterProductionDetections(
-      results,
-    );
+    final potholeResults = filterProductionDetections(results);
 
     if (potholeResults.isEmpty) {
       debugPrint(
@@ -1329,8 +1178,7 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    if (latitude == null ||
-        longitude == null) {
+    if (latitude == null || longitude == null) {
       debugPrint(
         'RoadWatch automatic recording skipped: '
         'GPS location unavailable.',
@@ -1354,20 +1202,12 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    final now =
-        DateTime.now();
+    final now = DateTime.now();
 
-    if (lastAutomaticAttemptTime !=
-            null &&
-        now.difference(
-              lastAutomaticAttemptTime!,
-            ) <
-            automaticSaveCooldown) {
+    if (lastAutomaticAttemptTime != null &&
+        now.difference(lastAutomaticAttemptTime!) < automaticSaveCooldown) {
       final remaining =
-          automaticSaveCooldown -
-              now.difference(
-                lastAutomaticAttemptTime!,
-              );
+          automaticSaveCooldown - now.difference(lastAutomaticAttemptTime!);
 
       debugPrint(
         'RoadWatch automatic recording skipped: '
@@ -1378,47 +1218,30 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
 
-    final detection =
-        potholeResults.reduce(
-      (current, next) =>
-          next.confidence >
-                  current.confidence
-              ? next
-              : current,
+    final detection = potholeResults.reduce(
+      (current, next) => next.confidence > current.confidence ? next : current,
     );
 
-    final currentLatitude =
-        latitude!;
+    final currentLatitude = latitude!;
 
-    final currentLongitude =
-        longitude!;
+    final currentLongitude = longitude!;
 
-    if (lastAutomaticSaveTime !=
-            null &&
-        lastAutomaticLatitude !=
-            null &&
-        lastAutomaticLongitude !=
-            null) {
-      final distance =
-          Geolocator.distanceBetween(
+    if (lastAutomaticSaveTime != null &&
+        lastAutomaticLatitude != null &&
+        lastAutomaticLongitude != null) {
+      final distance = Geolocator.distanceBetween(
         lastAutomaticLatitude!,
         lastAutomaticLongitude!,
         currentLatitude,
         currentLongitude,
       );
 
-      final sameDamageType =
-          lastAutomaticDamageType ==
-              detection.className;
+      final sameDamageType = lastAutomaticDamageType == detection.className;
 
       final cooldownFinished =
-          now.difference(
-                lastAutomaticSaveTime!,
-              ) >=
-              automaticSaveCooldown;
+          now.difference(lastAutomaticSaveTime!) >= automaticSaveCooldown;
 
-      if (sameDamageType &&
-          !cooldownFinished) {
+      if (sameDamageType && !cooldownFinished) {
         debugPrint(
           'RoadWatch automatic recording skipped: '
           'same damage type still inside save cooldown.',
@@ -1427,9 +1250,7 @@ class _HomeScreenState extends State<HomeScreen> {
         return;
       }
 
-      if (sameDamageType &&
-          distance <
-              automaticSaveDistanceMeters) {
+      if (sameDamageType && distance < automaticSaveDistanceMeters) {
         debugPrint(
           'RoadWatch automatic recording skipped: '
           'possible duplicate '
@@ -1460,12 +1281,9 @@ class _HomeScreenState extends State<HomeScreen> {
         );
 
         await saveDetectionOffline(
-          detection:
-              detection,
-          currentLatitude:
-              currentLatitude,
-          currentLongitude:
-              currentLongitude,
+          detection: detection,
+          currentLatitude: currentLatitude,
+          currentLongitude: currentLongitude,
         );
 
         return;
@@ -1477,30 +1295,34 @@ class _HomeScreenState extends State<HomeScreen> {
       );
 
       try {
-        final result =
-            await ApiService
-                .createDetection(
-          damageType:
-              detection.className,
-          confidence:
-              detection.confidence,
-          latitude:
-              currentLatitude,
-          longitude:
-              currentLongitude,
+        final result = await ApiService.createDetection(
+          damageType: detection.className,
+          confidence: detection.confidence,
+          latitude: currentLatitude,
+          longitude: currentLongitude,
         );
 
-        lastAutomaticSaveTime =
-            DateTime.now();
+        try {
+          await LocalInsightsService.cacheServerRecord({
+            ...result,
+            'damage_type': detection.className,
+            'confidence': detection.confidence,
+            'latitude': currentLatitude,
+            'longitude': currentLongitude,
+            'detected_at':
+                result['detected_at'] ?? DateTime.now().toIso8601String(),
+          });
+        } catch (cacheError) {
+          debugPrint('Local insights cache unavailable: $cacheError');
+        }
 
-        lastAutomaticDamageType =
-            detection.className;
+        lastAutomaticSaveTime = DateTime.now();
 
-        lastAutomaticLatitude =
-            currentLatitude;
+        lastAutomaticDamageType = detection.className;
 
-        lastAutomaticLongitude =
-            currentLongitude;
+        lastAutomaticLatitude = currentLatitude;
+
+        lastAutomaticLongitude = currentLongitude;
 
         debugPrint(
           '========== ROADWATCH AUTOMATIC RECORD ==========\n'
@@ -1516,21 +1338,13 @@ class _HomeScreenState extends State<HomeScreen> {
           return;
         }
 
-        final savedDetection =
-            DetectionModel.fromJson(
-          result,
-        );
+        final savedDetection = DetectionModel.fromJson(result);
 
         setState(() {
-          detections.insert(
-            0,
-            savedDetection,
-          );
+          detections.insert(0, savedDetection);
         });
 
-        unawaited(
-          loadDetectionStatistics(),
-        );
+        unawaited(loadDetectionStatistics());
       } catch (apiError) {
         debugPrint(
           'RoadWatch API save failed. '
@@ -1546,12 +1360,9 @@ class _HomeScreenState extends State<HomeScreen> {
         }
 
         await saveDetectionOffline(
-          detection:
-              detection,
-          currentLatitude:
-              currentLatitude,
-          currentLongitude:
-              currentLongitude,
+          detection: detection,
+          currentLatitude: currentLatitude,
+          currentLongitude: currentLongitude,
         );
       }
     } catch (e) {
@@ -1564,274 +1375,254 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
- // ============================================================
-// SEND DETECTION - MANUAL SAVE
-// ============================================================
+  // ============================================================
+  // SEND DETECTION - MANUAL SAVE
+  // ============================================================
 
-Future<void> sendDetection() async {
-  final potholeDetections =
-      filterProductionDetections(
-    currentDetections,
-  );
+  Future<void> sendDetection() async {
+    final potholeDetections = filterProductionDetections(currentDetections);
 
-  if (potholeDetections.isEmpty) {
-    if (!mounted) {
-      return;
-    }
-
-    setState(() {
-      status =
-          'No pothole detection available '
-          'to save.';
-    });
-
-    return;
-  }
-
-  // ==========================================================
-  // GET GPS LOCATION IF NOT YET AVAILABLE
-  // ==========================================================
-
-  if (latitude == null ||
-      longitude == null) {
-    if (mounted) {
-      setState(() {
-        status =
-            'Getting GPS location...';
-
-        locationStatus =
-            'Getting current location...';
-      });
-    }
-
-    try {
-      final position =
-          await GpsService
-              .getCurrentLocation();
-
-      if (!mounted) {
-        return;
-      }
-
-      setState(() {
-        latitude =
-            position.latitude;
-
-        longitude =
-            position.longitude;
-
-        locationStatus =
-            'Latitude: ${position.latitude}\n'
-            'Longitude: ${position.longitude}';
-      });
-
-      debugPrint(
-        'RoadWatch manual save GPS acquired: '
-        '${position.latitude}, '
-        '${position.longitude}',
-      );
-    } catch (e) {
+    if (potholeDetections.isEmpty) {
       if (!mounted) {
         return;
       }
 
       setState(() {
         status =
-            'Unable to get GPS location: $e';
-
-        locationStatus =
-            'GPS error: $e';
+            'No pothole detection available '
+            'to save.';
       });
 
       return;
     }
-  }
 
-  if (!mounted) {
-    return;
-  }
+    // ==========================================================
+    // GET GPS LOCATION IF NOT YET AVAILABLE
+    // ==========================================================
 
-  final detection =
-      potholeDetections.first;
+    if (latitude == null || longitude == null) {
+      if (mounted) {
+        setState(() {
+          status = 'Getting GPS location...';
 
-  // ==========================================================
-  // MANUAL OFFLINE SAVE HELPER
-  // ==========================================================
-  //
-  // RUN detections use the same persistent pending queue as
-  // LIVE mode, but manual saves do not modify the automatic
-  // recording cooldown / duplicate-tracking state.
-  // ==========================================================
+          locationStatus = 'Getting current location...';
+        });
+      }
 
-  Future<void> saveManualDetectionOffline() async {
-    final localRecord =
-        await OfflineDetectionService
-            .savePendingDetection(
-      damageType:
-          detection.className,
+      try {
+        final position = await GpsService.getCurrentLocation();
 
-      confidence:
-          detection.confidence,
+        if (!mounted) {
+          return;
+        }
 
-      latitude:
-          latitude!,
+        setState(() {
+          latitude = position.latitude;
 
-      longitude:
-          longitude!,
-    );
+          longitude = position.longitude;
 
-    final pendingCount =
-        await OfflineDetectionService
-            .getPendingDetectionCount();
+          locationStatus =
+              'Latitude: ${position.latitude}\n'
+              'Longitude: ${position.longitude}';
+        });
 
-    debugPrint(
-      '========== ROADWATCH MANUAL OFFLINE RECORD ==========\n'
-      'Local ID:     ${localRecord['local_id']}\n'
-      'Type:         ${localRecord['damage_type']}\n'
-      'Confidence:   ${localRecord['confidence']}\n'
-      'Latitude:     ${localRecord['latitude']}\n'
-      'Longitude:    ${localRecord['longitude']}\n'
-      'Detected at:  ${localRecord['detected_at']}\n'
-      'Sync status:  ${localRecord['sync_status']}\n'
-      'Pending:      $pendingCount\n'
-      '====================================================',
-    );
+        debugPrint(
+          'RoadWatch manual save GPS acquired: '
+          '${position.latitude}, '
+          '${position.longitude}',
+        );
+      } catch (e) {
+        if (!mounted) {
+          return;
+        }
+
+        setState(() {
+          status = 'Unable to get GPS location: $e';
+
+          locationStatus = 'GPS error: $e';
+        });
+
+        return;
+      }
+    }
 
     if (!mounted) {
       return;
     }
 
-    setState(() {
-      status =
-          'Detection saved offline.\n'
-          'Type: ${detection.className}\n'
-          'Confidence: '
-          '${(detection.confidence * 100).toStringAsFixed(1)}%\n'
-          'Location: '
-          '${latitude!}, ${longitude!}\n'
-          'Pending sync: $pendingCount';
-    });
-  }
+    final detection = potholeDetections.first;
 
-  // ==========================================================
-  // CHECK BACKEND STATUS IF UNKNOWN
-  // ==========================================================
+    // ==========================================================
+    // MANUAL OFFLINE SAVE HELPER
+    // ==========================================================
+    //
+    // RUN detections use the same persistent pending queue as
+    // LIVE mode, but manual saves do not modify the automatic
+    // recording cooldown / duplicate-tracking state.
+    // ==========================================================
 
-  if (!hasCheckedBackend) {
-    setState(() {
-      status =
-          'Checking backend connection...';
-    });
+    Future<void> saveManualDetectionOffline() async {
+      final localRecord = await OfflineDetectionService.savePendingDetection(
+        damageType: detection.className,
 
-    await checkBackendConnection(
-      refreshStatisticsOnReconnect: false,
-    );
+        confidence: detection.confidence,
 
-    if (!mounted) {
-      return;
-    }
-  }
+        latitude: latitude!,
 
-  // ==========================================================
-  // OFFLINE ROUTE
-  // ==========================================================
-
-  if (!isBackendOnline) {
-    try {
-      debugPrint(
-        'RoadWatch manual save route: '
-        'OFFLINE -> local pending queue.',
+        longitude: longitude!,
       );
 
-      await saveManualDetectionOffline();
-    } catch (e) {
+      final pendingCount =
+          await OfflineDetectionService.getPendingDetectionCount();
+
+      debugPrint(
+        '========== ROADWATCH MANUAL OFFLINE RECORD ==========\n'
+        'Local ID:     ${localRecord['local_id']}\n'
+        'Type:         ${localRecord['damage_type']}\n'
+        'Confidence:   ${localRecord['confidence']}\n'
+        'Latitude:     ${localRecord['latitude']}\n'
+        'Longitude:    ${localRecord['longitude']}\n'
+        'Detected at:  ${localRecord['detected_at']}\n'
+        'Sync status:  ${localRecord['sync_status']}\n'
+        'Pending:      $pendingCount\n'
+        '====================================================',
+      );
+
       if (!mounted) {
         return;
       }
 
       setState(() {
         status =
-            'Unable to save detection offline: $e';
+            'Detection saved offline.\n'
+            'Type: ${detection.className}\n'
+            'Confidence: '
+            '${(detection.confidence * 100).toStringAsFixed(1)}%\n'
+            'Location: '
+            '${latitude!}, ${longitude!}\n'
+            'Pending sync: $pendingCount';
       });
     }
 
-    return;
-  }
+    // ==========================================================
+    // CHECK BACKEND STATUS IF UNKNOWN
+    // ==========================================================
 
-  // ==========================================================
-  // ONLINE ROUTE
-  // ==========================================================
+    if (!hasCheckedBackend) {
+      setState(() {
+        status = 'Checking backend connection...';
+      });
 
-  setState(() {
-    status =
-        'Sending detection...';
-  });
+      await checkBackendConnection(refreshStatisticsOnReconnect: false);
 
-  try {
-    final result =
-        await ApiService
-            .createDetection(
-      damageType:
-          detection.className,
+      if (!mounted) {
+        return;
+      }
+    }
 
-      confidence:
-          detection.confidence,
+    // ==========================================================
+    // OFFLINE ROUTE
+    // ==========================================================
 
-      latitude:
-          latitude!,
+    if (!isBackendOnline) {
+      try {
+        debugPrint(
+          'RoadWatch manual save route: '
+          'OFFLINE -> local pending queue.',
+        );
 
-      longitude:
-          longitude!,
-    );
+        await saveManualDetectionOffline();
+      } catch (e) {
+        if (!mounted) {
+          return;
+        }
 
-    if (!mounted) {
+        setState(() {
+          status = 'Unable to save detection offline: $e';
+        });
+      }
+
       return;
     }
 
+    // ==========================================================
+    // ONLINE ROUTE
+    // ==========================================================
+
     setState(() {
-      status =
-          'Detection saved!\n'
-          'ID: ${result['id']}\n'
-          'Type: ${result['damage_type']}\n'
-          'Confidence: '
-          '${result['confidence']}\n'
-          'Location: '
-          '${result['latitude']}, '
-          '${result['longitude']}';
+      status = 'Sending detection...';
     });
 
-    unawaited(
-      loadDetectionStatistics(),
-    );
-  } catch (apiError) {
-    debugPrint(
-      'RoadWatch manual API save failed. '
-      'Falling back to offline storage: '
-      '$apiError',
-    );
-
-    if (mounted) {
-      setState(() {
-        isBackendOnline = false;
-        hasCheckedBackend = true;
-      });
-    }
-
     try {
-      await saveManualDetectionOffline();
-    } catch (offlineError) {
+      final result = await ApiService.createDetection(
+        damageType: detection.className,
+
+        confidence: detection.confidence,
+
+        latitude: latitude!,
+
+        longitude: longitude!,
+      );
+
+      try {
+        await LocalInsightsService.cacheServerRecord({
+          ...result,
+          'damage_type': detection.className,
+          'confidence': detection.confidence,
+          'latitude': latitude,
+          'longitude': longitude,
+          'detected_at':
+              result['detected_at'] ?? DateTime.now().toIso8601String(),
+        });
+      } catch (cacheError) {
+        debugPrint('Local insights cache unavailable: $cacheError');
+      }
       if (!mounted) {
         return;
       }
 
       setState(() {
         status =
-            'API save failed and offline save failed: '
-            '$offlineError';
+            'Detection saved!\n'
+            'ID: ${result['id']}\n'
+            'Type: ${result['damage_type']}\n'
+            'Confidence: '
+            '${result['confidence']}\n'
+            'Location: '
+            '${result['latitude']}, '
+            '${result['longitude']}';
       });
+
+      unawaited(loadDetectionStatistics());
+    } catch (apiError) {
+      debugPrint(
+        'RoadWatch manual API save failed. '
+        'Falling back to offline storage: '
+        '$apiError',
+      );
+
+      if (mounted) {
+        setState(() {
+          isBackendOnline = false;
+          hasCheckedBackend = true;
+        });
+      }
+
+      try {
+        await saveManualDetectionOffline();
+      } catch (offlineError) {
+        if (!mounted) {
+          return;
+        }
+
+        setState(() {
+          status =
+              'API save failed and offline save failed: '
+              '$offlineError';
+        });
+      }
     }
   }
-}
 
   // ============================================================
   // LOAD DETECTION HISTORY
@@ -1839,50 +1630,38 @@ Future<void> sendDetection() async {
 
   Future<void> loadDetections() async {
     setState(() {
-      status =
-          'Loading detections...';
+      status = 'Loading detections...';
     });
 
     try {
-      final result =
-          await ApiService
-              .getDetections();
+      final result = await ApiService.getDetections();
 
-      final loadedDetections =
-          result
-              .map(
-                (json) =>
-                    DetectionModel
-                        .fromJson(
-                  json,
-                ),
-              )
-              .toList();
+      await LocalInsightsService.cacheServerRecords(result);
+
+      final loadedDetections = result
+          .map((json) => DetectionModel.fromJson(json))
+          .toList();
 
       if (!mounted) {
         return;
       }
 
       setState(() {
-        detections =
-            loadedDetections;
+        detections = loadedDetections;
 
         status =
             'Loaded '
             '${loadedDetections.length} detections';
       });
 
-      unawaited(
-        loadDetectionStatistics(),
-      );
+      unawaited(loadDetectionStatistics());
     } catch (e) {
       if (!mounted) {
         return;
       }
 
       setState(() {
-        status =
-            'API error: $e';
+        status = 'API error: $e';
       });
     }
   }
@@ -1891,135 +1670,11 @@ Future<void> sendDetection() async {
   // OPEN DETECTION HISTORY
   // ============================================================
 
-  Future<void>
-      openDetectionHistory() async {
-    await loadDetections();
-
-    if (!mounted) {
-      return;
-    }
-
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor:
-          Theme.of(context)
-              .scaffoldBackgroundColor,
-      shape:
-          const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
-      ),
-      builder: (context) {
-        return SafeArea(
-          child: SizedBox(
-            height:
-                MediaQuery.of(context)
-                        .size
-                        .height *
-                    0.82,
-            child: Column(
-              children: [
-                const SizedBox(
-                  height: 10,
-                ),
-
-                Container(
-                  width: 42,
-                  height: 4,
-                  decoration:
-                      BoxDecoration(
-                    color:
-                        Theme.of(context)
-                            .colorScheme
-                            .onSurfaceVariant
-                            .withValues(
-                          alpha: 0.35,
-                        ),
-                    borderRadius:
-                        BorderRadius
-                            .circular(
-                      999,
-                    ),
-                  ),
-                ),
-
-                Padding(
-                  padding:
-                      const EdgeInsets
-                          .fromLTRB(
-                    20,
-                    16,
-                    12,
-                    8,
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons
-                            .history_rounded,
-                      ),
-
-                      const SizedBox(
-                        width: 10,
-                      ),
-
-                      const Expanded(
-                        child: Text(
-                          'Detection History',
-                          style:
-                              TextStyle(
-                            fontSize: 20,
-                            fontWeight:
-                                FontWeight
-                                    .bold,
-                          ),
-                        ),
-                      ),
-
-                      IconButton(
-                        onPressed:
-                            () {
-                          Navigator.pop(
-                            context,
-                          );
-                        },
-                        icon:
-                            const Icon(
-                          Icons.close_rounded,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                const Divider(
-                  height: 1,
-                ),
-
-                Expanded(
-                  child:
-                      SingleChildScrollView(
-                    padding:
-                        const EdgeInsets
-                            .only(
-                      top: 16,
-                      bottom: 24,
-                    ),
-                    child:
-                        DetectionList(
-                      detections:
-                          detections,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+  Future<void> openDetectionHistory() async {
+    if (!mounted) return;
+    if (isBackendOnline) unawaited(_refreshHistorySnapshot());
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const OfflineInsightsScreen()),
     );
   }
 
@@ -2027,8 +1682,7 @@ Future<void> sendDetection() async {
   // OPEN DETECTION STATISTICS
   // ============================================================
 
-  Future<void>
-      openDetectionStatistics() async {
+  Future<void> openDetectionStatistics() async {
     await loadDetectionStatistics();
 
     if (!mounted) {
@@ -2038,154 +1692,86 @@ Future<void> sendDetection() async {
     await showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor:
-          Theme.of(context)
-              .scaffoldBackgroundColor,
-      shape:
-          const RoundedRectangleBorder(
-        borderRadius:
-            BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (sheetContext) {
         return StatefulBuilder(
-          builder: (
-            context,
-            setSheetState,
-          ) {
+          builder: (context, setSheetState) {
             return SafeArea(
               child: SizedBox(
-                height:
-                    MediaQuery.of(
-                      context,
-                    ).size.height *
-                    0.78,
+                height: MediaQuery.of(context).size.height * 0.78,
                 child: Column(
                   children: [
-                    const SizedBox(
-                      height: 10,
-                    ),
+                    const SizedBox(height: 10),
 
                     Container(
                       width: 42,
                       height: 4,
-                      decoration:
-                          BoxDecoration(
-                        color:
-                            Theme.of(
-                          context,
-                        )
-                                .colorScheme
-                                .onSurfaceVariant
-                                .withValues(
-                          alpha: 0.35,
-                        ),
-                        borderRadius:
-                            BorderRadius
-                                .circular(
-                          999,
-                        ),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant
+                            .withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                     ),
 
                     Padding(
-                      padding:
-                          const EdgeInsets
-                              .fromLTRB(
-                        20,
-                        16,
-                        12,
-                        8,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
                       child: Row(
                         children: [
-                          const Icon(
-                            Icons
-                                .analytics_rounded,
-                          ),
+                          const Icon(Icons.analytics_rounded),
 
-                          const SizedBox(
-                            width: 10,
-                          ),
+                          const SizedBox(width: 10),
 
                           const Expanded(
                             child: Text(
                               'Pothole Statistics',
-                              style:
-                                  TextStyle(
+                              style: TextStyle(
                                 fontSize: 20,
-                                fontWeight:
-                                    FontWeight
-                                        .bold,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                           ),
 
                           IconButton(
-                            onPressed:
-                                isLoadingStatistics
-                                    ? null
-                                    : () async {
-                                        await loadDetectionStatistics();
+                            onPressed: isLoadingStatistics
+                                ? null
+                                : () async {
+                                    await loadDetectionStatistics();
 
-                                        if (mounted) {
-                                          setSheetState(
-                                            () {},
-                                          );
-                                        }
-                                      },
-                            icon:
-                                isLoadingStatistics
-                                    ? const SizedBox(
-                                        width: 18,
-                                        height: 18,
-                                        child:
-                                            CircularProgressIndicator(
-                                          strokeWidth:
-                                              2,
-                                        ),
-                                      )
-                                    : const Icon(
-                                        Icons
-                                            .refresh_rounded,
-                                      ),
-                            tooltip:
-                                'Refresh statistics',
+                                    if (mounted) {
+                                      setSheetState(() {});
+                                    }
+                                  },
+                            icon: isLoadingStatistics
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.refresh_rounded),
+                            tooltip: 'Refresh statistics',
                           ),
 
                           IconButton(
-                            onPressed:
-                                () {
-                              Navigator.pop(
-                                context,
-                              );
+                            onPressed: () {
+                              Navigator.pop(context);
                             },
-                            icon:
-                                const Icon(
-                              Icons
-                                  .close_rounded,
-                            ),
+                            icon: const Icon(Icons.close_rounded),
                           ),
                         ],
                       ),
                     ),
 
-                    const Divider(
-                      height: 1,
-                    ),
+                    const Divider(height: 1),
 
                     Expanded(
-                      child:
-                          SingleChildScrollView(
-                        padding:
-                            const EdgeInsets
-                                .only(
-                          top: 16,
-                          bottom: 24,
-                        ),
-                        child:
-                            buildStatisticsCard(),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(top: 16, bottom: 24),
+                        child: buildStatisticsCard(),
                       ),
                     ),
                   ],
@@ -2202,8 +1788,7 @@ Future<void> sendDetection() async {
   // LOAD DETECTION STATISTICS
   // ============================================================
 
-  Future<void>
-      loadDetectionStatistics() async {
+  Future<void> loadDetectionStatistics() async {
     if (isLoadingStatistics) {
       return;
     }
@@ -2215,46 +1800,25 @@ Future<void> sendDetection() async {
     }
 
     try {
-      final result =
-          await ApiService
-              .getDetectionStatistics();
+      final result = await ApiService.getDetectionStatistics();
 
       if (!mounted) {
         return;
       }
 
       setState(() {
-        totalDetections =
-            (result[
-                        'total_detections']
-                    as num?)
-                ?.toInt() ??
-            0;
+        totalDetections = (result['total_detections'] as num?)?.toInt() ?? 0;
 
-        totalPotholes =
-            (result[
-                        'total_potholes']
-                    as num?)
-                ?.toInt() ??
-            0;
+        totalPotholes = (result['total_potholes'] as num?)?.toInt() ?? 0;
 
         averageConfidence =
-            (result[
-                        'average_confidence']
-                    as num?)
-                ?.toDouble() ??
-            0.0;
+            (result['average_confidence'] as num?)?.toDouble() ?? 0.0;
 
-        final latest =
-            result[
-                'latest_detection'];
+        final latest = result['latest_detection'];
 
-        latestDetection =
-            latest == null
-                ? null
-                : DateTime.parse(
-                    latest.toString(),
-                  );
+        latestDetection = latest == null
+            ? null
+            : DateTime.parse(latest.toString());
 
         isLoadingStatistics = false;
       });
@@ -2300,13 +1864,9 @@ Future<void> sendDetection() async {
 
     liveDetectionTimer = null;
 
-    unawaited(
-      cameraService.stopImageStream(),
-    );
+    unawaited(cameraService.stopImageStream());
 
-    unawaited(
-      stopGpsTracking(),
-    );
+    unawaited(stopGpsTracking());
 
     latestCameraImage = null;
 
@@ -2320,188 +1880,153 @@ Future<void> sendDetection() async {
   // ============================================================
 
   Widget buildStatisticsCard() {
-    return Card(
-      margin:
-          const EdgeInsets.symmetric(
-        horizontal: 16,
-      ),
-      child: Padding(
-        padding:
-            const EdgeInsets.all(
-          16,
-        ),
-        child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
-          children: [
-            Row(
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'DETECTION INTELLIGENCE',
+            style: TextStyle(
+              color: Color(0xFF7DC8DF),
+              fontSize: 11,
+              letterSpacing: 2,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Road monitoring insights',
+            style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _premiumMetric(
+                  'TOTAL RECORDS',
+                  '$totalDetections',
+                  Icons.route_outlined,
+                  const Color(0xFF38CDEA),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _premiumMetric(
+                  'POTHOLES',
+                  '$totalPotholes',
+                  Icons.report_problem_outlined,
+                  const Color(0xFFFF808A),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _premiumMetric(
+            'AVERAGE MODEL CONFIDENCE',
+            '${(averageConfidence * 100).toStringAsFixed(2)}%',
+            Icons.insights_rounded,
+            const Color(0xFF4BE0B5),
+          ),
+          const SizedBox(height: 13),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(17),
+            decoration: BoxDecoration(
+              color: const Color(0xFF14283E),
+              borderRadius: BorderRadius.circular(19),
+              border: Border.all(color: const Color(0xFF274359)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.analytics_outlined,
-                ),
-
-                const SizedBox(
-                  width: 10,
-                ),
-
-                const Expanded(
-                  child: Text(
-                    'Pothole Statistics',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight:
-                          FontWeight.bold,
+                const Row(
+                  children: [
+                    Icon(Icons.schedule, size: 18, color: Color(0xFF42D6EA)),
+                    SizedBox(width: 8),
+                    Text(
+                      'LATEST DETECTION',
+                      style: TextStyle(
+                        fontSize: 11,
+                        letterSpacing: 1.2,
+                        color: Color(0xFFA0BBD1),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 13),
+                Text(
+                  latestDetection == null
+                      ? 'No detections yet'
+                      : _formatDateTime(latestDetection!),
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
               ],
             ),
-
-            const SizedBox(
-              height: 16,
-            ),
-
-            Row(
-              children: [
-                Expanded(
-                  child:
-                      _buildStatisticItem(
-                    icon:
-                        Icons
-                            .warning_amber_rounded,
-                    label:
-                        'Total',
-                    value:
-                        '$totalDetections',
-                  ),
-                ),
-
-                Expanded(
-                  child:
-                      _buildStatisticItem(
-                    icon:
-                        Icons.circle,
-                    label:
-                        'Potholes',
-                    value:
-                        '$totalPotholes',
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(
-              height: 16,
-            ),
-
-            Row(
-              children: [
-                Expanded(
-                  child:
-                      _buildStatisticItem(
-                    icon:
-                        Icons.percent,
-                    label:
-                        'Avg. Confidence',
-                    value:
-                        '${(averageConfidence * 100).toStringAsFixed(2)}%',
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(
-              height: 16,
-            ),
-
-            const Divider(),
-
-            const SizedBox(
-              height: 8,
-            ),
-
-            Row(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.access_time,
-                  size: 18,
-                ),
-
-                const SizedBox(
-                  width: 8,
-                ),
-
-                Expanded(
-                  child: Text(
-                    latestDetection ==
-                            null
-                        ? 'Latest detection: None'
-                        : 'Latest detection: '
-                            '${_formatDateTime(latestDetection!)}',
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'Values are loaded from the connected RoadWatch API.',
+            style: TextStyle(color: Color(0xFF8CA7BB), fontSize: 11),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _buildStatisticItem({
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Column(
-      children: [
-        Icon(
-          icon,
-          size: 26,
+  Widget _premiumMetric(
+    String label,
+    String value,
+    IconData icon,
+    Color accent,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(17),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1A3047), Color(0xFF102036)],
         ),
-
-        const SizedBox(
-          height: 6,
-        ),
-
-        Text(
-          value,
-          style:
-              const TextStyle(
-            fontSize: 22,
-            fontWeight:
-                FontWeight.bold,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFF28475C)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: accent, size: 22),
+          const SizedBox(height: 16),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 27,
+              fontWeight: FontWeight.w900,
+              letterSpacing: -.6,
+            ),
           ),
-        ),
-
-        const SizedBox(
-          height: 4,
-        ),
-
-        Text(
-          label,
-          textAlign:
-              TextAlign.center,
-          style: TextStyle(
-            fontSize: 12,
-            color: Theme.of(
-              context,
-            )
-                .colorScheme
-                .onSurfaceVariant,
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 10,
+              letterSpacing: 1,
+              color: Color(0xFFA5BBCF),
+              fontWeight: FontWeight.w700,
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
-  String _formatDateTime(
-    DateTime dateTime,
-  ) {
-    final local =
-        dateTime.toLocal();
+  String _formatDateTime(DateTime dateTime) {
+    final local = dateTime.toLocal();
 
     return '${local.year}-'
         '${local.month.toString().padLeft(2, '0')}-'
@@ -2516,94 +2041,87 @@ Future<void> sendDetection() async {
   // ============================================================
 
   Widget _buildCameraScreen() {
-    final controller =
-        cameraService.controller;
+    final controller = cameraService.controller;
 
-    if (!isCameraReady ||
-        controller == null) {
-      return const Center(
-        child:
-            CircularProgressIndicator(),
-      );
+    if (!isCameraReady || controller == null) {
+      return const Center(child: CircularProgressIndicator());
     }
 
     return Stack(
       fit: StackFit.expand,
       children: [
         RoadWatchCameraView(
-          controller:
-              controller,
-          detections:
-              currentDetections,
+          controller: controller,
+          detections: currentDetections,
         ),
 
         CameraStatusOverlay(
-          isLiveDetection:
-              isLiveDetection,
+          isLiveDetection: isLiveDetection,
 
-          isModelLoaded:
-              isModelLoaded,
+          isModelLoaded: isModelLoaded,
 
-          locationStatus:
-              locationStatus,
+          locationStatus: locationStatus,
 
-          modelStatus:
-              modelStatus,
+          modelStatus: modelStatus,
 
-          status:
-              status,
+          status: status,
 
-          showBackendStatus:
-              true,
+          showBackendStatus: true,
 
-          hasCheckedBackend:
-              hasCheckedBackend,
+          hasCheckedBackend: hasCheckedBackend,
 
-          isBackendOnline:
-              isBackendOnline,
+          isBackendOnline: isBackendOnline,
+          onOpenAppearance: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => const AppearanceSettingsScreen(),
+            ),
+          ),
         ),
 
         Align(
-          alignment:
-              Alignment.bottomCenter,
-          child:
-              CameraControls(
+          alignment: Alignment.bottomCenter,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 290),
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SizeTransition(
+                sizeFactor: animation,
+                alignment: Alignment.bottomCenter,
+                child: child,
+              ),
+            ),
+            child: KeyedSubtree(
+              key: ValueKey<bool>(isLiveDetection),
+              child: CameraControls(
+                isLiveDetection: isLiveDetection,
 
-                
-            isLiveDetection:
-                isLiveDetection,
+                isDetecting: isDetecting,
 
-            isDetecting:
-                isDetecting,
+                isAutomaticallySaving: isAutomaticallySaving,
 
-            isAutomaticallySaving:
-                isAutomaticallySaving,
-
-            onLiveDetection:
-                isLiveDetection
+                onLiveDetection: isLiveDetection
                     ? stopLiveDetection
                     : startLiveDetection,
 
-            onSingleDetection:
-                runSingleDetection,
+                onSingleDetection: runSingleDetection,
 
-            onSaveDetection:
-                sendDetection,
+                onSaveDetection: sendDetection,
 
-            onHistory:
-                openDetectionHistory,
+                onHistory: openDetectionHistory,
 
-            onStatistics:
-    openDetectionStatistics,
+                onStatistics: openDetectionStatistics,
 
-onMap: () {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => const PotholeMapScreen(),
-    ),
-  );
-},
-
+                onMap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const PotholeMapScreen(),
+                    ),
+                  );
+                },
+              ),
+            ),
           ),
         ),
       ],
@@ -2615,10 +2133,10 @@ onMap: () {
   // ============================================================
 
   @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    backgroundColor: Colors.black,
-    body: _buildCameraScreen(),
-  );
-}
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF07111E),
+      body: _buildCameraScreen(),
+    );
+  }
 }

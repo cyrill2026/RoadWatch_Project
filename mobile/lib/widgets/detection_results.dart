@@ -16,58 +16,40 @@ class DetectionResults extends StatelessWidget {
   Widget build(BuildContext context) {
     if (detections.isEmpty) {
       return const Card(
-        margin: EdgeInsets.symmetric(
-          horizontal: 16,
-        ),
+        margin: EdgeInsets.symmetric(horizontal: 16),
         child: Padding(
           padding: EdgeInsets.all(16),
-          child: Text(
-            'No YOLO detections yet.',
-            textAlign: TextAlign.center,
-          ),
+          child: Text('No YOLO detections yet.', textAlign: TextAlign.center),
         ),
       );
     }
 
     return Card(
-      margin: const EdgeInsets.symmetric(
-        horizontal: 16,
-      ),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
               'YOLO Detection Results',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
-            ...detections.map(
-              (detection) {
-                return ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: Icon(
-                    Icons.warning_amber_rounded,
-                    color:
-                        isLiveDetection
-                            ? Colors.red
-                            : null,
-                  ),
-                  title: Text(
-                    detection.className,
-                  ),
-                  subtitle: Text(
-                    'Confidence: '
-                    '${(detection.confidence * 100).toStringAsFixed(1)}%',
-                  ),
-                );
-              },
-            ),
+            ...detections.map((detection) {
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.warning_amber_rounded,
+                  color: isLiveDetection ? Colors.red : null,
+                ),
+                title: Text(detection.className),
+                subtitle: Text(
+                  'Confidence: '
+                  '${(detection.confidence * 100).toStringAsFixed(1)}%',
+                ),
+              );
+            }),
           ],
         ),
       ),

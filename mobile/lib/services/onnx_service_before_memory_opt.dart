@@ -65,8 +65,7 @@ class OnnxService {
 
   OnnxPerformance? get lastPerformance => _lastPerformance;
 
-  static const String modelPath =
-      'assets/models/roadwatch_model.onnx';
+  static const String modelPath = 'assets/models/roadwatch_model.onnx';
 
   static const int inputWidth = 640;
   static const int inputHeight = 640;
@@ -102,9 +101,7 @@ class OnnxService {
   // Used by single-frame detection.
   // ============================================================
 
-  Future<List<OnnxDetection>> detectFromJpeg(
-    Uint8List jpegBytes,
-  ) async {
+  Future<List<OnnxDetection>> detectFromJpeg(Uint8List jpegBytes) async {
     if (_session == null) {
       throw Exception('ONNX model is not loaded.');
     }
@@ -170,15 +167,12 @@ class OnnxService {
 
     tensorStopwatch.stop();
 
-    final inputTensor = await OrtValue.fromList(
-      inputData,
-      [
-        1,
-        3,
-        inputHeight,
-        inputWidth,
-      ],
-    );
+    final inputTensor = await OrtValue.fromList(inputData, [
+      1,
+      3,
+      inputHeight,
+      inputWidth,
+    ]);
 
     // ==========================================================
     // ONNX INFERENCE
@@ -186,9 +180,7 @@ class OnnxService {
 
     final inferenceStopwatch = Stopwatch()..start();
 
-    final outputs = await _session!.run({
-      'images': inputTensor,
-    });
+    final outputs = await _session!.run({'images': inputTensor});
 
     inferenceStopwatch.stop();
 
@@ -207,16 +199,12 @@ class OnnxService {
         await output.dispose();
       }
 
-      throw Exception(
-        'YOLO output "output0" was not found.',
-      );
+      throw Exception('YOLO output "output0" was not found.');
     }
 
-    final outputData =
-        await rawOutput.asFlattenedList();
+    final outputData = await rawOutput.asFlattenedList();
 
-    final parsedDetections =
-        _parseYoloOutput(outputData);
+    final parsedDetections = _parseYoloOutput(outputData);
 
     parsingStopwatch.stop();
 
@@ -226,8 +214,7 @@ class OnnxService {
 
     final nmsStopwatch = Stopwatch()..start();
 
-    final finalDetections =
-        _applyNms(parsedDetections);
+    final finalDetections = _applyNms(parsedDetections);
 
     nmsStopwatch.stop();
 
@@ -295,19 +282,11 @@ class OnnxService {
   // ============================================================
 
   List<double> _imageToTensor(img.Image image) {
-    final pixelCount =
-        inputWidth * inputHeight;
+    final pixelCount = inputWidth * inputHeight;
 
-    final inputData =
-        List<double>.filled(
-      pixelCount * 3,
-      0.0,
-    );
+    final inputData = List<double>.filled(pixelCount * 3, 0.0);
 
-    final Uint8List rgbBytes =
-        image.getBytes(
-      order: img.ChannelOrder.rgb,
-    );
+    final Uint8List rgbBytes = image.getBytes(order: img.ChannelOrder.rgb);
 
     final redOffset = 0;
     final greenOffset = pixelCount;
@@ -316,14 +295,11 @@ class OnnxService {
     for (int i = 0; i < pixelCount; i++) {
       final byteIndex = i * 3;
 
-      inputData[redOffset + i] =
-          rgbBytes[byteIndex] / 255.0;
+      inputData[redOffset + i] = rgbBytes[byteIndex] / 255.0;
 
-      inputData[greenOffset + i] =
-          rgbBytes[byteIndex + 1] / 255.0;
+      inputData[greenOffset + i] = rgbBytes[byteIndex + 1] / 255.0;
 
-      inputData[blueOffset + i] =
-          rgbBytes[byteIndex + 2] / 255.0;
+      inputData[blueOffset + i] = rgbBytes[byteIndex + 2] / 255.0;
     }
 
     return inputData;
@@ -333,71 +309,48 @@ class OnnxService {
   // YOLO OUTPUT PARSING
   // ============================================================
 
-  List<OnnxDetection> _parseYoloOutput(
-    List<dynamic> output,
-  ) {
-    final detections =
-        <OnnxDetection>[];
+  List<OnnxDetection> _parseYoloOutput(List<dynamic> output) {
+    final detections = <OnnxDetection>[];
 
     const int numClasses = 4;
     const int numBoxes = 8400;
 
     for (int i = 0; i < numBoxes; i++) {
-      final x =
-          (output[i] as num).toDouble();
+      final x = (output[i] as num).toDouble();
 
-      final y =
-          (output[numBoxes + i] as num)
-              .toDouble();
+      final y = (output[numBoxes + i] as num).toDouble();
 
-      final width =
-          (output[2 * numBoxes + i] as num)
-              .toDouble();
+      final width = (output[2 * numBoxes + i] as num).toDouble();
 
-      final height =
-          (output[3 * numBoxes + i] as num)
-              .toDouble();
+      final height = (output[3 * numBoxes + i] as num).toDouble();
 
       double bestConfidence = 0.0;
 
       int bestClass = -1;
 
-      for (int c = 0;
-          c < numClasses;
-          c++) {
-        final confidence =
-            (output[
-              (4 + c) * numBoxes + i
-            ] as num).toDouble();
+      for (int c = 0; c < numClasses; c++) {
+        final confidence = (output[(4 + c) * numBoxes + i] as num).toDouble();
 
-        if (confidence >
-            bestConfidence) {
-          bestConfidence =
-              confidence;
+        if (confidence > bestConfidence) {
+          bestConfidence = confidence;
 
           bestClass = c;
         }
       }
 
-      if (bestConfidence <
-              confidenceThreshold ||
+      if (bestConfidence < confidenceThreshold ||
           bestClass < 0 ||
-          bestClass >=
-              classNames.length) {
+          bestClass >= classNames.length) {
         continue;
       }
 
-      final x1 =
-          x - width / 2;
+      final x1 = x - width / 2;
 
-      final y1 =
-          y - height / 2;
+      final y1 = y - height / 2;
 
-      final x2 =
-          x + width / 2;
+      final x2 = x + width / 2;
 
-      final y2 =
-          y + height / 2;
+      final y2 = y + height / 2;
 
       // ========================================================
       // IMPORTANT:
@@ -410,10 +363,8 @@ class OnnxService {
 
       detections.add(
         OnnxDetection(
-          className:
-              classNames[bestClass],
-          confidence:
-              bestConfidence,
+          className: classNames[bestClass],
+          confidence: bestConfidence,
           x1: x1,
           y1: y1,
           x2: x2,
@@ -429,56 +380,31 @@ class OnnxService {
   // NON-MAXIMUM SUPPRESSION
   // ============================================================
 
-  List<OnnxDetection> _applyNms(
-    List<OnnxDetection> detections,
-  ) {
+  List<OnnxDetection> _applyNms(List<OnnxDetection> detections) {
     if (detections.length <= 1) {
       return detections;
     }
 
-    final result =
-        <OnnxDetection>[];
+    final result = <OnnxDetection>[];
 
-    final grouped =
-        <String, List<OnnxDetection>>{};
+    final grouped = <String, List<OnnxDetection>>{};
 
-    for (final detection
-        in detections) {
-      grouped
-          .putIfAbsent(
-            detection.className,
-            () => [],
-          )
-          .add(detection);
+    for (final detection in detections) {
+      grouped.putIfAbsent(detection.className, () => []).add(detection);
     }
 
-    for (final classDetections
-        in grouped.values) {
-      classDetections.sort(
-        (a, b) =>
-            b.confidence.compareTo(
-          a.confidence,
-        ),
-      );
+    for (final classDetections in grouped.values) {
+      classDetections.sort((a, b) => b.confidence.compareTo(a.confidence));
 
-      final remaining =
-          List<OnnxDetection>.from(
-        classDetections,
-      );
+      final remaining = List<OnnxDetection>.from(classDetections);
 
       while (remaining.isNotEmpty) {
-        final current =
-            remaining.removeAt(0);
+        final current = remaining.removeAt(0);
 
         result.add(current);
 
         remaining.removeWhere(
-          (other) =>
-              _calculateIoU(
-                current,
-                other,
-              ) >
-              iouThreshold,
+          (other) => _calculateIoU(current, other) > iouThreshold,
         );
       }
     }
@@ -490,66 +416,36 @@ class OnnxService {
   // IOU
   // ============================================================
 
-  double _calculateIoU(
-    OnnxDetection a,
-    OnnxDetection b,
-  ) {
-    final intersectionLeft =
-        a.x1 > b.x1
-            ? a.x1
-            : b.x1;
+  double _calculateIoU(OnnxDetection a, OnnxDetection b) {
+    final intersectionLeft = a.x1 > b.x1 ? a.x1 : b.x1;
 
-    final intersectionTop =
-        a.y1 > b.y1
-            ? a.y1
-            : b.y1;
+    final intersectionTop = a.y1 > b.y1 ? a.y1 : b.y1;
 
-    final intersectionRight =
-        a.x2 < b.x2
-            ? a.x2
-            : b.x2;
+    final intersectionRight = a.x2 < b.x2 ? a.x2 : b.x2;
 
-    final intersectionBottom =
-        a.y2 < b.y2
-            ? a.y2
-            : b.y2;
+    final intersectionBottom = a.y2 < b.y2 ? a.y2 : b.y2;
 
-    final intersectionWidth =
-        intersectionRight -
-            intersectionLeft;
+    final intersectionWidth = intersectionRight - intersectionLeft;
 
-    final intersectionHeight =
-        intersectionBottom -
-            intersectionTop;
+    final intersectionHeight = intersectionBottom - intersectionTop;
 
-    if (intersectionWidth <= 0 ||
-        intersectionHeight <= 0) {
+    if (intersectionWidth <= 0 || intersectionHeight <= 0) {
       return 0.0;
     }
 
-    final intersectionArea =
-        intersectionWidth *
-            intersectionHeight;
+    final intersectionArea = intersectionWidth * intersectionHeight;
 
-    final areaA =
-        (a.x2 - a.x1) *
-            (a.y2 - a.y1);
+    final areaA = (a.x2 - a.x1) * (a.y2 - a.y1);
 
-    final areaB =
-        (b.x2 - b.x1) *
-            (b.y2 - b.y1);
+    final areaB = (b.x2 - b.x1) * (b.y2 - b.y1);
 
-    final unionArea =
-        areaA +
-        areaB -
-        intersectionArea;
+    final unionArea = areaA + areaB - intersectionArea;
 
     if (unionArea <= 0) {
       return 0.0;
     }
 
-    return intersectionArea /
-        unionArea;
+    return intersectionArea / unionArea;
   }
 
   // ============================================================

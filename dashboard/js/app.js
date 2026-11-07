@@ -33,19 +33,16 @@ let currentPageRequest = 0;
 
 async function initializeApplication() {
 
-    console.log(
-        "RoadWatch Dashboard starting..."
-    );
+    console.log("RoadWatch Dashboard starting...");
+    const authenticated = await RoadWatchAuth.initialize();
+    if (!authenticated) return;
 
 
     // ========================================================
     // LOAD GLOBAL COMPONENTS
     // ========================================================
 
-    await loadComponent(
-        "sidebar-container",
-        "components/sidebar.html"
-    );
+    // Top navigation is rendered in navbar.html; the sidebar is intentionally retired.
 
 
     await loadComponent(
@@ -60,21 +57,19 @@ async function initializeApplication() {
 
     initializeNavigation();
 
-    initializeMobileMenu();
+    // Mobile uses a swipeable horizontal top navigation instead of a sidebar.
 
     initializeRefreshButton();
+    RoadWatchAuth.attachAccountMenu();
 
 
     // ========================================================
     // DETERMINE INITIAL PAGE
     // ========================================================
 
-    const initialPage =
-        location.hash
-            .replace("#", "")
-            .trim()
-        ||
-        "overview";
+    // Begin at Home after authentication. Other pages remain reachable through nav.
+    const initialPage = "home";
+    history.replaceState(null, "", `${location.pathname}${location.search}#home`);
 
 
     setActiveNavigation(
@@ -275,7 +270,7 @@ window.addEventListener(
                 .replace("#", "")
                 .trim()
             ||
-            "overview";
+            "home";
 
 
         setActiveNavigation(
@@ -323,6 +318,7 @@ function setActiveNavigation(
 async function loadPage(
     page
 ) {
+    if (!RoadWatchAuth.authenticated) return;
 
     const pageContent =
         document.getElementById(
@@ -575,6 +571,9 @@ function getPageFileName(
 
     const pages = {
 
+        home:
+            "home.html",
+
         overview:
             "overview.html",
 
@@ -591,7 +590,10 @@ function getPageFileName(
             "activity.html",
 
         settings:
-            "settings.html"
+            "settings.html",
+
+        subscriptions:
+            "subscriptions.html"
     };
 
 
@@ -612,6 +614,8 @@ function updateNavbar(
 ) {
 
     const titles = {
+
+        home: { breadcrumb: "Explore", title: "Home" },
 
         overview: {
 
@@ -662,6 +666,8 @@ function updateNavbar(
                 "Activity"
         },
 
+
+        subscriptions: { breadcrumb: "Explore", title: "Subscriptions" },
 
         settings: {
 

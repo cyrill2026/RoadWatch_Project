@@ -1,0 +1,24 @@
+(function(){'use strict';
+const stages=[
+ {glyph:'▣',name:'Mobile road capture',detail:'Begin a live camera session while traveling along the road. RoadWatch analyzes captured frames on the mobile device.'},
+ {glyph:'◎',name:'AI pothole identification',detail:'The on-device YOLO model identifies pothole candidates and supplies confidence information for the observation.'},
+ {glyph:'⌖',name:'Location evidence',detail:'GPS coordinates are associated with a detection when available. The mobile workflow can wait for GPS instead of saving an unlocated record.'},
+ {glyph:'▥',name:'Connected web monitoring',detail:'Synchronized observations appear in the monitoring center for review through the map, detection records, activity and analytics modules.'}
+];
+const previews={
+ mobile:{kicker:'ON THE ROAD / MOBILE',title:'Built to observe<br>while you move.',desc:'A mobile-first vision workflow can identify potholes, capture available GPS information and retain observations when the network is unavailable.',chips:['Flutter','YOLO / ONNX','GPS','Offline queue'],view:'<div data-rw-showcase="platform" data-assets-prefix="../assets/mobile-ui/"></div>'},
+ web:{kicker:'AT A GLANCE / WEB MONITORING',title:'Every observation.<br>One clearer view.',desc:'The authenticated RoadWatch monitoring center keeps detection records, GPS-based maps, analytics and recent activity organized for review.',chips:['Detection map','Records','Analytics','Activity'],view:'<div class="vh-web-device"><div class="vh-web-top"><div class="vh-web-dots"><i></i><i></i><i></i></div><span>ROADWATCH / MONITORING CENTER</span><span>DEMO</span></div><div class="vh-web-cards"><div><small>OBSERVATIONS</small><b>—</b></div><div><small>MODEL CLASS</small><b>03</b></div><div><small>LOCATION EVIDENCE</small><b>GPS</b></div></div><div class="vh-web-map"><i class="vh-web-road r1"></i><i class="vh-web-road r2"></i><i class="vh-web-road r3"></i><i class="vh-web-point p1"></i><i class="vh-web-point p2"></i><i class="vh-web-point p3"></i></div><div class="vh-web-foot">Illustrative preview · Not operational statistics</div></div>'}
+};
+function init(){
+  if('IntersectionObserver'in window){let io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('shown');io.unobserve(e.target)}}),{threshold:.06});document.querySelectorAll('.reveal').forEach(e=>io.observe(e));}else document.querySelectorAll('.reveal').forEach(e=>e.classList.add('shown'));
+  document.querySelectorAll('[data-process]').forEach(button=>button.addEventListener('click',()=>{let n=Number(button.dataset.process),data=stages[n];document.querySelectorAll('[data-process]').forEach(b=>{b.classList.toggle('active',b===button);b.setAttribute('aria-pressed',String(b===button))});document.getElementById('vh-step-symbol').textContent=data.glyph;document.getElementById('vh-step-num').textContent=`STEP 0${n+1} / 04`;document.getElementById('vh-step-title').textContent=data.name;document.getElementById('vh-step-detail').textContent=data.detail;document.getElementById('vh-step-meter').style.width=`${(n+1)*25}%`}));
+  document.querySelectorAll('[data-platform]').forEach(button=>button.addEventListener('click',()=>{let data=previews[button.dataset.platform];document.querySelectorAll('[data-platform]').forEach(b=>b.setAttribute('aria-selected',String(b===button)));document.getElementById('vh-platform-kicker').textContent=data.kicker;document.getElementById('vh-platform-title').innerHTML=data.title;document.getElementById('vh-platform-desc').textContent=data.desc;document.getElementById('vh-platform-chips').innerHTML=data.chips.map(s=>'<span>'+s+'</span>').join('');document.getElementById('vh-platform-picture').innerHTML=data.view;document.getElementById('vh-platform-picture').dataset.platform=button.dataset.platform;window.RoadWatchMobileStudioMountAll?.(document.getElementById('vh-platform-picture'));notifyHeight()}));
+  // No second menu; this page is hosted inside the original RoadWatch top navigation.
+  let last=0;function notifyHeight(){if(parent===window)return;let h=Math.ceil(document.documentElement.scrollHeight);if(abs(h-last)>2){last=h;parent.postMessage({kind:'roadwatch-home-height',height:h},location.origin)}}
+  const abs=Math.abs;
+  if('ResizeObserver'in window)new ResizeObserver(notifyHeight).observe(document.body);
+  window.addEventListener('load',notifyHeight);document.fonts?.ready?.then(notifyHeight);notifyHeight();
+  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const target=document.querySelector(a.getAttribute('href'));if(!target)return;e.preventDefault();const top=target.getBoundingClientRect().top+scrollY-18;if(parent!==window)parent.postMessage({kind:'roadwatch-home-scroll',top},location.origin);else scrollTo({top,behavior:'smooth'})}));
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
