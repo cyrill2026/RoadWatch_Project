@@ -1,0 +1,44 @@
+ROADWATCH v26 — GSAP MOTION UPGRADE PHASE 2
+===========================================
+
+1. Close the old RoadWatch launcher/server windows.
+2. Extract this ZIP into a NEW folder. Do not merge it into older installs.
+3. Double-click START_ROADWATCH_OFFLINE_WINDOWS.bat.
+4. First launch needs internet to download official GSAP 3.15.0 if absent.
+5. The repaired launcher opens the correct localhost address automatically.
+6. Hard-refresh Chrome with Ctrl + Shift + R to refresh older cache.
+7. Sign in normally; open Overview, Activity and Analytics to see effects.
+
+Verify in F12 > Console:
+    window.gsap?.version            (expect "3.15.0" when installed)
+    RoadWatchPhase2.engine          (expect "GSAP", or browser fallback)
+    RoadWatchPhase2.version         (expect "v26-phase2-1")
+
+Optional motion settings, F12 > Console:
+    RoadWatchPhase2.setIntensity('calm')
+    RoadWatchPhase2.setIntensity('full')
+    RoadWatchPhase2.setIntensity('off')
+These only affect the Phase 2 motion layer, not old effects from v26.
+
+PHASE 2 WHAT'S NEW
+  * Noticeably stronger cursor-tracking neon light on existing KPI cards.
+  * Individual card content reveals (never fades/hides map or card roots).
+  * Quick-action arrow response and click ripples.
+  * Data-driven metric pulse without changing values.
+  * Smooth activity feed content entrance.
+  * Subtle breadcrumb transition.
+  * Reduced motion, touch-friendly fallback and native animation support.
+
+NOT CHANGED: dashboard layout, theme, FastAPI URLs, authentication,
+YOLO classifications, detection records, database, Leaflet maps, tiles,
+marker geometry, Chart.js configuration, and existing v26 stability rules.
+
+NOTE: GSAP file is not redistributed in this ZIP; the Windows launcher
+installs it locally from the official CDN when internet access is available.
+If unavailable, the browser animation fallback continues to function.
+
+TESTING: JavaScript syntax, isolated Chromium interaction tests,
+reduced-motion checks, a mocked GSAP integration-path check, and ZIP
+integrity passed. Localhost browser navigation is restricted here.
+Full Windows login, browser server navigation, live FastAPI calls, and
+map tile/marker behavior must be verified on your own machine.

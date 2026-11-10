@@ -7,6 +7,7 @@
 let roadWatchMap = null;
 
 let detectionMarkers = [];
+let roadWatchMarkerCluster = null;
 
 let allMapDetections = [];
 
@@ -17,6 +18,8 @@ let mapInitializationPromise = null;
 let selectedMapDetection = null;
 let isDeletingMapDetection = false;
 let isSavingMapStatus = false;
+let mapLoadSequence = 0;
+let mapUserHasMoved = false;
 
 
 // ============================================================
@@ -118,7 +121,12 @@ async function initializeDetectionMapInternal() {
 
 
         detectionMarkers = [];
-
+        if (roadWatchMarkerCluster?.dispose) roadWatchMarkerCluster.dispose();
+        else if (roadWatchMarkerCluster?.clearLayers) {
+            roadWatchMarkerCluster.clearLayers();
+            roadWatchMap.removeLayer(roadWatchMarkerCluster);
+        }
+        roadWatchMarkerCluster = null;
 
         try {
 
@@ -182,6 +190,7 @@ async function initializeDetectionMapInternal() {
     // CREATE MAP
     // ========================================================
 
+    mapUserHasMoved = false;
     roadWatchMap =
         L.map(
             mapElement,
@@ -195,6 +204,14 @@ async function initializeDetectionMapInternal() {
                 zoomControl:
                     true,
 
+                // v26.4: restore wheel-to-zoom while the pointer is over the map.
+                // Debounced wheel zoom reduces sudden tile redraws.
+                // Scroll outside the map to continue down the dashboard.
+                scrollWheelZoom: true,
+                // Gentle wheel increments; preserve native drag and zoom buttons.
+                wheelDebounceTime: 120,
+                wheelPxPerZoomLevel: 165,
+
                 attributionControl:
                     true
             }
@@ -205,20 +222,33 @@ async function initializeDetectionMapInternal() {
     // OPENSTREETMAP
     // ========================================================
 
-    L.tileLayer(
-        "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-        {
-            maxZoom:
-                19,
-
-            attribution:
-                "&copy; OpenStreetMap contributors"
-        }
-    ).addTo(
-        roadWatchMap
-    );
+    if (window.RoadWatchOffline) {
+        window.RoadWatchOffline.addMapBase(roadWatchMap);
+    } else {
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(roadWatchMap);
+    }
 
 
+    roadWatchMap.on("dragstart zoomstart", () => { mapUserHasMoved = true; });
+
+    // Group nearby detections without changing their location or source data.
+    // Preferred: maintained Leaflet.markercluster. Offline: local grid fallback.
+    roadWatchMarkerCluster = typeof L.markerClusterGroup === 'function'
+        ? L.markerClusterGroup({
+            chunkedLoading:true, chunkInterval:100, chunkDelay:15,
+            showCoverageOnHover:false, maxClusterRadius:52,
+            spiderfyOnMaxZoom:true, animate:!matchMedia('(prefers-reduced-motion: reduce)').matches,
+            iconCreateFunction: cluster => L.divIcon({
+                className:'rw-aurora-cluster-wrap',
+                html:`<span class="rw-aurora-cluster" aria-label="${cluster.getChildCount()} nearby potholes">${cluster.getChildCount()}</span>`,
+                iconSize:[46,46],iconAnchor:[23,23]
+            })
+          }).addTo(roadWatchMap)
+        : (window.RoadWatchClusterFallback ? window.RoadWatchClusterFallback(roadWatchMap) : L.layerGroup().addTo(roadWatchMap));
+
+    window.RW21Map?.attach?.(roadWatchMap);
     // ========================================================
     // LOAD POTHOLE DETECTIONS
     // ========================================================
@@ -257,6 +287,9 @@ async function initializeDetectionMapInternal() {
 
 async function loadMapDetections() {
 
+    const thisSequence = ++mapLoadSequence;
+    const mapAtStart = roadWatchMap;
+    const pageAtStart = document.getElementById("roadwatch-map");
     showMapLoading();
 
     hideMapEmpty();
@@ -268,6 +301,7 @@ async function loadMapDetections() {
             await RoadWatchAPI.getDetections();
 
 
+        if(thisSequence !== mapLoadSequence || !pageAtStart?.isConnected || mapAtStart !== roadWatchMap) return;
         allMapDetections =
             Array.isArray(
                 detections
@@ -288,6 +322,11 @@ async function loadMapDetections() {
 
 
         currentFilteredDetections = getStatusFilteredDetections();
+        const invalidGpsCount=allMapDetections.filter(d=>!validRoadWatchCoordinates(d)).length;
+        const mapNote=document.getElementById('rw22-map-data-note');
+        if(mapNote){mapNote.textContent=invalidGpsCount
+           ? `${invalidGpsCount} detection record${invalidGpsCount===1?'':'s'} excluded from the map because GPS coordinates are missing or invalid. The record remains available in Detection Records.`
+           : 'All displayed map markers use validated GPS coordinates. Choose a marker for confidence, timestamp, and record details.';}
 
 
         updateMapDetectionCount(
@@ -321,10 +360,13 @@ async function loadMapDetections() {
 
     } catch (error) {
 
+        if(thisSequence !== mapLoadSequence || !pageAtStart?.isConnected) return;
         console.error(
             "Failed to load pothole map detections:",
             error
         );
+        const mapNote=document.getElementById('rw22-map-data-note');
+        if(mapNote)mapNote.textContent='Could not load pothole locations from FastAPI. Check the connection and choose Refresh records. Existing detections are not deleted.';
 
 
         allMapDetections = [];
@@ -345,7 +387,7 @@ async function loadMapDetections() {
 
     } finally {
 
-        hideMapLoading();
+        if(thisSequence === mapLoadSequence && pageAtStart?.isConnected) hideMapLoading();
     }
 }
 
@@ -380,95 +422,38 @@ function isPotholeMapDetection(
 }
 
 
+// A missing coordinate must NEVER become 0 through Number(null).
+// Latitude/longitude 0 are valid when explicitly present in the record.
+function validRoadWatchCoordinates(detection) {
+    if (!detection || detection.latitude === null || detection.longitude === null ||
+        detection.latitude === undefined || detection.longitude === undefined ||
+        String(detection.latitude).trim() === '' || String(detection.longitude).trim() === '') return null;
+    const latitude = Number(detection.latitude), longitude = Number(detection.longitude);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+        latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null;
+    return [latitude,longitude];
+}
+
 // ============================================================
 // RENDER DETECTION MARKERS
 // ============================================================
 
-function renderDetectionMarkers(
-    detections
-) {
-
+function renderDetectionMarkers(detections) {
     clearDetectionMarkers();
-
-
-    if (
-        !roadWatchMap ||
-        !Array.isArray(
-            detections
-        )
-    ) {
-
-        return;
+    if (!roadWatchMap || !Array.isArray(detections)) return;
+    const batch=[];
+    for (const detection of detections) {
+        if (!isPotholeMapDetection(detection)) continue;
+        if (!validRoadWatchCoordinates(detection)) continue;
+        const marker=createDetectionMarker(detection);
+        marker.options.rwDetectionId=String(detection.id);
+        batch.push(marker);
     }
-
-
-    detections.forEach(
-        detection => {
-
-            if (
-                !isPotholeMapDetection(
-                    detection
-                )
-            ) {
-
-                return;
-            }
-
-
-            const latitude =
-                Number(
-                    detection.latitude
-                );
-
-
-            const longitude =
-                Number(
-                    detection.longitude
-                );
-
-
-            if (
-                !Number.isFinite(
-                    latitude
-                ) ||
-                !Number.isFinite(
-                    longitude
-                )
-            ) {
-
-                return;
-            }
-
-
-            if (
-                latitude < -90 ||
-                latitude > 90 ||
-                longitude < -180 ||
-                longitude > 180
-            ) {
-
-                return;
-            }
-
-
-            const marker =
-                createDetectionMarker(
-                    detection
-                );
-
-
-            marker.addTo(
-                roadWatchMap
-            );
-
-
-            detectionMarkers.push(
-                marker
-            );
-        }
-    );
+    detectionMarkers=batch;
+    if(roadWatchMarkerCluster){roadWatchMarkerCluster.addLayers(batch);}
+    else batch.forEach(marker=>marker.addTo(roadWatchMap));
+    window.RW21Map?.sync?.(detections);
 }
-
 
 // ============================================================
 // CREATE POTHOLE MARKER
@@ -534,17 +519,16 @@ function createDetectionMarker(
     marker.bindPopup(
         createPopupHTML(
             detection
-        )
+        ), {autoPanPadding: [34,34], maxWidth: 310, className:"rw22-popup"}
     );
+    marker.bindTooltip(`Pothole · ${Number.isFinite(Number(detection.confidence)) ? (Number(detection.confidence)*100).toFixed(1)+"%" : "confidence unavailable"}`, {direction:"top",offset:[0,-17],opacity:.98,sticky:false,className:"rw22-map-tooltip"});
 
 
     marker.on(
         "click",
         () => {
-
-            showSelectedDetection(
-                detection
-            );
+            showSelectedDetection(detection);
+            roadWatchMap?.panTo(marker.getLatLng(),{animate:!matchMedia("(prefers-reduced-motion: reduce)").matches,duration:.4});
         }
     );
 
@@ -698,35 +682,10 @@ function createPopupHTML(
 // ============================================================
 
 function clearDetectionMarkers() {
-
-    detectionMarkers.forEach(
-        marker => {
-
-            if (
-                roadWatchMap
-            ) {
-
-                try {
-
-                    roadWatchMap.removeLayer(
-                        marker
-                    );
-
-                } catch (error) {
-
-                    console.warn(
-                        "Unable to remove marker:",
-                        error
-                    );
-                }
-            }
-        }
-    );
-
-
-    detectionMarkers = [];
+    if(roadWatchMarkerCluster?.clearLayers) roadWatchMarkerCluster.clearLayers();
+    else if(roadWatchMap) detectionMarkers.forEach(marker=>roadWatchMap.removeLayer(marker));
+    detectionMarkers=[];
 }
-
 
 // ============================================================
 // FIT MAP TO DETECTIONS
@@ -748,50 +707,7 @@ function fitMapToDetections(
     }
 
 
-    const validPoints =
-        detections
-            .filter(
-                detection => {
-
-                    const lat =
-                        Number(
-                            detection.latitude
-                        );
-
-
-                    const lng =
-                        Number(
-                            detection.longitude
-                        );
-
-
-                    return (
-                        Number.isFinite(
-                            lat
-                        ) &&
-                        Number.isFinite(
-                            lng
-                        ) &&
-                        lat >= -90 &&
-                        lat <= 90 &&
-                        lng >= -180 &&
-                        lng <= 180
-                    );
-                }
-            )
-            .map(
-                detection => [
-
-                    Number(
-                        detection.latitude
-                    ),
-
-                    Number(
-                        detection.longitude
-                    )
-                ]
-            );
-
+    const validPoints = detections.map(validRoadWatchCoordinates).filter(Boolean);
 
     if (
         validPoints.length === 0
@@ -839,6 +755,7 @@ function fitMapToDetections(
 // ============================================================
 
 function initializeMapControls() {
+    window.RW21Map?.bind?.();
 
     const filter =
         document.getElementById(
@@ -860,6 +777,14 @@ function initializeMapControls() {
     }
 
 
+    const reloadButton=document.getElementById('rw22-map-reload');
+    reloadButton?.addEventListener('click',async()=>{
+      if(reloadButton.disabled)return;
+      reloadButton.disabled=true;reloadButton.textContent='Refreshing…';
+      try{await loadMapDetections();}
+      finally{if(reloadButton.isConnected){reloadButton.disabled=false;reloadButton.textContent='↻ Refresh records';}}
+    });
+
     const fitButton =
         document.getElementById(
             "fit-all-markers"
@@ -880,6 +805,15 @@ function initializeMapControls() {
     }
 
 
+    const recordsButton=document.getElementById('rw-open-selected-record');
+    recordsButton?.addEventListener('click',async()=>{
+      if(!selectedMapDetection)return;
+      window.RoadWatchFocus=window.RoadWatchFocus||{};
+      window.RoadWatchFocus.recordPending=String(selectedMapDetection.id);
+      history.pushState(null,'','#detections');
+      setActiveNavigation('detections');
+      await loadPage('detections');
+    });
     const statusFilter = document.getElementById("verification-status-filter");
     if (statusFilter) {
         statusFilter.addEventListener("change", () => applyDamageFilter(
@@ -928,24 +862,31 @@ function initializeMapControls() {
 
 function getStatusFilteredDetections() {
     const selectedStatus = document.getElementById("verification-status-filter")?.value || "All";
-    return allMapDetections.filter(detection =>
+    const source=allMapDetections.filter(detection =>
         isPotholeMapDetection(detection) &&
         (selectedStatus === "All" ||
          (detection.verification_status || "Unverified") === selectedStatus)
     );
+    // Records with missing or invalid coordinates are still available in
+    // Detection Records but cannot create a geolocated map marker.
+    const located = source.filter(d => validRoadWatchCoordinates(d) !== null);
+    return window.RW21Map?.filter?.(located) || located;
 }
 
 function applyDamageFilter(damageType) {
+    const previouslySelected = selectedMapDetection && String(selectedMapDetection.id);
     currentFilteredDetections = String(damageType || "").trim().toLowerCase() === "pothole"
         ? getStatusFilteredDetections() : [];
     updateMapDetectionCount(currentFilteredDetections.length);
     renderDetectionMarkers(currentFilteredDetections);
-    hideSelectedDetection();
+    // A filter may remove the selected record. Keep it only if it remains visible.
+    if (!previouslySelected || !currentFilteredDetections.some(d => String(d.id) === previouslySelected)) hideSelectedDetection();
     if (currentFilteredDetections.length === 0) {
         showMapEmpty();
     } else {
         hideMapEmpty();
-        fitMapToDetections(currentFilteredDetections);
+        // Filters must never unexpectedly reset the user's map location/zoom.
+        roadWatchMap?.invalidateSize({pan:false});
     }
 }
 
@@ -1112,15 +1053,10 @@ function showSelectedDetection(
     );
 
 
-    container.scrollIntoView(
-        {
-            behavior:
-                "smooth",
-
-            block:
-                "nearest"
-        }
-    );
+    // Do not force-scroll the page away from the map when a marker is clicked.
+    // The popup remains visible and the detail panel can be read below the map.
+    // Changing scroll position during marker selection made pins appear to vanish.
+    container.setAttribute("data-selected-record", String(detection.id ?? ""));
 }
 
 
@@ -1144,6 +1080,7 @@ async function saveSelectedVerificationStatus() {
         if (record) record.verification_status = updated.verification_status || status;
         if (selectedMapDetection) selectedMapDetection.verification_status = status;
         if (message) message.textContent = `Saved: ${status}`;
+        window.RWUX?.toast(`Verification status updated to ${status}.`,'success');
         currentFilteredDetections = getStatusFilteredDetections();
         updateMapDetectionCount(currentFilteredDetections.length);
         renderDetectionMarkers(currentFilteredDetections);
@@ -1152,6 +1089,7 @@ async function saveSelectedVerificationStatus() {
     } catch (error) {
         console.error("RoadWatch status update failed:", error);
         if (message) message.textContent = `Could not save: ${error.message}`;
+        window.RWUX?.toast(`Could not save verification status: ${error.message}`,'error');
     } finally {
         isSavingMapStatus = false;
         if (button) { button.disabled = false; button.textContent = "Save Status"; }
@@ -1172,9 +1110,10 @@ async function deleteSelectedMapDetection() {
         return;
     }
 
-    if (!window.confirm(`Delete pothole detection #${id}? This action removes the record from the backend.`)) {
-        return;
-    }
+    const confirmed = window.RWUX?.confirm
+       ? await window.RWUX.confirm(`Delete pothole detection #${id}? The backend will hide this record.`,{title:'Remove detection?',confirmText:'Delete detection'})
+       : window.confirm(`Delete pothole detection #${id}?`);
+    if (!confirmed) return;
 
     const button = document.getElementById("delete-detection");
     isDeletingMapDetection = true;
@@ -1186,10 +1125,11 @@ async function deleteSelectedMapDetection() {
         hideSelectedDetection();
         if (roadWatchMap) roadWatchMap.closePopup();
         await loadMapDetections();
+        window.RWUX?.toast('Detection removed from the map.','success');
         // Other views fetch current database values on next navigation/refresh.
     } catch (error) {
         console.error("Pothole deletion failed:", error);
-        window.alert(`Could not delete this pothole. ${error.message}`);
+        window.RWUX?.toast(`Could not delete: ${error.message}`,'error');
     } finally {
         isDeletingMapDetection = false;
         if (button && button.isConnected) {
@@ -1414,3 +1354,17 @@ function escapeMapHTML(
         );
 }
 
+
+// A record ID is passed across the Records -> Map navigation without putting
+// coordinates or sensitive details in the URL. The map data remains source of truth.
+window.focusDetectionOnMap=function(recordId){
+    if(!roadWatchMap || !Array.isArray(detectionMarkers))return false;
+    const id=String(typeof recordId==='object'?recordId?.id:recordId);
+    const marker=detectionMarkers.find(m=>m.options.rwDetectionId===id);
+    if(!marker){window.RWUX?.toast('The record is not available in the current map filter.','info');return false;}
+    const record=allMapDetections.find(d=>String(d.id)===id);
+    function show(){roadWatchMap.panTo(marker.getLatLng(),{animate:true});marker.openPopup();if(record)showSelectedDetection(record);}
+    if(roadWatchMarkerCluster?.zoomToShowLayer)roadWatchMarkerCluster.zoomToShowLayer(marker,show);
+    else{roadWatchMap.setView(marker.getLatLng(),17,{animate:true});setTimeout(show,250);}
+    return true;
+};

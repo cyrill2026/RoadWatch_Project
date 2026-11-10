@@ -1,0 +1,15 @@
+RoadWatch Aurora v17 — Release QA
+
+1) v12 3D baseline source equality: PASS (7 selected core scene/controller/CSS files, SHA256 matched)
+2) New and retained JS syntax checks: PASS (node --check)
+3) CSS parse validation: PASS (tinycss2)
+4) Static local HTML asset resolution: PASS; component partials use app-root paths by design
+5) Isolated Chromium Login: PASS (Car/Motorcycle/Replay controls present at 1440px and 390px)
+6) Mobile Lab: PASS (demo panels present and interactive in isolated test)
+7) App navigation: CHECKED with mocked authentication; isolated test has no page-level JS errors
+8) Subscription tier selector: PASS (select Institutional Workspace)
+9) Subscription billing: PASS (yearly toggle shows peso annual preview)
+10) Horizontal overflow: none detected for Login at 1440px and 390px in isolated test
+
+LIMITATIONS: Live WebGL rendering, local-server navigation, external model loading,
+production FastAPI/DB, and all real-user device/browsers were not tested here.

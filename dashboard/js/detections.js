@@ -159,6 +159,12 @@ async function initializeDetections() {
     if (deleteSelected) deleteSelected.addEventListener("click", deleteSelectedDetectionRecords);
 
     await loadDetectionRecords();
+    if(window.RoadWatchFocus?.recordPending){
+      const id=window.RoadWatchFocus.recordPending;
+      window.RoadWatchFocus.recordPending=null;
+      const record=detectionRecords.find(d=>String(d.id)===String(id));
+      if(record)openDetectionDetails(record);
+    }
 }
 
 
@@ -740,7 +746,10 @@ async function deleteDetectionRecords(ids) {
     const message = validIds.length === 1
         ? `Delete pothole detection #${validIds[0]}?`
         : `Delete ${validIds.length} selected pothole detections?`;
-    if (!window.confirm(`${message} Deleted records will be hidden from the dashboard.`)) return;
+    const confirmed=window.RWUX?.confirm
+        ? await window.RWUX.confirm(`${message} Deleted records will be hidden from the dashboard.`,{title:'Remove detection evidence?',confirmText:validIds.length===1?'Delete record':'Delete selected'})
+        : window.confirm(`${message} Deleted records will be hidden from the dashboard.`);
+    if(!confirmed)return;
 
     isDeletingRecords = true;
     updateRecordSelectionControls();
@@ -757,9 +766,10 @@ async function deleteDetectionRecords(ids) {
     detectionRecords = detectionRecords.filter(record => !successfulSet.has(Number(record.id)));
     updateRecordsTotal();
     applyDetectionFilters();
+    if(successful.length)window.RWUX?.toast(`${successful.length} detection${successful.length===1?'':'s'} removed.`,'success');
     if (failed.length) {
         const firstError = results.find(result => result.status === "rejected");
-        window.alert(`${successful.length} deleted, ${failed.length} failed. ${firstError.reason?.message || "Check the backend connection."}`);
+        window.RWUX?.toast(`${failed.length} removals failed. ${firstError.reason?.message || "Check the backend connection."}`,'error');
     }
 }
 
@@ -1156,65 +1166,16 @@ function handleDetectionDetailsKeyboard(
 // VIEW SELECTED POTHOLE ON MAP
 // ============================================================
 
-function viewSelectedDetectionOnMap() {
-
-    if (
-        !selectedDetectionRecord
-    ) {
-
-        return;
-    }
-
-
-    const detection =
-        selectedDetectionRecord;
-
-
+async function viewSelectedDetectionOnMap(){
+    if (!selectedDetectionRecord) return;
+    const id=String(selectedDetectionRecord.id);
     closeDetectionDetails();
-
-
-    if (
-        typeof loadPage ===
-        "function"
-    ) {
-
-        loadPage(
-            "map"
-        );
-
-
-    } else {
-
-        console.warn(
-            "loadPage() is not available."
-        );
-
-
-        return;
-    }
-
-
-    // Retained for compatibility if direct map focusing
-    // is available in a future RoadWatch map revision.
-
-    window.setTimeout(
-        () => {
-
-            if (
-                typeof window.focusDetectionOnMap ===
-                "function"
-            ) {
-
-                window.focusDetectionOnMap(
-                    detection
-                );
-            }
-
-        },
-        500
-    );
+    window.RoadWatchFocus=window.RoadWatchFocus||{};
+    window.RoadWatchFocus.pending=id;
+    history.pushState(null,'','#map');
+    setActiveNavigation('map');
+    await loadPage('map');
 }
-
 
 // ============================================================
 // SET DETAIL TEXT

@@ -543,6 +543,24 @@
 
     </section>
 
+
+    <!-- Browser-only 3D presentation preferences. No backend setting is changed. -->
+    <section class="settings-section rw18-preferences" aria-labelledby="rw18-prefs-heading">
+      <div class="settings-section-heading"><div><span class="card-eyebrow">EXPERIENCE</span><h2 id="rw18-prefs-heading">Motion & 3D Display</h2></div></div>
+      <p class="rw18-preferences__intro">Choose the presentation style that suits this device. These preferences affect visual effects only—not detections, records, permissions, or monitoring settings.</p>
+      <div class="rw18-preferences__grid">
+        <article class="rw18-preference-card">
+          <div class="rw18-preference-card__icon" aria-hidden="true">✧</div><div><h3>Motion intensity</h3><p>Control decorative transitions, scroll effects, and ambient movement.</p></div>
+          <div class="rw18-preference-control" role="group" aria-label="Motion intensity"><button type="button" data-rw18-motion="cinematic" aria-pressed="true">Cinematic</button><button type="button" data-rw18-motion="calm" aria-pressed="false">Calm</button></div>
+        </article>
+        <article class="rw18-preference-card">
+          <div class="rw18-preference-card__icon" aria-hidden="true">⬡</div><div><h3>Live 3D visuals</h3><p>Pause the digital-road scene and decorative WebGL visuals on lower-power devices.</p></div>
+          <div class="rw18-preference-control" role="group" aria-label="3D visuals"><button type="button" data-rw18-3d="on" aria-pressed="true">On</button><button type="button" data-rw18-3d="off" aria-pressed="false">Off</button></div>
+        </article>
+      </div>
+      <p class="rw18-preferences__status" role="status" aria-live="polite" data-rw18-pref-status>Display preferences are stored in this browser.</p>
+    </section>
+
 </div>
 
 <section class="dashboard-card rw-settings-functional">

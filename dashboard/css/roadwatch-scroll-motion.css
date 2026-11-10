@@ -1,0 +1,88 @@
+/* RoadWatch Motion Studio v12 — progressive scroll transitions, down + up.
+   Transform and opacity only; never displace Leaflet coordinates or chart canvas.
+   Controls retain their existing states and remain accessible when reduced
+   motion is preferred. Without JS, everything is visible. */
+
+:root { --rwfx-ease: cubic-bezier(.22,1,.36,1); --rwfx-speed: 690ms; }
+
+/* Targets are only armed after JS is ready. Previous CSS reveal hooks are
+   deliberately overridden, making animations re-play in BOTH directions. */
+html.rwfx-ready .rwfx-item {
+  --rwfx-x:0px;
+  --rwfx-y:24px;
+  --rwfx-scale:.985;
+  --rwfx-delay:0ms;
+  opacity:0;
+  transform:translate3d(var(--rwfx-x),var(--rwfx-y),0) scale(var(--rwfx-scale));
+  transition:
+    opacity var(--rwfx-speed) var(--rwfx-ease),
+    transform var(--rwfx-speed) var(--rwfx-ease),
+    box-shadow .26s ease,
+    border-color .26s ease;
+  transition-delay:0ms;
+  pointer-events:none;
+}
+html.rwfx-ready .rwfx-item[data-rwfx-effect="left"]{ --rwfx-x:-36px;--rwfx-y:6px; }
+html.rwfx-ready .rwfx-item[data-rwfx-effect="right"]{ --rwfx-x:36px;--rwfx-y:6px; }
+html.rwfx-ready .rwfx-item[data-rwfx-effect="scale"]{ --rwfx-scale:.94;--rwfx-y:13px; }
+html.rwfx-ready .rwfx-item[data-rwfx-effect="fade"]{ --rwfx-scale:1;--rwfx-y:0px; }
+html.rwfx-ready .rwfx-item[data-rwfx-direction="up"]{ --rwfx-y:-19px; }
+html.rwfx-ready .rwfx-item[data-rwfx-direction="up"][data-rwfx-effect="left"]{--rwfx-x:-26px;--rwfx-y:-7px}
+html.rwfx-ready .rwfx-item[data-rwfx-direction="up"][data-rwfx-effect="right"]{--rwfx-x:26px;--rwfx-y:-7px}
+html.rwfx-ready .rwfx-item.rwfx-in {
+  opacity:1;
+  transform:translate3d(0,0,0) scale(1);
+  transition-delay:var(--rwfx-delay,0ms);
+  pointer-events:auto;
+}
+html.rwfx-ready .rwfx-item.rwfx-out{transition-duration:160ms;transition-delay:0ms;}
+/* .reveal is used by the older Home introduction; the replay engine now owns
+   its visibility state while preserving the original layout and hover styles. */
+html.rwfx-ready .rwfx-item.reveal { opacity:0; transform:translate3d(var(--rwfx-x),var(--rwfx-y),0) scale(var(--rwfx-scale)); }
+html.rwfx-ready .rwfx-item.reveal.rwfx-in { opacity:1; transform:translate3d(0,0,0) scale(1); }
+
+/* Hover stays responsive AFTER the entrance settles. Scrolling should not
+   suppress the existing tactile card interactions. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  html.rwfx-ready #page-content .rwfx-item.rwfx-in:is(.stat-card,.analytics-chart-card,.analytics-metric-card,.settings-card,.activity-summary-card,.rw-sub-plan,.rw-guest-feature):hover{
+    transform:translate3d(0,-3px,0) scale(1.004);
+    transition-delay:0ms;
+  }
+}
+
+/* Add visual continuity between long editorial sections without changing
+   their layout or sticking controls to the viewport. */
+.vh-section-head.rwfx-item.rwfx-in .vh-kicker,
+.rws-home-about-heading.rwfx-item.rwfx-in .rws-eyebrow,
+.rws-about-heading.rwfx-item.rwfx-in .rws-eyebrow {
+  text-shadow:0 0 15px rgba(40,227,206,.15);
+}
+
+/* Native CSS scroll progress only for *decorative* artwork. Real content uses
+   observer replay above so users on browsers without view() still benefit. */
+@supports ((animation-timeline: view()) and (animation-range: entry)) {
+  .rws-mini-road__scan,
+  .rwf-brand-story__road span {
+    animation-timeline: view();
+    animation-range: entry 0% cover 100%;
+  }
+  .rws-mini-road__scan { animation-name:rwfxSensorSweep;animation-duration:1ms;animation-timing-function:linear; }
+  .rwf-brand-story__road span { animation-name:rwfxRoadShimmer;animation-duration:1ms;animation-timing-function:linear; }
+}
+@keyframes rwfxSensorSweep{from{opacity:.18;translate:0 14px}50%{opacity:.85;translate:0 0}to{opacity:.25;translate:0 -10px}}
+@keyframes rwfxRoadShimmer{from{opacity:.25}50%{opacity:.72}to{opacity:.25}}
+
+/* No motion for users who request it, and no invisible content without JS. */
+@media (prefers-reduced-motion:reduce){
+  html.rwfx-ready .rwfx-item,html.rwfx-ready .rwfx-item.reveal,
+  html.rwfx-ready .rwfx-item.rwfx-in,html.rwfx-ready .rwfx-item.reveal.rwfx-in{
+    transform:none!important;opacity:1!important;transition:none!important;animation:none!important;pointer-events:auto!important;
+  }
+  .rws-mini-road__scan,.rwf-brand-story__road span{animation:none!important}
+}
+@media (max-width:650px){
+  :root{--rwfx-speed:540ms}
+  html.rwfx-ready .rwfx-item[data-rwfx-effect="left"]{--rwfx-x:-15px}
+  html.rwfx-ready .rwfx-item[data-rwfx-effect="right"]{--rwfx-x:15px}
+  html.rwfx-ready .rwfx-item{--rwfx-y:17px}
+}

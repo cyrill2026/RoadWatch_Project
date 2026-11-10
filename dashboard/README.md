@@ -1,3 +1,11 @@
+# RoadWatch Aurora v11 — Motion, Clustering & Read-Only Guest Preview
+
+**Latest release notes:** [README_AURORA_V11.md](README_AURORA_V11.md)
+
+This folder contains the complete RoadWatch frontend. The original Signature Studio notes are kept below for reference.
+
+---
+
 # RoadWatch · Signature Studio Edition (2026)
 
 Complete RoadWatch frontend with final UI, animation, presentation and About RoadWatch enhancements. This edition builds directly on **RoadWatch 2026 Final Studio**. It preserves the original working API, authentication, dashboard, data, analytics, map and 3D model loader code.

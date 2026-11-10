@@ -1,0 +1,95 @@
+/* RoadWatch Aurora v17 — Premium Presentation Layer
+   Deliberately excludes original v12 [data-vision-scene], canvas, overlays,
+   all Leaflet map surfaces, chart canvases, and authenticated data operations. */
+:root{--rw17-mint:#74eedf;--rw17-blue:#70bfea;--rw17-ink:#071925;--rw17-ease:cubic-bezier(.22,1,.36,1)}
+
+/* Interactive atmospheric light, behind content, not over controls. */
+#rw17-ambient{position:fixed;width:min(49vw,670px);height:min(49vw,670px);left:0;top:0;z-index:0;pointer-events:none;border-radius:50%;opacity:0;filter:blur(60px);transform:translate3d(calc(var(--rw17-pointer-x,50vw) - 50%),calc(var(--rw17-pointer-y,50vh) - 50%),0);background:radial-gradient(circle,rgba(67,207,216,.055),rgba(87,136,214,.025) 33%,transparent 64%);transition:opacity .45s ease}
+body.rw17-app-visible #rw17-ambient{opacity:.7}
+body:has(#login-gate:not([hidden])) #rw17-ambient{opacity:0}
+#page-content{position:relative;isolation:isolate}
+#page-content .content-container{position:relative}
+
+/* Consistent focus and transition hierarchy on operational pages. */
+#page-content :is(.stat-card,.dashboard-card,.analytics-chart-card,.analytics-metric-card,.activity-timeline-card,.activity-summary-card,.settings-panel,.settings-card,.quick-action-card,.records-table-card,.map-toolbar){
+  border-color:rgba(121,204,237,.17);transition:border-color .3s ease,box-shadow .35s var(--rw17-ease),background-color .25s ease,translate .32s var(--rw17-ease)
+}
+@media(hover:hover){
+  #page-content :is(.stat-card,.dashboard-card:not(.overview-map-card):not(.map-container-card),.analytics-metric-card,.activity-summary-card,.settings-card,.quick-action-card):hover{
+    border-color:rgba(132,243,226,.37);
+    box-shadow:0 21px 55px rgba(0,12,25,.28),inset 0 1px 0 rgba(148,243,232,.07)
+  }
+}
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card){font-variant-numeric:tabular-nums}
+#page-content .records-table tbody tr{transition:background .18s ease,box-shadow .18s ease}
+#page-content .records-table tbody tr:hover{box-shadow:inset 3px 0 0 var(--rw17-mint);background:rgba(58,147,204,.08)}
+#page-content .records-table td,#page-content .records-table th{vertical-align:middle}
+#page-content .records-table-card{box-shadow:0 28px 55px rgba(1,11,25,.20)}
+/* Leaflet must retain its own pane/marker transforms for dragging and icon placement. */
+#page-content .map-container-card{transform:none!important;filter:none!important}
+
+/* Buttons visibly respond without shifting their surrounding layouts. */
+#page-content :is(button,.rw-sub-primary,.rw-sub-secondary,.rw-sub-go-overview,.rw10-workspace__jump):not(:disabled),
+#login-gate :is(.rw-login-submit,.rw-guest-entry button,.rw15-login-explore__actions button),
+.rw15-chapters :is(button,a), .rw16-lab button{
+  transition:translate .28s var(--rw17-ease),box-shadow .3s ease,border-color .25s ease,background-color .25s ease,color .25s ease,filter .25s ease;
+  -webkit-tap-highlight-color:transparent
+}
+@media(hover:hover){
+  #page-content :is(button,.rw-sub-primary,.rw-sub-secondary,.rw-sub-go-overview,.rw10-workspace__jump):not(:disabled):hover,
+  #login-gate :is(.rw-login-submit,.rw-guest-entry button,.rw15-login-explore__actions button):hover,
+  .rw15-chapters :is(button,a):hover,.rw16-lab button:hover{translate:0 -2px;filter:brightness(1.06)}
+}
+#page-content button:not(:disabled):active,
+#login-gate :is(.rw-login-submit,.rw-guest-entry button):active,.rw15-chapters button:active,.rw16-lab button:active{translate:0 1px;filter:brightness(.96)}
+#page-content button:focus-visible,#login-gate button:focus-visible,.rw15-chapters button:focus-visible,.rw16-lab button:focus-visible{
+  outline:2px solid var(--rw17-mint)!important;outline-offset:3px
+}
+#page-content button[aria-pressed="true"]:not(.nav-item),
+.rw15-chapters button[aria-selected="true"],.rw16-lab button[aria-pressed="true"]{
+  box-shadow:0 0 0 1px rgba(153,255,239,.12),0 15px 32px rgba(34,198,205,.15)
+}
+
+/* Premium text—applied by JS to headings in data pages only. */
+#page-content .rw17-editorial-title{letter-spacing:-.042em;text-wrap:balance}
+#page-content .rw17-editorial-title::selection,.rw15-chapters h2::selection{color:#092931;background:#8df6e9}
+#page-content .rw17-title-mark{display:inline-block;height:3px;width:46px;border-radius:100px;background:linear-gradient(90deg,#81ffe2,#55b4ed,transparent);margin:0 0 .25em .42em;box-shadow:0 0 18px rgba(111,239,224,.18);vertical-align:middle;opacity:.66}
+
+/* Small intentional in-view highlight for headings and information modules. */
+@media(prefers-reduced-motion:no-preference){
+  .rw17-reveal{opacity:0;translate:0 18px;filter:blur(3px);transition:opacity .7s var(--rw17-ease),translate .7s var(--rw17-ease),filter .7s var(--rw17-ease);transition-delay:var(--rw17-stagger,0ms)}
+  .rw17-reveal.rw17-visible{opacity:1;translate:0 0;filter:blur(0)}
+  .rw17-sheen{position:relative;overflow:hidden}
+  .rw17-sheen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(106deg,transparent 31%,rgba(211,255,251,.075) 48%,transparent 64%);translate:-150% 0;opacity:.5;transition:translate .9s var(--rw17-ease)}
+  .rw17-sheen:hover::after{translate:150% 0}
+  .rw17-entrance{animation:rw17-content-enter .65s var(--rw17-ease) both}
+  @keyframes rw17-content-enter{from{opacity:.68;translate:0 9px;filter:blur(1px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+}
+
+/* Editorial experience: hover tilt is the visual layer's own transform, never the vehicle scene. */
+.rw15-chapters__experience,.rw16-lab__visual{transform-style:preserve-3d;transition:box-shadow .35s ease,border-color .35s ease}
+@media(hover:hover){
+  .rw15-chapters__experience:hover,.rw16-lab__visual:hover{border-color:rgba(133,241,223,.48);box-shadow:0 30px 80px rgba(0,12,24,.40),0 0 0 1px rgba(101,252,231,.1)}
+}
+.rw15-chapters__steps button,.rw16-lab__timeline button{touch-action:manipulation}
+.rw15-chapters__steps button:focus-visible,.rw16-lab__timeline button:focus-visible{outline-offset:3px}
+
+/* Login panel motion limited to form and story only. 3D stage is untouched. */
+#login-gate :is(.rw-login-submit,.rw-guest-entry button){box-shadow:0 14px 34px rgba(21,198,207,.13)}
+#login-gate .rv-login-form-panel input:focus{box-shadow:0 0 0 3px rgba(84,229,213,.13),0 12px 28px rgba(0,9,18,.18)}
+#login-gate .rw15-login-explore{scroll-margin-top:20px}
+
+/* Mobile: controls remain finger-friendly; no horizontal scroll caused by motion. */
+@media(max-width:760px){
+  #page-content .rw17-title-mark{width:32px}
+  .rw15-chapters__steps button,.rw16-lab__timeline button{min-height:44px}
+  #page-content :is(button,select,input[type="search"]):not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out){touch-action:manipulation}
+}
+@media(hover:none){#page-content .rw17-sheen::after{display:none}}
+@media(prefers-reduced-motion:reduce){
+  .rw17-reveal{opacity:1!important;translate:none!important;filter:none!important;transition:none!important}
+  .rw17-sheen::after{display:none!important}
+  .rw17-entrance{animation:none!important}
+  #rw17-ambient{display:none}
+  #page-content :is(button,.stat-card,.dashboard-card),#login-gate button,.rw15-chapters button,.rw16-lab button{transition:none!important}
+}

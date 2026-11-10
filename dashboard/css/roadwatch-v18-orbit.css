@@ -1,0 +1,150 @@
+/* ROADWATCH ORBIT / 2026
+   Original responsive product narrative, native WebGL digital-road scenes,
+   and measured GPU-friendly microinteractions. Does not move Leaflet layers.
+*/
+:root{
+ --rw18-mint:#70efdc;--rw18-cyan:#60bfee;--rw18-ink:#061824;
+ --rw18-ease:cubic-bezier(.22,1,.36,1);
+ --rw18-pointer-x:50%;--rw18-pointer-y:50%;--rw18-scroll:0;
+}
+
+/* Ambient scene is noninteractive and stays behind live controls. */
+.main-content{isolation:isolate}
+.main-content > .rw18-ambient-3d{position:fixed;inset:80px 0 0 auto;width:min(61vw,990px);height:calc(100vh - 80px);pointer-events:none;z-index:0;opacity:.17;mask-image:radial-gradient(ellipse at 66% 54%,#000 2%,transparent 74%);-webkit-mask-image:radial-gradient(ellipse at 66% 54%,#000 2%,transparent 74%);mix-blend-mode:screen;filter:blur(.4px)}
+.main-content > .rw18-ambient-3d canvas{display:block;width:100%;height:100%}
+.main-content > .roadwatch-background{z-index:0}
+.main-content > #page-content,.main-content > #navbar-container{position:relative;z-index:2}
+.main-content > #page-content{isolation:isolate}
+.main-content > #page-content:has(.rw-home-wrap){isolation:auto}
+.main-content:has(.rw-home-wrap) > .rw18-ambient-3d{opacity:.06}
+@media(max-width:900px){.main-content > .rw18-ambient-3d{width:94vw;opacity:.10}}
+
+/* Immersive editorial section */
+.rw18-experience{--rw18-section-ink:#071824;position:relative;padding:clamp(78px,9vw,142px) max(28px,calc((100% - 1390px)/2));background:
+ radial-gradient(ellipse at 80% 42%,rgba(34,129,159,.19),transparent 55%),
+ radial-gradient(ellipse at 17% 80%,rgba(25,171,157,.12),transparent 48%),
+ linear-gradient(145deg,#06131f 0%,#071f2b 52%,#06131e 100%);color:#f4fcff;overflow:hidden;isolation:isolate;}
+.rw18-experience::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:
+ repeating-linear-gradient(90deg,transparent 0 103px,rgba(103,228,223,.04) 104px 105px),
+ repeating-linear-gradient(0deg,transparent 0 103px,rgba(103,228,223,.03) 104px 105px);
+ mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 80%,transparent);-webkit-mask-image:linear-gradient(to bottom,transparent,#000 20%,#000 80%,transparent);
+ transform:perspective(850px) rotateX(calc(4deg + var(--rw18-scroll) * 2deg)) scale(1.07);
+}
+.rw18-experience::after{content:"";position:absolute;width:530px;height:530px;top:-250px;right:-200px;border-radius:50%;background:radial-gradient(circle,rgba(87,234,222,.09),transparent 70%);pointer-events:none}
+.rw18-experience__inner{position:relative;z-index:1;max-width:1390px;margin:auto;display:grid;grid-template-columns:minmax(0,.83fr) minmax(0,1.17fr);align-items:center;gap:clamp(24px,5vw,74px)}
+.rw18-experience__copy{min-width:0}
+.rw18-eyebrow{display:flex;align-items:center;gap:12px;font-size:10px;letter-spacing:.19em;color:#93e9dc;font-weight:900;line-height:1.5}
+.rw18-eyebrow i,.rw18-stage__top i{display:inline-block;flex:none;height:7px;width:7px;background:#73ffe5;border-radius:50%;box-shadow:0 0 0 5px rgba(104,246,227,.10),0 0 18px rgba(104,246,227,.7);animation:rw18Beacon 2.8s ease-in-out infinite}
+.rw18-experience h2{font-size:clamp(40px,4.15vw,70px);font-weight:850;line-height:1.06;letter-spacing:-.066em;margin:24px 0 22px;text-wrap:balance;color:#f6ffff}
+.rw18-experience h2 em{font-style:normal;background:linear-gradient(100deg,#c0fff6 0%,#70e9d7 50%,#69b8e5 98%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.rw18-experience__copy>p{font-size:clamp(13px,1.05vw,16px);line-height:1.93;color:#aac7d1;max-width:560px;margin:0}
+.rw18-mode-switch{display:flex;flex-wrap:wrap;gap:9px;margin-top:30px}
+.rw18-mode-switch button{font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:9px;padding:12px 15px;min-height:46px;font-size:12px;font-weight:850;border-radius:11px;border:1px solid rgba(135,219,230,.18);color:#d2eef1;background:rgba(13,40,54,.68);box-shadow:inset 0 1px rgba(255,255,255,.025);transition:background .25s,border-color .25s,color .25s,box-shadow .3s,transform .3s var(--rw18-ease)}
+.rw18-mode-switch button span{font-size:9px;letter-spacing:.09em;color:#86e3dc}
+.rw18-mode-switch button[aria-pressed=true]{color:#042d34;background:linear-gradient(120deg,#79f7e2,#6dc8e7);border-color:#72eadd;box-shadow:0 12px 35px rgba(59,225,208,.21)}
+.rw18-mode-switch button[aria-pressed=true] span{color:#176f77}
+.rw18-mode-switch button:hover:not([aria-pressed=true]){transform:translateY(-3px);border-color:rgba(114,245,226,.42);box-shadow:0 12px 26px rgba(1,15,26,.24);background:rgba(16,58,70,.82)}
+.rw18-mode-switch button:focus-visible{outline:2px solid #7effe4;outline-offset:4px}
+.rw18-scenario{display:flex;align-items:center;gap:15px;margin-top:24px;max-width:550px;padding:18px;border:1px solid rgba(114,224,223,.19);border-radius:16px;background:linear-gradient(118deg,rgba(4,28,40,.84),rgba(8,46,56,.48));box-shadow:inset 0 1px rgba(172,255,245,.06),0 15px 40px rgba(0,12,23,.16);backdrop-filter:blur(14px)}
+.rw18-scenario__icon{font-size:27px;line-height:1;color:#8cffe8;text-shadow:0 0 24px rgba(104,252,223,.5)}
+.rw18-scenario strong{font-size:15px;line-height:1.3;color:#f3ffff;display:block;font-weight:840}
+.rw18-scenario p{margin:6px 0 0;color:#a9c8cf;font-size:12px;line-height:1.7}
+.rw18-experience__mini{margin-top:30px;display:flex;flex-wrap:wrap;gap:9px}
+.rw18-experience__mini span{font-size:10px;font-weight:780;letter-spacing:.04em;color:#88c1c8;border:1px solid rgba(110,207,217,.16);padding:8px 10px;border-radius:8px}
+
+/* Actual WebGL stage. Soft vignette edges, no hard-edged road crop. */
+.rw18-experience__stage{height:clamp(420px,42vw,620px);min-width:0;position:relative;isolation:isolate;overflow:hidden;border:1px solid rgba(117,223,236,.21);border-radius:26px;background:
+ radial-gradient(ellipse at 60% 48%,#1c5261 0%,#0a293b 45%,#061a29 84%);
+ box-shadow:inset 0 0 0 1px rgba(232,255,255,.025),0 32px 90px rgba(0,7,22,.42),0 0 90px rgba(80,241,217,.045);transform:perspective(1400px) rotateY(var(--rw18-stage-y,0deg)) rotateX(var(--rw18-stage-x,0deg));transition:transform .55s var(--rw18-ease),box-shadow .45s ease,border-color .45s ease}
+.rw18-experience__stage:before{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(ellipse at 50% 45%,transparent 40%,rgba(3,17,27,.32) 85%,rgba(2,12,24,.68) 100%),
+ linear-gradient(125deg,rgba(91,229,229,.06),transparent 38%,transparent 68%,rgba(54,122,189,.06));z-index:2}
+.rw18-experience__stage:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.42;z-index:0;background:repeating-linear-gradient(90deg,transparent 0 45px,rgba(138,242,235,.055) 46px 47px),repeating-linear-gradient(0deg,transparent 0 45px,rgba(138,242,235,.045) 46px 47px);mask-image:radial-gradient(ellipse at center,#000 12%,transparent 88%)}
+.rw18-experience__stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:1;cursor:crosshair;touch-action:pan-y}
+.rw18-experience__stage .rw18-stage__top,.rw18-experience__stage .rw18-stage__bottom{position:absolute;left:22px;right:22px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:#a6d8df;pointer-events:none;z-index:5;font-size:10px;font-weight:830;letter-spacing:.13em}
+.rw18-stage__top{top:22px}.rw18-stage__bottom{bottom:23px}.rw18-stage__top span:first-child{display:flex;align-items:center;gap:9px}.rw18-stage__top span:last-child{color:#7fe8d6}.rw18-stage__bottom span:last-child{color:#6ba7b9}
+.rw18-stage__corner{position:absolute;width:31px;height:31px;z-index:5;pointer-events:none}.rw18-stage__corner--a{left:14px;bottom:66px;border-bottom:2px solid rgba(107,235,218,.45);border-left:2px solid rgba(107,235,218,.45)}.rw18-stage__corner--b{right:14px;top:64px;border-top:2px solid rgba(107,235,218,.45);border-right:2px solid rgba(107,235,218,.45)}
+.rw18-no-webgl::before{content:"WebGL is unavailable on this device. RoadWatch's other demonstrations remain accessible.";position:absolute;z-index:6;inset:0;display:grid;place-items:center;text-align:center;padding:30px;color:#c7e9ed;font-size:15px;line-height:1.7;background:linear-gradient(130deg,#0a2534,#0a3a43)}
+@media(hover:hover){.rw18-experience__stage:hover{box-shadow:inset 0 0 0 1px rgba(232,255,255,.04),0 38px 105px rgba(0,7,22,.45),0 0 100px rgba(80,241,217,.11);border-color:rgba(122,241,228,.43)}}
+
+/* 3D scenes replace flat decorative workspaces while preserving existing navigation */
+#page-content .rw10-workspace__visual{isolation:isolate;overflow:hidden}
+.rw18-workspace-3d{position:absolute;inset:-6% -9% -3% -9%;z-index:0;opacity:.87;pointer-events:none;mask-image:radial-gradient(ellipse at 58% 51%,#000 6%,rgba(0,0,0,.9) 42%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at 58% 51%,#000 6%,rgba(0,0,0,.9) 42%,transparent 80%)}
+.rw18-workspace-3d canvas{display:block;width:100%;height:100%}
+#page-content .rw10-workspace__visual.rw18-has-webgl .rw10-diorama{opacity:.14;filter:blur(1.6px)}
+#page-content .rw10-workspace__visual.rw18-has-webgl::before{background:radial-gradient(ellipse at 50% 60%,rgba(65,218,195,.15),transparent 68%)}
+#page-content .rw10-workspace__visual > :not(.rw18-workspace-3d){z-index:1}
+#page-content .rw10-workspace__visual > .rw18-workspace-3d{z-index:0}
+#page-content .rw10-workspace__visual .rwf-workspace-lockup{position:absolute;left:0;bottom:0;z-index:3;max-width:60%}
+#page-content .rw10-workspace__visual .rw10-workspace__index{position:absolute;top:0;right:0;white-space:nowrap;z-index:4}
+#page-content .rw10-workspace__visual .rw10-workspace__caption{position:absolute;bottom:0;right:0;white-space:nowrap;z-index:3}
+
+/* Subtle pointer and scroll reactive background for all pages */
+body::after{content:"";position:fixed;width:min(58vw,620px);height:min(58vw,620px);top:0;left:0;z-index:0;pointer-events:none;border-radius:50%;background:radial-gradient(circle,rgba(82,207,216,.115) 0%,rgba(70,151,204,.06) 26%,transparent 66%);opacity:.58;transform:translate3d(calc(var(--rw18-pointer-x,50vw) - 50%),calc(var(--rw18-pointer-y,50vh) - 50%),0);filter:blur(58px)}
+#login-gate:not([hidden])::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at var(--rw18-pointer-x,50%) var(--rw18-pointer-y,50%),rgba(48,160,184,.085),transparent 33%)}
+#page-content .rw10-workspace,
+#page-content .rw-sub-plan,
+#page-content .dashboard-card,
+#page-content .stat-card,
+#page-content .analytics-chart-card,
+#page-content .activity-timeline-card{backface-visibility:hidden}
+
+/* Magnetic but restrained controls */
+#page-content :is(.rw10-workspace__jump,.rw-sub-plan button,.rw-sub-billing button,.records-toolbar button,.map-toolbar button),
+#login-gate :is(.rw-guest-entry-button,.rw-login-submit,.rw17-explore-shortcuts button),
+.rw18-mode-switch button{transition-timing-function:var(--rw18-ease)}
+#page-content :is(.rw10-workspace__jump,.rw-sub-plan button,.rw-sub-billing button,.records-toolbar button,.map-toolbar button):active,
+#login-gate :is(.rw-guest-entry-button,.rw-login-submit,.rw17-explore-shortcuts button):active,
+.rw18-mode-switch button:active{transform:scale(.975)}
+
+/* Text-rich story layouts keep long-form reading easy. */
+.rw18-experience--login{border-top:1px solid rgba(117,229,221,.16);border-bottom:1px solid rgba(117,229,221,.16)}
+.rw18-experience--home{margin:0}
+.rw18-experience--login h2,.rw18-experience--home h2{color:#f2ffff}
+.rw18-experience h2::after{display:none!important}
+@media(max-width:1120px){.rw18-experience__inner{grid-template-columns:1fr;gap:36px}.rw18-experience__stage{height:min(64vw,530px)}.rw18-experience__copy>p{max-width:680px}.rw18-mode-switch{margin-top:23px}}
+@media(max-width:720px){.rw18-experience{padding:74px 22px 70px}.rw18-experience h2{font-size:clamp(38px,9vw,54px);margin:18px 0}.rw18-experience__stage{height:420px;border-radius:19px}.rw18-mode-switch button{flex:1;justify-content:center;min-width:128px}.rw18-scenario{padding:14px}.rw18-stage__top,.rw18-stage__bottom{font-size:9px!important;left:13px!important;right:13px!important}.rw18-stage__bottom span:first-child{max-width:52%}.rw18-experience__mini{gap:7px}.rw18-experience__mini span{font-size:9px}.rw18-workspace-3d{opacity:.62}}
+@media(max-width:420px){.rw18-experience{padding-inline:16px}.rw18-mode-switch{gap:7px}.rw18-mode-switch button{padding:11px 9px;min-width:0;font-size:11px;gap:5px}.rw18-experience__stage{height:345px}.rw18-stage__top span:last-child{display:none}.rw18-stage__bottom span{font-size:8px!important}}
+@keyframes rw18Beacon{0%,100%{opacity:1;box-shadow:0 0 0 5px rgba(104,246,227,.08),0 0 18px rgba(104,246,227,.7)}50%{opacity:.52;box-shadow:0 0 0 10px rgba(104,246,227,0),0 0 9px rgba(104,246,227,.22)}}
+@media(prefers-reduced-motion:reduce){.rw18-experience__stage,.rw18-mode-switch button{transform:none!important;transition:none!important}.rw18-eyebrow i,.rw18-stage__top i{animation:none!important}body::after{display:none!important}}
+/* Coordinated single-page View Transitions. Fallback remains native content swap. */
+@media(prefers-reduced-motion:no-preference){
+  #page-content{view-transition-name:rw18-content}
+  #navbar-breadcrumb,#navbar-title{view-transition-name:none}
+  ::view-transition-old(rw18-content){animation:rw18PageOut .25s cubic-bezier(.3,0,.7,1) both}
+  ::view-transition-new(rw18-content){animation:rw18PageIn .54s cubic-bezier(.22,1,.36,1) both}
+  @keyframes rw18PageOut{to{opacity:.16;transform:translateY(-8px) scale(.992);filter:blur(2px)}}
+  @keyframes rw18PageIn{from{opacity:.32;transform:translateY(13px) scale(.993);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+}
+/* Subtle animated editorial details used by application-wide enhancement layer. */
+.rw18-reveal-word{display:inline-block;transition:color .35s ease,text-shadow .35s ease,transform .45s cubic-bezier(.22,1,.36,1);transform-origin:50% 85%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .rw18-reveal-word:hover{color:#9effe7;text-shadow:0 0 22px rgba(119,243,223,.22);transform:translateY(-3px)}
+}
+.rw18-hover-spot{position:relative;--rw18-local-x:50%;--rw18-local-y:50%}
+.rw18-hover-spot:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:0;background:radial-gradient(420px circle at var(--rw18-local-x) var(--rw18-local-y),rgba(100,215,226,.085),transparent 75%);transition:opacity .35s ease}
+.rw18-hover-spot:hover:before{opacity:1}
+.rw18-hover-spot > *{position:relative;z-index:1}
+#rw18-scroll-rail{position:fixed;top:0;left:0;right:0;height:2px;z-index:9000;pointer-events:none;opacity:0;transition:opacity .25s}
+#rw18-scroll-rail span{display:block;width:100%;height:100%;transform-origin:left;transform:scaleX(var(--rw18-progress,0));background:linear-gradient(90deg,#3d8ff6,#6bf5e4,#a3fff4);box-shadow:0 0 12px rgba(112,238,222,.32)}
+body:has(#login-gate:not([hidden])) #rw18-scroll-rail,body:has(#page-content .content-container) #rw18-scroll-rail{opacity:1}
+.rw18-section-highlight{box-shadow:0 0 0 2px rgba(119,240,230,.35),0 26px 68px rgba(0,8,20,.20)!important;transition:box-shadow .25s}
+/* Functional visual quality preferences — applies only to decorative UI */
+.rw18-preferences{margin-top:28px;padding:27px;border-radius:23px;border:1px solid rgba(109,219,229,.18);background:linear-gradient(145deg,rgba(11,37,54,.86),rgba(6,20,34,.92));box-shadow:0 24px 70px rgba(0,8,22,.18)}
+.rw18-preferences__intro{color:#a9c5d2;line-height:1.8;max-width:790px;margin:8px 0 20px;font-size:13px}
+.rw18-preferences__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.rw18-preference-card{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:start;padding:21px;border-radius:18px;border:1px solid rgba(104,209,223,.17);background:linear-gradient(140deg,rgba(9,35,51,.78),rgba(5,18,32,.72));transition:border-color .3s,box-shadow .3s}
+.rw18-preference-card:hover{border-color:rgba(107,228,218,.36);box-shadow:0 14px 34px rgba(0,9,23,.19)}
+.rw18-preference-card__icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;font-size:24px;color:#9affeb;background:rgba(71,190,206,.13);border:1px solid rgba(100,226,230,.22)}
+.rw18-preference-card h3{font-size:16px;color:#eefbff;margin:3px 0 7px}.rw18-preference-card p{font-size:12px;color:#a5c3ce;line-height:1.65;margin:0}
+.rw18-preference-control{grid-column:1/-1;display:flex;gap:6px;padding:5px;border:1px solid rgba(109,219,229,.19);border-radius:13px;background:rgba(3,16,29,.54)}
+.rw18-preference-control button{flex:1;min-height:42px;cursor:pointer;font-family:inherit;color:#a8d0d9;background:transparent;border:0;border-radius:9px;font-size:12px;font-weight:830;transition:background .25s,color .25s,box-shadow .25s}
+.rw18-preference-control button[aria-pressed="true"]{color:#052833;background:linear-gradient(120deg,#72f2de,#73c8ec);box-shadow:0 6px 17px rgba(89,222,212,.19)}
+.rw18-preferences__status{font-size:11px;color:#87ccd4;margin:17px 0 0}
+@media(max-width:720px){.rw18-preferences{padding:18px;border-radius:17px}.rw18-preferences__grid{grid-template-columns:1fr}.rw18-preference-card{padding:16px}}
+html.rw18-calm .rw18-experience__stage{transform:none!important;transition:none!important}
+html.rw18-calm .rw18-eyebrow i,html.rw18-calm .rw18-stage__top i{animation:none!important}
+html.rw18-calm .rw18-reveal-word,html.rw18-calm .rw18-hover-spot::before{transition:none!important}
+html.rw18-calm .rwfx-item{transition-duration:150ms!important;transition-delay:0ms!important}
+html.rw18-3d-off [data-rw18-canvas],html.rw18-3d-off [data-rw18-workspace-canvas],html.rw18-3d-off .rw18-ambient-3d{visibility:hidden!important}
+html.rw18-3d-off .rw18-experience__stage::before{content:"3D visuals paused in Settings. Your RoadWatch monitoring features remain available.";display:grid;place-items:center;padding:34px;text-align:center;color:#bde5e4;font-size:14px;line-height:1.8;background:radial-gradient(circle at center,#123747,#071c2b);z-index:4}

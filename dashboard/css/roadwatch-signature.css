@@ -113,7 +113,7 @@
 #page-content .overview-page .health-item:hover{translate:4px 0}
 #page-content .detection-map-page .map-container-card,#page-content .overview-page .overview-map-card{transform:none!important;translate:none!important;filter:none!important}
 #page-content .detection-map-page .map-toolbar{border:1px solid rgba(111,225,218,.3)!important;background:linear-gradient(115deg,#17394e,#0d263c 90%)!important;border-radius:19px!important}
-#page-content .detection-map-page .leaflet-container{filter:none!important;transform:none!important;will-change:auto}
+#page-content .detection-map-page .leaflet-container{filter:none!important}
 #page-content .detection-map-page :is(.map-legend,.selected-detection-card){border:1px solid rgba(132,213,212,.25);box-shadow:0 14px 40px rgba(0,11,25,.25)}
 #page-content .analytics-page :is(.analytics-chart-card,.dashboard-card){border-radius:20px!important;overflow:hidden}
 #page-content .analytics-page .analytics-metric-card{background:linear-gradient(140deg,rgba(16,49,70,.96),rgba(10,28,47,.96))!important}

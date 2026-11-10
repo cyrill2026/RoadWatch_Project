@@ -1,0 +1,30 @@
+ROADWATCH v26 GSAP - REPAIRED SERVER
+===================================
+
+Your screenshot showed the OLD local launcher:
+  RoadWatch Local Server (Keep Open) - py -3 -m http.server 8080
+That old launcher can start the wrong folder and may stop responding
+when its Windows console is put in selection mode.
+
+DO THIS:
+1. CLOSE all previous RoadWatch black command windows.
+2. EXTRACT this entire ZIP into a NEW folder. Do not merge it into an old one.
+3. In that new folder, double-click START_ROADWATCH_OFFLINE_WINDOWS.bat.
+4. The new black window must show:
+   ROADWATCH v26 GSAP - REPAIRED LAUNCHER
+5. The launcher opens Chrome at the address printed as
+   OPEN THIS EXACT ADDRESS. Keep the black window OPEN.
+6. In Chrome: Ctrl+Shift+R, then F12 > Console.
+   Type: window.RoadWatchGSAPStarter?.engine
+   Expected: GSAP, or Web Animations fallback.
+
+IMPORTANT:
+- If it shows 'undefined', check whether the Console has any
+  ERR_CONNECTION_REFUSED entries. They indicate the frontend server
+  isn't reachable and the motion script did not load.
+- The server chooses a free port, so do not force port 8080.
+- If you see the OLD title, you launched the wrong ZIP/folder.
+- 401 for /auth/me may be normal while signed out; unrelated to GSAP.
+- FastAPI is separate and still needed for real backend records.
+- GSAP needs internet on first install but may use native fallback.
+- The project's original dashboard and map code have NOT been changed.

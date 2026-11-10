@@ -1,0 +1,140 @@
+/* RoadWatch v21 Design System
+ * Consolidates NEW feature styles around shared tokens, semantic controls,
+ * typography, panels and motion. Existing legacy visual layers stay intact
+ * for backward compatibility and can be migrated gradually.
+ */
+:root{--rw21-ink:#f1fbff;--rw21-muted:#a3c3cf;--rw21-aqua:#77f3de;--rw21-blue:#63c5f1;--rw21-line:rgba(134,220,232,.17);--rw21-surface:#071b2b;--rw21-panel:rgba(6,23,38,.92);--rw21-ease:cubic-bezier(.22,1,.36,1);--rw21-shadow:0 20px 60px rgba(0,10,25,.28)}
+.rw21-page{--rw21-space:clamp(16px,2.6vw,32px);max-width:1580px!important;margin:0 auto;padding:38px clamp(16px,3vw,42px) 82px!important;color:var(--rw21-ink);isolation:isolate}
+.rw21-page *, .rw21-map-intelligence *,.rw21-camera-dock *{box-sizing:border-box}
+.rw21-eyebrow{display:inline-flex;align-items:center;gap:10px;color:#85e8dc;font-size:11px;font-weight:850;letter-spacing:.16em;text-transform:uppercase}
+.rw21-eyebrow:before{content:"";height:7px;width:7px;background:#76f6e1;border-radius:50%;box-shadow:0 0 0 5px rgba(118,246,225,.085),0 0 20px rgba(118,246,225,.48)}
+.rw21-hero{position:relative;min-height:325px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(220px,.6fr);align-items:center;gap:24px;padding:clamp(28px,4vw,54px);margin-bottom:28px;border:1px solid rgba(115,228,222,.24);border-radius:27px;overflow:hidden;background:linear-gradient(105deg,rgba(6,28,41,.98),rgba(8,36,52,.92)),radial-gradient(circle at 85% 50%,rgba(78,231,228,.16),transparent 50%);box-shadow:0 26px 72px rgba(1,10,22,.30)}
+.rw21-hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 67px,rgba(117,197,206,.055) 68px 69px),repeating-linear-gradient(0deg,transparent 0 67px,rgba(117,197,206,.035) 68px 69px);mask-image:linear-gradient(90deg,transparent,black 52%);pointer-events:none}
+.rw21-hero h1{position:relative;color:white;font-size:clamp(40px,4.3vw,69px);font-weight:850;letter-spacing:-.065em;line-height:1.07;margin:17px 0 20px;text-wrap:balance}
+.rw21-hero h1 em{font-style:normal;background:linear-gradient(90deg,#9cfaf0,#6ee3df,#63bde9);background-clip:text;-webkit-background-clip:text;color:transparent}
+.rw21-hero p{max-width:720px;color:#bad0d8;font-size:clamp(13px,1.1vw,16px);line-height:1.85;margin:0}
+.rw21-hero__tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.rw21-hero__tags span,.rw21-chip{display:inline-flex;align-items:center;padding:9px 12px;font-size:10px;font-weight:760;letter-spacing:.03em;color:#b7e8eb;border-radius:9px;background:rgba(60,188,198,.08);border:1px solid rgba(117,214,218,.18)}
+.rw21-chip--info{color:#a7d9e8}
+.rw21-hero__orb{position:relative;justify-self:center;width:min(230px,100%);aspect-ratio:1/1;border:1px solid rgba(105,228,219,.35);border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 28px rgba(91,197,220,.04),0 0 0 58px rgba(61,173,217,.022),inset 0 0 80px rgba(50,192,190,.14);background:radial-gradient(circle,rgba(63,186,201,.19),transparent 70%)}
+.rw21-hero__orb:before,.rw21-hero__orb:after{position:absolute;content:"";inset:15%;border:1px dashed rgba(99,243,224,.33);border-radius:50%;animation:rw21Rotate 32s linear infinite}
+.rw21-hero__orb:after{inset:28%;border-style:solid;animation-direction:reverse;animation-duration:19s}
+.rw21-hero__orb>span{font-size:55px;font-weight:860;letter-spacing:-.13em;color:#9dfef0;text-shadow:0 0 35px rgba(111,238,227,.34)}
+.rw21-hero__orb i{position:absolute;width:9px;height:9px;top:12%;left:23%;border-radius:50%;background:#91fff2;box-shadow:0 0 0 8px rgba(122,241,224,.11),0 0 18px rgba(121,255,240,.8)}
+.rw21-hero__orb i:last-child{top:78%;left:83%;background:#60b8f3}
+@keyframes rw21Rotate{to{transform:rotate(360deg)}}
+.rw21-panel{position:relative;min-width:0;border:1px solid var(--rw21-line);border-radius:22px;padding:var(--rw21-space);background:linear-gradient(148deg,rgba(11,32,51,.96),rgba(5,18,32,.98));box-shadow:var(--rw21-shadow);overflow:hidden}
+.rw21-panel:before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(130,252,231,.56),transparent);pointer-events:none}
+.rw21-section-head{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:22px}
+.rw21-section-head h2{font-weight:830;letter-spacing:-.045em;line-height:1.15;font-size:clamp(23px,2.4vw,34px);color:#f3fcff;margin:10px 0 0}
+.rw21-section-head>small,.rw21-section-head>span{color:#94b7c7;font-size:12px;line-height:1.5}
+.rw21-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.rw21-filter-grid label,.rw21-map-controls label{display:grid;gap:10px;color:#b9dbe4;font-size:12px;font-weight:760}
+.rw21-filter-grid input,.rw21-filter-grid select,.rw21-map-controls input{width:100%;min-width:0;min-height:45px;padding:10px 13px;color:#e8f6fc;border:1px solid rgba(123,203,227,.23);border-radius:12px;background:#0a2335;accent-color:var(--rw21-aqua);color-scheme:dark}
+.rw21-filter-grid input[type=range],.rw21-map-controls input[type=range]{min-height:18px;padding:0;cursor:pointer}
+.rw21-filter-grid input:focus-visible,.rw21-filter-grid select:focus-visible,.rw21-map-controls input:focus-visible{outline:2px solid var(--rw21-aqua);outline-offset:2px}
+.rw21-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:22px}
+.rw21-primary-button,.rw21-outline-button{font:inherit;font-weight:800;font-size:12px;letter-spacing:.02em;min-height:44px;padding:11px 17px;border-radius:12px;cursor:pointer;transition:transform .24s var(--rw21-ease),border-color .25s ease,box-shadow .3s ease,background .3s ease}
+.rw21-primary-button{color:#07333d;background:linear-gradient(115deg,#83f7e3,#65cbec);border:1px solid rgba(124,255,238,.46);box-shadow:0 8px 25px rgba(78,239,215,.12)}
+.rw21-outline-button{color:#d0f0f5;background:rgba(22,62,83,.64);border:1px solid rgba(109,198,218,.23)}
+@media(hover:hover){.rw21-primary-button:not(:disabled):hover,.rw21-outline-button:not(:disabled):hover{transform:translateY(-2px);box-shadow:0 15px 34px rgba(26,144,192,.19);border-color:rgba(125,252,234,.7)}}
+.rw21-primary-button:active,.rw21-outline-button:active{transform:translateY(1px)}
+.rw21-primary-button:disabled,.rw21-outline-button:disabled{opacity:.5;cursor:not-allowed;filter:grayscale(.15);box-shadow:none}
+.rw21-primary-button:focus-visible,.rw21-outline-button:focus-visible{outline:2px solid white;outline-offset:4px}
+.rw21-report-metrics,.rw21-sync__metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:20px 0}
+.rw21-metric{padding:23px 21px;border-radius:19px;border:1px solid rgba(118,208,230,.16);background:linear-gradient(157deg,rgba(14,41,65,.98),rgba(7,19,34,.98));min-width:0;box-shadow:0 15px 34px rgba(0,12,26,.17);transition:border-color .2s ease,transform .3s var(--rw21-ease)}
+.rw21-metric>span{display:block;color:#85dfd9;font-size:10px;font-weight:800;letter-spacing:.14em;margin-bottom:17px}
+.rw21-metric>strong{display:block;color:#f7fcff;font-weight:830;font-size:clamp(20px,2.3vw,35px);letter-spacing:-.055em;line-height:1.1;overflow-wrap:anywhere}
+.rw21-metric>small{display:block;color:#8bafc0;font-size:11px;line-height:1.5;margin-top:12px}
+@media(hover:hover){.rw21-metric:hover{border-color:rgba(134,247,231,.43);transform:translateY(-3px)}}
+.rw21-reports__grid,.rw21-sync__grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.82fr);gap:18px;margin:20px 0}
+.rw21-reports__grid>.rw21-panel,.rw21-sync__grid>.rw21-panel{min-height:345px}
+.rw21-panel-note,.rw21-placeholder,.rw21-footnote{color:#93afc2;font-size:12px;line-height:1.7}
+.rw21-placeholder{padding:18px 12px;border:1px dashed rgba(142,215,225,.19);border-radius:12px}
+.rw21-timeline{min-height:215px;display:flex;align-items:stretch}
+.rw21-timeline__columns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(25px,1fr);align-items:stretch;gap:6px;width:100%;height:228px;border-bottom:1px solid rgba(121,208,219,.22);overflow-x:auto}
+.rw21-timeline__col{height:100%;min-width:26px;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:4px;padding:8px 0}
+.rw21-timeline__col b{font-size:10px;color:#e7faff;font-weight:780}
+.rw21-timeline__bar{display:block;min-height:3px;width:72%;border-radius:8px 8px 2px 2px;max-height:170px;background:linear-gradient(180deg,#a0fce6,#2aa7d3);box-shadow:0 0 15px rgba(63,231,208,.18);transform-origin:bottom;animation:rw21Grow .6s var(--rw21-ease) both}
+.rw21-timeline__col small{font-size:9px;color:#8db3bf;white-space:nowrap}
+@keyframes rw21Grow{from{transform:scaleY(.10);opacity:.3}to{transform:scaleY(1);opacity:1}}
+.rw21-status-bars{display:grid;gap:19px}
+.rw21-status-bars__row>div:first-child{display:flex;justify-content:space-between;gap:10px;color:#c8e5ed;font-size:12px;margin-bottom:10px}
+.rw21-status-bars__row span{color:#8fbdc7}
+.rw21-status-bars__track{height:12px;border-radius:10px;background:rgba(65,117,149,.19);overflow:hidden;border:1px solid rgba(111,197,207,.12)}
+.rw21-status-bars__track i{display:block;height:100%;background:linear-gradient(90deg,#4d9bcc,#7bf7d6);border-radius:inherit;animation:rw21Grow .6s var(--rw21-ease) both}
+.rw21-table-scroll{width:100%;max-width:100%;overflow-x:auto;border-radius:14px;border:1px solid rgba(129,203,216,.14)}
+.rw21-data-table{min-width:650px;width:100%;border-collapse:collapse;font-size:12px}
+.rw21-data-table th{padding:16px 13px;background:rgba(18,56,77,.85);color:#ace8e6;font-weight:800;text-align:left;letter-spacing:.08em}
+.rw21-data-table td{padding:13px;border-top:1px solid rgba(129,203,216,.11);color:#d5e8ef}
+.rw21-data-table tbody tr:nth-child(even){background:rgba(30,72,97,.09)}
+.rw21-data-table tbody tr:hover{background:rgba(58,162,195,.11)}
+.rw21-sync__status{padding-top:6px}
+.rw21-sync-recent{display:grid;gap:10px}
+.rw21-sync-recent__item{display:flex;align-items:center;gap:16px;justify-content:space-between;border:1px solid rgba(134,211,228,.13);padding:14px;border-radius:13px;background:rgba(7,24,39,.55)}
+.rw21-sync-recent__item>span{color:#79f1dd;font-weight:850;font-size:11px;min-width:56px}
+.rw21-sync-recent__item>div{flex:1;display:grid;gap:4px}
+.rw21-sync-recent__item strong{color:#e9f7fb;font-size:12px}
+.rw21-sync-recent__item small,.rw21-sync-recent__item time{font-size:10px;color:#91b4c2;line-height:1.5}
+.rw21-sync-recent__item time{text-align:right}
+.rw21-sync__unknown{display:grid;gap:13px}
+.rw21-sync__unknown>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 13px;padding:12px 0;border-bottom:1px solid rgba(127,199,213,.1)}
+.rw21-sync__unknown span{font-size:12px;color:#a6c9d3}
+.rw21-sync__unknown strong{font-size:12px;font-weight:760;color:#d3e6f1}
+.rw21-sync__unknown small{grid-column:1/-1;font-size:10px;color:#7e9eaf;line-height:1.6}
+.rw21-flow{display:flex;align-items:stretch;gap:12px;margin-top:20px}
+.rw21-flow>div{flex:1;min-width:0;display:grid;gap:8px;padding:19px;border:1px solid rgba(136,214,231,.15);border-radius:15px;background:rgba(14,44,59,.45)}
+.rw21-flow>div span{color:#88e5dc;font-size:10px;font-weight:850;letter-spacing:.1em}
+.rw21-flow>div strong{color:#effaff;font-size:15px}
+.rw21-flow>div small{color:#9ebdc6;font-size:11px;line-height:1.6}
+.rw21-flow>i{font-style:normal;align-self:center;color:#6af1db;font-size:20px}
+.rw21-footnote{margin:24px 0 0;text-align:center}
+/* Geographic intelligence extensions stay outside the Leaflet canvas, never transform actual map tiles. */
+.rw21-map-intelligence{padding:22px 26px;border-radius:20px;border:1px solid var(--rw21-line);background:linear-gradient(115deg,rgba(10,34,52,.95),rgba(5,21,35,.96));box-shadow:var(--rw21-shadow);margin:22px 0;min-width:0}
+.rw21-map-intelligence__header{display:flex;justify-content:space-between;gap:24px;align-items:center}
+.rw21-map-intelligence h2{margin:9px 0 8px;letter-spacing:-.045em;font-size:clamp(20px,2.2vw,29px);color:#f3fbfd}
+.rw21-map-intelligence p{color:#9dbece;line-height:1.65;margin:0;font-size:12px;max-width:740px}
+.rw21-layer-switch{display:flex;align-items:center;gap:4px;padding:4px;border:1px solid rgba(132,223,228,.16);border-radius:12px;background:rgba(3,19,33,.8)}
+.rw21-layer-switch button{border:0;background:transparent;color:#a4d2da;min-height:41px;min-width:94px;padding:9px 12px;border-radius:9px;font-size:12px;font-weight:780;cursor:pointer;transition:background .2s ease,color .2s ease}
+.rw21-layer-switch button[aria-pressed=true]{background:linear-gradient(120deg,#7cf0e0,#6bc5ea);color:#083543}
+.rw21-map-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(140px,1.1fr) auto;align-items:end;gap:14px;margin-top:21px}
+.rw21-map-confidence strong{color:#95f5e6;margin-left:7px}
+.rw21-map-intelligence__foot{border-top:1px solid rgba(121,207,219,.1);display:flex;justify-content:space-between;gap:15px;padding-top:15px;margin-top:20px;color:#90b9c9;font-size:11px;line-height:1.5}
+.rw21-map-intelligence__foot span:first-child{color:#76e9db;font-weight:800;white-space:nowrap}
+.rw21-map-density-overlay{position:absolute;pointer-events:none;mix-blend-mode:screen;opacity:.96}
+/* Virtual camera controls below, not on top of, the 3D scene to prevent misalignment of detection overlay. */
+.rw21-camera-dock{position:relative;z-index:3;max-width:1390px;margin:20px auto 0;padding:14px 17px;border:1px solid rgba(125,225,223,.23);border-radius:16px;background:linear-gradient(105deg,rgba(7,31,47,.92),rgba(4,20,33,.94));box-shadow:0 15px 40px rgba(1,15,25,.25);display:grid;grid-template-columns:auto auto minmax(120px,1fr);align-items:center;gap:16px}
+.rw21-camera-dock__head{display:grid;gap:5px}
+.rw21-camera-dock__head span{color:#8beddf;font-size:10px;font-weight:840;letter-spacing:.13em}
+.rw21-camera-dock__head small{color:#7dabbc;font-size:10px}
+.rw21-camera-dock__controls{display:flex;gap:5px;padding:4px;border:1px solid rgba(98,215,217,.16);border-radius:11px;background:rgba(1,16,28,.66)}
+.rw21-camera-dock__controls button{font-family:inherit;border:0;border-radius:9px;padding:10px 12px;min-height:40px;background:transparent;color:#aacbd5;font-size:11px;font-weight:780;cursor:pointer;white-space:nowrap;transition:background .2s ease,color .2s ease,box-shadow .2s ease}
+.rw21-camera-dock__controls button[aria-pressed=true]{background:linear-gradient(120deg,#7cf2df,#75c4ed);color:#062d35;box-shadow:0 7px 20px rgba(89,223,226,.20)}
+.rw21-camera-dock__description{margin:0;color:#a8c8d2;font-size:11px;line-height:1.6;max-width:460px}
+.rw21-camera-dock button:focus-visible{outline:2px solid #87fbe5;outline-offset:2px}
+/* Route and content entrance; avoid applying transforms to actual map / chart canvases */
+@media(prefers-reduced-motion:no-preference){
+ .rw21-page .rw21-hero{animation:rw21Entrance .64s var(--rw21-ease) both}
+ .rw21-page .rw21-panel,.rw21-page .rw21-metric{animation:rw21Entrance .58s var(--rw21-ease) both}
+ .rw21-page .rw21-panel:nth-child(2n){animation-delay:.07s}
+ .rw21-page .rw21-metric:nth-child(2n){animation-delay:.09s}
+ @keyframes rw21Entrance{from{opacity:.20;transform:translateY(14px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+}
+@media(max-width:1200px){.rw21-report-metrics,.rw21-sync__metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.rw21-reports__grid,.rw21-sync__grid{grid-template-columns:1fr}.rw21-filter-grid,.rw21-map-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.rw21-camera-dock{grid-template-columns:1fr;justify-items:start}.rw21-camera-dock__controls{flex-wrap:wrap}}
+@media(max-width:720px){.rw21-page{padding:24px 16px 70px!important}.rw21-hero{grid-template-columns:1fr;min-height:0;padding:28px 21px}.rw21-hero__orb{width:125px;height:125px;position:absolute;right:-26px;bottom:-28px;opacity:.45}.rw21-hero h1{font-size:clamp(36px,9vw,48px)}.rw21-hero p{position:relative;z-index:1}.rw21-report-metrics,.rw21-sync__metrics,.rw21-filter-grid,.rw21-map-controls{grid-template-columns:1fr 1fr;gap:10px}.rw21-panel{border-radius:17px;padding:20px}.rw21-section-head{align-items:flex-start;flex-direction:column}.rw21-flow{flex-direction:column}.rw21-flow>i{transform:rotate(90deg)}.rw21-sync-recent__item{flex-wrap:wrap}.rw21-sync-recent__item time{width:100%;text-align:left;padding-left:72px}.rw21-map-intelligence{padding:18px}.rw21-map-intelligence__header{align-items:flex-start;flex-direction:column}.rw21-map-intelligence__foot{flex-direction:column}.rw21-camera-dock{margin:14px 16px 0}.rw21-camera-dock__controls{width:100%}.rw21-camera-dock__controls button{flex:1;font-size:10px;padding-inline:5px}}
+@media(max-width:450px){.rw21-report-metrics,.rw21-sync__metrics,.rw21-filter-grid,.rw21-map-controls{grid-template-columns:1fr}.rw21-hero h1{font-size:37px}.rw21-metric{padding:19px}.rw21-hero__tags span{font-size:9px}.rw21-timeline__columns{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){.rw21-hero__orb:before,.rw21-hero__orb:after,.rw21-timeline__bar,.rw21-status-bars__track i{animation:none!important}.rw21-panel,.rw21-metric,.rw21-hero{animation:none!important;transition:none!important}}
+html.rw18-calm .rw21-hero__orb:before,html.rw18-calm .rw21-hero__orb:after{animation-duration:70s}
+/* Shared operational style tokens applied conservatively to legacy cards. */
+.main-content #page-content .rw21-polish-surface{--rw21-local-border:rgba(111,205,221,.18);border-color:var(--rw21-local-border);transition:border-color .3s ease,box-shadow .35s ease,background-color .3s ease;isolation:isolate}
+.main-content #page-content .rw21-polish-surface:not(.rw21-panel):not(.rw21-metric){box-shadow:0 18px 55px rgba(0,10,26,.22)}
+.main-content #page-content .rw21-polish-surface:before{pointer-events:none}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .main-content #page-content .rw21-polish-surface:hover{border-color:rgba(131,243,226,.38);box-shadow:0 21px 57px rgba(0,13,30,.28),0 0 0 1px rgba(108,242,228,.05)}
+}
+.main-content #page-content :is(button,.map-control-button,.records-delete-selected):focus-visible{outline:2px solid #7bf8dc!important;outline-offset:3px}
+.main-content #page-content :is(.records-table tbody tr,.activity-timeline > *):hover{background-color:rgba(46,133,170,.09)}
+.rw21-polish-surface{--rw21-x:50%;--rw21-y:50%}
+.rw21-polish-surface:after{pointer-events:none}
+/* Do not alter positions or transforms for Leaflet map containers and chart canvases. */
+#page-content canvas:not(.leaflet-layer):not(.leaflet-zoom-animated):not(.rw22-density-canvas){will-change:auto}

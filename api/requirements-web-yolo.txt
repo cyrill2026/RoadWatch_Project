@@ -1,0 +1,7 @@
+# Additional dependencies for RoadWatch v27 web-based YOLO inference.
+# Install into your EXISTING RoadWatch backend virtual environment:
+# python -m pip install -r requirements-web-yolo.txt
+numpy>=1.24,<3
+Pillow>=10,<13
+opencv-python>=4.8,<5
+# Optional alternative inference engine: onnxruntime>=1.18

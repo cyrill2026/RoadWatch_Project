@@ -1,0 +1,205 @@
+/* RoadWatch Aurora v20 | Cinematic, accessible interface motion.
+ * All animations are visual only; map coordinates, record rows and charts
+ * never receive transform effects. Reduced-motion setting takes precedence.
+ */
+:root{
+ --rw20-ease:cubic-bezier(.18,1,.28,1);
+ --rw20-ease-out:cubic-bezier(.22,1,.36,1);
+ --rw20-cyan:#65d9ec;
+ --rw20-mint:#84f8df;
+ --rw20-parallax:0px;
+ --rw20-progress:0;
+ --rw20-pointer-x:50vw;
+ --rw20-pointer-y:45vh;
+}
+
+/* Eliminate a second CSS 3D tilt on top of the real WebGL camera.
+   Double perspective was displacing the projected HTML scan reticle. The
+   pointer still moves the scene through the renderer's actual camera. */
+.rw18-experience__stage{transform:none!important}
+
+/* Detection geometry, reticle and evidence labeling all use the same position.
+   The crater is no longer an invisible depression below the roadway. */
+[data-rw18-stage] .rw19-target{
+ width:var(--rw20-target-w,112px)!important;
+ height:var(--rw20-target-h,86px)!important;
+ aspect-ratio:auto!important;
+ transition:left .06s linear,top .06s linear,width .15s var(--rw20-ease),height .15s var(--rw20-ease)!important;
+ filter:drop-shadow(0 0 9px rgba(95,251,221,.37));
+}
+[data-rw18-stage] .rw19-target>i{
+ width:clamp(13px,22%,19px);height:clamp(13px,25%,19px);
+ border-color:#8bf7df;
+ filter:drop-shadow(0 0 5px rgba(71,225,215,.34));
+}
+[data-rw18-stage] .rw19-target__pulse{
+ inset:27%;border:1px solid rgba(103,247,222,.54);
+}
+[data-rw18-stage] .rw19-stage-ui__glow{
+ opacity:.49!important;
+ filter:blur(32px)!important;
+}
+[data-rw18-stage] .rw19-detection-label,
+[data-rw18-stage] .rw19-gps-label{
+ box-shadow:0 14px 35px rgba(0,9,20,.31),0 0 18px rgba(73,224,213,.07),inset 0 1px rgba(205,255,255,.06);
+}
+/* Source scene must remain readable rather than being drowned in neon. */
+.rw18-experience__stage{
+ background:radial-gradient(ellipse at 56% 52%,#124254 2%,#0b2f42 48%,#071b2b 90%);
+ box-shadow:inset 0 0 0 1px rgba(146,245,230,.10),
+ 0 30px 90px rgba(0,6,20,.34),0 0 65px rgba(90,226,216,.055);
+}
+.rw18-experience__stage:before{
+ background:radial-gradient(ellipse at 52% 55%,transparent 54%,rgba(2,12,24,.38) 88%,rgba(2,13,24,.67) 100%),
+ linear-gradient(135deg,rgba(96,224,225,.045),transparent 35%,rgba(73,129,186,.035) 83%);
+}
+.rw18-experience__stage:after{opacity:.22}
+/* A soft, low-cost atmospheric layer responds to both scroll and mouse. */
+.rw20-ambient-field{
+ position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+ opacity:.20;mix-blend-mode:screen;
+ mask-image:radial-gradient(ellipse at 50% 48%,#000 5%,transparent 91%);
+ -webkit-mask-image:radial-gradient(ellipse at 50% 48%,#000 5%,transparent 91%);
+}
+.rw20-ambient-field::before,
+.rw20-ambient-field::after{
+ content:"";position:absolute;width:55vmax;height:55vmax;border-radius:50%;
+ will-change:transform;
+}
+.rw20-ambient-field::before{
+ left:calc(var(--rw20-pointer-x,50vw) - 24vmax);
+ top:calc(var(--rw20-pointer-y,45vh) - 28vmax);
+ background:radial-gradient(circle,rgba(71,203,212,.17),transparent 65%);
+ transform:translate3d(0,var(--rw20-parallax),0);
+ filter:blur(25px);
+}
+.rw20-ambient-field::after{
+ right:-18vw;bottom:-32vh;
+ background:repeating-radial-gradient(circle,rgba(107,232,221,.08) 0 1px,transparent 1px 29px);
+ transform:translate3d(0,calc(var(--rw20-progress)* -28px),0) rotate(12deg);
+}
+#login-gate .rw20-ambient-field{
+ position:absolute;z-index:0;opacity:.20;
+}
+/* Frame polish: restrained edge illumination and reined-in blur. */
+.rw18-experience__stage,
+.rw10-workspace,
+#page-content :is(.stat-card,.dashboard-card,.analytics-chart-card,.activity-timeline-card,.settings-card,.rw-sub-plan),
+.rw19-discover__card{
+ --rw20-border:rgba(113,212,231,.21);
+ outline-offset:3px;
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .rw18-experience__stage:hover,
+ #page-content :is(.stat-card,.dashboard-card:not(.map-container-card):not(.overview-map-card),.rw-sub-plan,.analytics-metric-card,.settings-card):hover{
+  box-shadow:0 24px 65px rgba(0,9,25,.28),0 0 0 1px rgba(108,236,221,.12),inset 0 1px rgba(255,255,255,.05);
+  border-color:rgba(116,243,227,.34);
+ }
+}
+
+/* Chapter entrances. The v12 scroll engine still owns its elements; this
+   companion layer only animates additional surfaces and editorial headings. */
+html.rw20-ready .rw20-reveal{
+ --rw20-distance:28px;
+ --rw20-scale:.973;
+ opacity:.28;
+ transform:translate3d(0,var(--rw20-distance),0) scale(var(--rw20-scale));
+ filter:blur(2px);
+ transition:opacity 760ms var(--rw20-ease),transform 860ms var(--rw20-ease),filter 800ms var(--rw20-ease),border-color .3s ease,box-shadow .3s ease;
+ transition-delay:0ms;
+}
+html.rw20-ready .rw20-reveal:nth-of-type(3n+2){--rw20-distance:36px;--rw20-scale:.982}
+html.rw20-ready .rw20-reveal[data-rw20-direction="up"]{--rw20-distance:-22px}
+html.rw20-ready .rw20-reveal[data-rw20-visible="true"]{
+ transform:translate3d(0,0,0) scale(1);filter:none;opacity:1;
+ transition-delay:var(--rw20-delay,0ms);
+}
+html.rw20-ready .rw20-reveal[data-rw20-visible="false"]{
+ transition-duration:220ms;transition-delay:0ms;
+}
+/* Directional headline choreography: each word moves independently while
+   retaining native text markup, punctuation, <em>, and line wrapping. */
+.rw20-words .rw20-word{display:inline-block;white-space:pre;transform-origin:50% 80%;}
+html.rw20-ready .rw20-words .rw20-word{
+ transition:transform 830ms var(--rw20-ease),opacity 740ms var(--rw20-ease),filter 730ms var(--rw20-ease);
+ transition-delay:0ms;
+}
+html.rw20-ready .rw20-words[data-rw20-visible="false"] .rw20-word{
+ transform:translate3d(0,16px,0) rotateX(-5deg);
+ opacity:.66;filter:blur(.4px);
+}
+html.rw20-ready .rw20-words[data-rw20-direction="up"][data-rw20-visible="false"] .rw20-word{
+ transform:translate3d(0,-15px,0) rotateX(4deg);
+}
+html.rw20-ready .rw20-words[data-rw20-visible="true"] .rw20-word{
+ transform:translate3d(0,0,0) rotateX(0);opacity:1;filter:none;
+ transition-delay:calc(min(var(--rw20-i),12) * 37ms);
+}
+/* Reinforce the v12 replay sequence with distinct choreography by content. */
+@media(prefers-reduced-motion:no-preference){
+ html.rwfx-ready .rwfx-item[data-rwfx-effect="rise"]{--rwfx-y:31px;--rwfx-scale:.972}
+ html.rwfx-ready .rwfx-item[data-rwfx-effect="left"]{--rwfx-x:-41px;--rwfx-y:8px;--rwfx-scale:.982}
+ html.rwfx-ready .rwfx-item[data-rwfx-effect="right"]{--rwfx-x:41px;--rwfx-y:8px;--rwfx-scale:.982}
+ html.rwfx-ready .rwfx-item[data-rwfx-effect="scale"]{--rwfx-scale:.94;--rwfx-y:5px}
+ html.rwfx-ready .rwfx-item.rwfx-in{
+  transition-duration:870ms!important;
+  transition-timing-function:var(--rw20-ease)!important;
+ }
+ html.rwfx-ready .rwfx-item.rwfx-out{transition-duration:170ms!important}
+}
+/* Purposeful on-hover lighting. No arbitrary movement to table cells or
+   Leaflet map tiles. Decorative glows follow CSS variables from JS. */
+.rw20-panel{--rw20-spot-x:50%;--rw20-spot-y:50%;}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .rw20-panel:is(.rw19-discover__card,.rw-sub-plan,.stat-card,.analytics-metric-card,.activity-summary-card,.settings-card,.vh-pillar):hover{
+  background-image:radial-gradient(circle at var(--rw20-spot-x) var(--rw20-spot-y),rgba(105,223,224,.115),transparent 57%);
+  filter:brightness(1.045);
+ }
+ .rw18-mode-switch button:hover:not([aria-pressed="true"]),
+ .rw19-discover__card:hover,
+ #page-content .rw10-workspace__jump:hover,
+ #page-content .rw-sub-plan button:hover{
+  box-shadow:0 10px 34px rgba(35,198,201,.16),inset 0 1px rgba(255,255,255,.11)!important;
+ }
+}
+/* Scrolling information panels appear layered, not flat. */
+.rw18-scenario,.rw19-discover,.rw-sub-selection,
+#page-content :is(.records-toolbar,.map-toolbar,.analytics-chart-card,.dashboard-card,.settings-panel){
+ border-top-color:rgba(140,233,230,.27);
+}
+.rw19-discover__card,.rw18-mode-switch button,#page-content .rw10-workspace__jump{
+ -webkit-tap-highlight-color:transparent;
+}
+.rw19-discover__card:focus-visible,.rw18-mode-switch button:focus-visible,
+#page-content .rw10-workspace__jump:focus-visible{outline:2px solid #7bffe3;outline-offset:3px}
+/* Route transitions are kept scoped to page content; never snapshot the map
+   in a way that moves georeferenced markers relative to the tile pane. */
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-old(rw18-content){animation:rw20PageOut .24s ease-in both}
+ ::view-transition-new(rw18-content){animation:rw20PageIn .54s var(--rw20-ease) both}
+ @keyframes rw20PageOut{to{opacity:.25;transform:translateY(-9px) scale(.993);filter:blur(1px)}}
+ @keyframes rw20PageIn{from{opacity:.22;transform:translateY(18px) scale(.993);filter:blur(2px)}to{opacity:1;transform:none;filter:none}}
+}
+/* Readability and performance on mobile devices. */
+@media(max-width:720px){
+ html.rw20-ready .rw20-reveal{--rw20-distance:15px;--rw20-scale:.99;filter:none;transition-duration:600ms}
+ html.rw20-ready .rw20-words[data-rw20-visible="false"] .rw20-word{transform:translateY(10px);filter:none}
+ .rw20-ambient-field{opacity:.11}
+ [data-rw18-stage] .rw19-target>i{width:13px;height:13px}
+}
+/* Calm mode and OS-level accessibility reduce animation and rendering work. */
+html.rw18-calm .rw20-reveal,
+html.rw18-calm .rw20-words .rw20-word{transition-duration:300ms!important;transition-delay:0ms!important;filter:none!important}
+html.rw18-calm .rw20-ambient-field{opacity:.07}
+html.rw18-3d-off .rw20-ambient-field{display:none}
+@media(prefers-reduced-motion:reduce){
+ .rw20-ambient-field{display:none!important}
+ html.rw20-ready .rw20-reveal,html.rw20-ready .rw20-words .rw20-word,
+ html.rw20-ready .rw20-reveal[data-rw20-visible="false"],
+ html.rw20-ready .rw20-words[data-rw20-visible="false"] .rw20-word{
+  opacity:1!important;filter:none!important;transform:none!important;transition:none!important;animation:none!important;
+ }
+ ::view-transition-old(rw18-content),::view-transition-new(rw18-content){animation:none!important}
+}
+/* Network mode represents connected evidence, not a live surface lock. */
+.rw18-experience[data-rw19-mode="network"] .rw19-target{opacity:0!important;visibility:hidden}

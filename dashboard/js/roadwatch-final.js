@@ -19,9 +19,12 @@
     {page:'map',title:'Pothole Map',desc:'Review GPS-linked detection locations',icon:'⌖',search:'geospatial geography locations'},
     {page:'detections',title:'Detection Records',desc:'Browse observations and detection evidence',icon:'▤',search:'records logs list evidence'},
     {page:'analytics',title:'Analytics',desc:'Explore detection statistics and patterns',icon:'◴',search:'chart graph trends'},
+    {page:'reports',title:'Reports',desc:'Filter and export verified records and trends',icon:'▥',search:'csv pdf print trends reporting'},
+    {page:'sync',title:'Sync Center',desc:'Monitor records received from mobile devices',icon:'⇄',search:'sync mobile offline queue received status'},
     {page:'activity',title:'Activity',desc:'View monitoring events and recent activity',icon:'◷',search:'timeline events'},
     {page:'subscriptions',title:'Subscriptions',desc:'Explore proposed deployment concepts',icon:'◇',search:'concept proposal plan'},
-    {page:'settings',title:'Settings',desc:'Review system options and configuration',icon:'⚙',search:'preferences controls'}
+    {page:'settings',title:'Settings',desc:'Review system options and configuration',icon:'⚙',search:'preferences controls'},
+    {page:'web-yolo',title:'YOLO Detection',desc:'Run pothole detection in your browser',icon:'◎',search:'model vision image upload inference pothole'}
   ];
 
   let dialog=null,search=null,list=null,lastFocus=null,shown=[];

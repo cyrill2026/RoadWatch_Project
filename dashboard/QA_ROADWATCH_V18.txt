@@ -1,0 +1,22 @@
+RoadWatch Aurora v18 — Quality Assurance Notes
+
+Build source: RoadWatch Aurora v17 ZIP.
+New source: js/roadwatch-v18-webgl.js, js/roadwatch-v18-motion.js, css/roadwatch-v18-orbit.css.
+Integrated page files: index.html; home-experience/index.html; components/settings.html.
+Updated motion registration: js/roadwatch-scroll-motion.js.
+
+ISOLATED TESTS PASSED
+- 1440px desktop and 390px mobile interactive Digital Road Lab layouts.
+- Mode buttons change the expected status and update the visualization state.
+- Local browser Canvas2D fallback renders without errors when WebGL unavailable.
+- Isolated Login, Overview, Map, Detection Records, Analytics, Activity, Settings and Subscriptions render without horizontal overflow in the tested dimensions.
+- Six operational workspace headers correctly mount a visual canvas layer.
+- Cinematic / Calm and 3D On / Off are functional browser-only preferences.
+- Seven v17 vehicle-specific source files and seven critical operational scripts preserved byte-for-byte.
+- New CSS parses; new JavaScript passes syntax checks.
+
+REQUIRES USER-SIDE VALIDATION
+- Localhost browser navigation was blocked in this testing environment.
+- Real GPU WebGL playback was not available in the headless browser; automated visual checks used the Canvas2D fallback.
+- Actual Three.js/GLB vehicle playback, production FastAPI auth, real map tiles and database actions were not tested.
+- Please verify Chrome login, mobile responsiveness, performance and network usage in your installation.

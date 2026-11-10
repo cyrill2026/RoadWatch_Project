@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 from database import Base, engine, SessionLocal
 from models import Detection
 from roadwatch_admin_auth import install_admin_auth
+from roadwatch_web_yolo import router as web_yolo_router
 
 
 # ============================================================
@@ -46,6 +47,9 @@ app = FastAPI(
 # ============================================================
 
 install_admin_auth(app)
+
+# Isolated web YOLO routes; existing mobile/detection endpoints remain untouched.
+app.include_router(web_yolo_router)
 
 
 # ============================================================

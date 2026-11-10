@@ -95,6 +95,8 @@
             </select>
         </div>
 
+        <button type="button" id="rw22-map-reload" class="map-control-button rw22-map-reload" title="Reload current records from the API">↻ Refresh records</button>
+
         <button
             id="fit-all-markers"
             class="map-control-button"
@@ -105,6 +107,17 @@
 
     </section>
 
+
+    <section class="rw21-map-intelligence" aria-label="Advanced pothole map controls">
+      <div class="rw21-map-intelligence__header"><div><span class="rw21-eyebrow">LOCATION INTELLIGENCE</span><h2>Explore the evidence on the road.</h2><p>Filter recorded potholes by date, confidence, and review status, then switch between individual markers and geographic density.</p></div><div class="rw21-layer-switch" role="group" aria-label="Map visualization"><button type="button" data-rw21-layer="markers" aria-pressed="true">◉ Markers</button><button type="button" data-rw21-layer="density" aria-pressed="false">◈ Density</button></div></div>
+      <div class="rw21-map-controls">
+        <label>From date<input id="rw21-map-from" type="date" aria-label="Map start date"></label>
+        <label>To date<input id="rw21-map-to" type="date" aria-label="Map end date"></label>
+        <label class="rw21-map-confidence">Minimum confidence <strong id="rw21-map-confidence-label">0%</strong><input id="rw21-map-confidence" type="range" min="0" max="100" value="0" step="5" aria-label="Minimum confidence percentage"></label>
+        <button type="button" id="rw21-map-reset" class="rw21-outline-button">Reset filters</button>
+      </div>
+      <div class="rw21-map-intelligence__foot"><span id="rw21-map-filter-count">— located</span><span id="rw21-map-layer-note">Pins show individual pothole observations. Select a marker to open its record.</span></div>
+    </section>
 
     <!-- ======================================================
          MAP
@@ -154,6 +167,8 @@
 
     </section>
 
+
+    <div class="rw22-map-data-note" id="rw22-map-data-note" role="status" aria-live="polite">Pothole markers are drawn from validated GPS coordinates. Map overlays are illustrative only when no records are available.</div>
 
     <!-- ======================================================
          MAP LEGEND
@@ -222,6 +237,7 @@
 
 
             <div class="selected-detection-actions">
+                <button id="rw-open-selected-record" class="card-action" type="button">Open record ↗</button>
                 <button
                     id="delete-detection"
                     class="card-action selected-delete-action"

@@ -1,0 +1,43 @@
+/* RoadWatch v28 / editorial, luminous Home additions; original app navigation remains authoritative. */
+:root{--rw28-glow:#50e5d6;--rw28-ease:cubic-bezier(.16,1,.3,1)}
+.vh-hero{isolation:isolate;background:radial-gradient(ellipse at 80% 34%,#17404c 0,transparent 47%),linear-gradient(112deg,#050c16,#08202b 55%,#0a2e37)}
+.vh-hero-glow{animation:rw28-ambient-drift 15s ease-in-out infinite alternate}
+@keyframes rw28-ambient-drift{0%{transform:translate3d(-6%,-3%,0);opacity:.5}100%{transform:translate3d(6%,6%,0);opacity:1}}
+.vh-hero h1 span,.vh-intel-copy h2 em,.rw-web-yolo-home h2 em,.vh-final h2 em,.rws-home-about h2 em{
+  color:transparent!important;background:linear-gradient(100deg,#79e5d4 6%,#b8fff3 30%,#21c6b7 61%,#94f5eb 92%);
+  background-size:250% 100%;-webkit-background-clip:text;background-clip:text;
+  animation:rw28-home-text 11s ease-in-out infinite alternate;
+}
+@keyframes rw28-home-text{0%,13%{background-position:95% 50%}53%{background-position:15% 50%}87%,100%{background-position:86% 50%}}
+.vh-hero-visual{position:relative;isolation:isolate}
+.vh-hero-visual:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;z-index:2;background:radial-gradient(320px circle at var(--rw28-x,55%) var(--rw28-y,38%),rgba(113,255,238,.17),transparent 67%);opacity:.6;transition:opacity .3s}
+.vh-hero-visual:hover:after{opacity:1}
+.vh-primary,.rw-web-yolo-home-cta{position:relative;isolation:isolate;overflow:hidden;transition:box-shadow .3s,filter .3s,transform .3s var(--rw28-ease)}
+.vh-primary:after,.rw-web-yolo-home-cta:after{content:'';position:absolute;inset:0;z-index:-1;transform:translateX(-115%);background:linear-gradient(100deg,transparent,#fff5,transparent);transition:transform .8s var(--rw28-ease)}
+.vh-primary:hover:after,.rw-web-yolo-home-cta:hover:after{transform:translateX(120%)}
+.vh-primary:hover,.rw-web-yolo-home-cta:hover{box-shadow:0 16px 42px rgba(17,229,209,.29);transform:translateY(-2px)}
+.rw28-live-caption{display:flex;align-items:center;gap:10px;max-width:490px;margin-top:18px;padding:12px 15px;border-left:2px solid #47dece;background:linear-gradient(90deg,#48d8ca0b,transparent);font-size:11px;letter-spacing:.075em;color:#acdfd8;font-weight:730;min-height:43px}
+.rw28-live-caption i{display:block;width:6px;height:6px;border-radius:50%;background:#68ffe5;box-shadow:0 0 16px #56f2d8;animation:rw28-caption-dot 2.8s ease-in-out infinite}
+.rw28-live-caption strong{color:#e0fff7;font-weight:850;transition:opacity .26s}
+@keyframes rw28-caption-dot{50%{opacity:.35;box-shadow:0 0 5px #56f2d8}}
+/* Move the motion language from vertical bounce to film-like light reveals. */
+.reveal{transform:none!important;opacity:1!important}
+.reveal.shown{transform:none!important;opacity:1!important}
+.rw28-feature-light{position:relative;isolation:isolate;overflow:hidden}
+.rw28-feature-light:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;background:radial-gradient(300px circle at var(--rw28-x,50%) var(--rw28-y,35%),#65f5e918,transparent 65%);opacity:0;transition:opacity .32s}
+.rw28-feature-light:hover:after{opacity:1}
+.rw28-feature-light:before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 27%,#90fff216 50%,transparent 73%);background-size:270% 100%;background-position:100% 50%;z-index:2;opacity:0}
+.rw28-feature-light.rw28-entered:before{animation:rw28-home-sweep 1.4s var(--rw28-ease) both}
+@keyframes rw28-home-sweep{0%{opacity:0;background-position:100% 50%}35%{opacity:.9}100%{opacity:0;background-position:0 50%}}
+.vh-pillar,.rw-web-yolo-home-steps,.rws-home-about-card,.rw15-chapters__experience,.vh-platform-layout{transition:border-color .35s,box-shadow .35s,background .35s}
+.vh-pillar:hover,.rws-home-about-card:hover{box-shadow:0 20px 45px #07282b1a;}
+.rw-web-yolo-home{background:radial-gradient(ellipse at 10% 90%,#144e575e 0,transparent 52%),linear-gradient(140deg,#06101d,#0b2b3a);}
+.rw-web-yolo-home-steps{box-shadow:0 25px 75px #020b1b99,inset 0 1px 0 #aeffff19;border-color:#3acdc76c}
+.rw-web-yolo-home-steps:hover{border-color:#80eaddad;box-shadow:0 27px 80px #020b1b99,0 0 35px #1bfcdb1a}
+.rw-web-yolo-home-step{transition:background .3s,padding .25s}
+.rw-web-yolo-home-step:hover{background:#52e9e70a;padding-left:5px}
+.rw-web-yolo-home-tags span{transition:background .25s,border-color .25s,color .25s}
+.rw-web-yolo-home-tags span:hover{background:#39cfc02a;border-color:#6ce3d9;color:#f2fffa}
+.vh-platform-tabs button{transition:background .25s,border-color .25s,box-shadow .25s}
+.vh-platform-tabs button:hover{border-color:#24a79e;box-shadow:0 7px 25px #137d7315}
+@media(prefers-reduced-motion:reduce){.vh-hero-glow,.vh-hero h1 span,.vh-intel-copy h2 em,.rw-web-yolo-home h2 em,.vh-final h2 em,.rws-home-about h2 em,.rw28-live-caption i{animation:none!important}.rw28-feature-light:before{animation:none!important;display:none}}

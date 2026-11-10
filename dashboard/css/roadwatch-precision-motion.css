@@ -1,0 +1,158 @@
+/* RoadWatch / PRECISION IN MOTION 2026
+   Shared enhancement layer — high-visibility but deliberately non-blocking.
+   Do not animate any Leaflet ancestor, popup, map tile, or chart canvas. */
+:root{
+  --r22-obsidian:#080d16;--r22-navy:#101b2b;--r22-slate:#182539;
+  --r22-cyan:#00d9ff;--r22-signal:#4388ff;--r22-mint:#72eadc;
+  --r22-amber:#ffb547;--r22-red:#ff5263;--r22-text:#f1f6fc;
+  --r22-ease:cubic-bezier(.25,1,.5,1);--r22-velocity:760ms;
+}
+/* Stronger existing directional reveals, still reversible when scrolling back. */
+@media (prefers-reduced-motion:no-preference){
+  :root{--rwfx-speed:840ms}
+  html.rwfx-ready .rwfx-item{--rwfx-y:48px;--rwfx-scale:.968;filter:blur(3px);pointer-events:auto!important}
+  html.rwfx-ready .rwfx-item[data-rwfx-effect="left"]{--rwfx-x:-58px;--rwfx-y:12px}
+  html.rwfx-ready .rwfx-item[data-rwfx-effect="right"]{--rwfx-x:58px;--rwfx-y:12px}
+  html.rwfx-ready .rwfx-item[data-rwfx-effect="scale"]{--rwfx-scale:.91;--rwfx-y:16px}
+  html.rwfx-ready .rwfx-item.rwfx-in{filter:blur(0)!important;transition-delay:var(--rwfx-delay,0ms)}
+  html.rwfx-ready .rwfx-item.rwfx-out{filter:blur(1px);transition-duration:230ms!important}
+  /* Make editorial word reveals clearly visible without obscuring long copy. */
+  html.rw20-ready .rw20-words[data-rw20-visible="false"] .rw20-word{
+    transform:translate3d(0,29px,0) rotateX(-12deg);opacity:.28;filter:blur(2.5px)
+  }
+  html.rw20-ready .rw20-words[data-rw20-visible="true"] .rw20-word{transition-delay:calc(min(var(--rw20-i),12) * 52ms)}
+}
+/* Never hide or move map geometry, tiles, markers or a map's parent card. */
+html.rwfx-ready #page-content :is(.map-container-card,.overview-map-card,.rw-map-panel),
+html.rwfx-ready #page-content .map-container-card.rwfx-item,
+html.rwfx-ready #page-content .overview-map-card.rwfx-item{
+  opacity:1!important;transform:none!important;filter:none!important;
+  pointer-events:auto!important;transition-property:border-color,box-shadow!important;
+}
+#page-content .roadwatch-map,
+#page-content .roadwatch-map .leaflet-container,
+#page-content .roadwatch-map .leaflet-pane,
+#page-content .roadwatch-map .leaflet-tile,
+#page-content .roadwatch-map .leaflet-marker-icon,
+#page-content .roadwatch-map .leaflet-marker-shadow{
+  animation:none!important;filter:none!important;
+}
+/* Marker tooltip and cluster priority. Density paint is always behind markers. */
+#page-content .roadwatch-map .leaflet-overlay-pane{z-index:400}
+#page-content .roadwatch-map .leaflet-marker-pane{z-index:600}
+#page-content .roadwatch-map .leaflet-tooltip-pane{z-index:650}
+#page-content .roadwatch-map .leaflet-popup-pane{z-index:700}
+#page-content .roadwatch-map .rw22-density-canvas{position:absolute;pointer-events:none!important;z-index:0;opacity:.78;mix-blend-mode:screen}
+#page-content .roadwatch-map .roadwatch-marker-wrapper{background:none;border:none;overflow:visible}
+#page-content .roadwatch-map .roadwatch-marker{
+  display:grid;place-items:center;box-shadow:0 8px 26px rgba(3,7,15,.36),0 0 0 6px rgba(255,82,99,.12);
+  border:1px solid rgba(255,255,255,.58);
+  transition:scale 180ms ease,box-shadow 180ms ease,background-color 180ms ease;
+  cursor:pointer;
+}
+#page-content .roadwatch-map .roadwatch-marker-wrapper:hover .roadwatch-marker,
+#page-content .roadwatch-map .roadwatch-marker-wrapper:focus-visible .roadwatch-marker{
+  scale:1.24;box-shadow:0 12px 32px rgba(3,7,15,.44),0 0 0 10px rgba(255,82,99,.18);
+}
+#page-content .roadwatch-map .rw-aurora-cluster-wrap{overflow:visible}
+#page-content .roadwatch-map .rw-aurora-cluster{
+  box-shadow:0 10px 24px rgba(0,11,28,.35),0 0 0 7px rgba(0,217,255,.1);
+  border:2px solid rgba(182,249,250,.58);transition:scale 200ms ease,box-shadow 200ms ease;
+}
+#page-content .roadwatch-map .rw-aurora-cluster-wrap:hover .rw-aurora-cluster{scale:1.13;box-shadow:0 15px 30px rgba(0,11,28,.42),0 0 0 12px rgba(0,217,255,.14)}
+#page-content .roadwatch-map .rw22-map-tooltip{background:#091d2e;border:1px solid rgba(85,233,234,.52);color:#e7fdff;border-radius:9px;padding:8px 12px;box-shadow:0 12px 30px rgba(0,8,20,.45);font:700 12px/1.35 Inter,'Segoe UI',sans-serif}
+#page-content .roadwatch-map .rw22-map-tooltip::before{border-top-color:#091d2e}
+#page-content .roadwatch-map .rw22-popup .leaflet-popup-content-wrapper{background:#0a2235;color:#edf8ff;border:1px solid rgba(99,228,229,.3);border-radius:16px;box-shadow:0 22px 50px rgba(0,8,23,.45)}
+#page-content .roadwatch-map .rw22-popup .leaflet-popup-tip{background:#0a2235}
+#page-content .roadwatch-map .leaflet-marker-icon:focus-visible{outline:3px solid #00d9ff;outline-offset:4px}
+#page-content .roadwatch-map .leaflet-control-container{pointer-events:auto!important}
+/* Noticeable section reveal without disabling interactive buttons or moving map/charts. */
+.rw22-lift{position:relative;isolation:isolate;--r22-tilt:0deg;--r22-light-x:50%;--r22-light-y:50%}
+.rw22-lift:not(.rw22-no-hover){
+  transition:box-shadow .35s var(--r22-ease),border-color .35s ease,background .35s ease!important;
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .rw22-lift:not(.rw22-no-hover):hover{
+   border-color:rgba(115,241,231,.48)!important;
+   box-shadow:0 26px 70px rgba(0,8,24,.32),inset 0 1px 0 rgba(205,255,254,.11),0 0 0 1px rgba(105,232,251,.09)!important;
+ }
+}
+.rw22-reveal{--r22-direction:1;position:relative}
+@media (prefers-reduced-motion:no-preference){
+ html.rw22-ready .rw22-reveal[data-rw22-visible="false"]{
+   opacity:.18;filter:blur(4px);
+   translate:0 calc(56px * var(--r22-direction));
+   scale:.972;
+   transition:opacity 220ms ease,filter 220ms ease,translate 220ms ease,scale 220ms ease;
+ }
+ html.rw22-ready .rw22-reveal[data-rw22-visible="true"]{
+   opacity:1;filter:blur(0);translate:0 0;scale:1;
+   transition:opacity 860ms var(--r22-ease),filter 890ms var(--r22-ease),translate 890ms var(--r22-ease),scale 890ms var(--r22-ease);
+   transition-delay:var(--r22-delay,0ms);
+ }
+ html.rw22-ready .rw22-reveal[data-rw22-direction="up"]{--r22-direction:-1}
+}
+/* Accent line sweeps in when a chapter appears, never overlays active controls. */
+.rw22-title-accent{position:relative}
+.rw22-title-accent::after{
+  content:"";position:absolute;bottom:-10px;left:0;width:min(170px,48%);height:3px;
+  background:linear-gradient(90deg,#79ffe7,#00d9ff,transparent);border-radius:50px;
+  transform-origin:left;scale:0 1;opacity:.75;
+  box-shadow:0 0 23px rgba(0,217,255,.34);pointer-events:none;
+}
+@media (prefers-reduced-motion:no-preference){
+ .rw22-title-accent.rw22-title-visible::after{scale:1 1;transition:scale 820ms var(--r22-ease) 250ms}
+}
+/* Scroll-directed ambience, separate from content and input hit testing. */
+.rw22-atmosphere{
+  position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  opacity:.66;background:
+    radial-gradient(ellipse 44% 36% at var(--r22-pointer-x,80%) var(--r22-pointer-y,24%),rgba(0,217,255,.075),transparent 75%),
+    radial-gradient(ellipse 45% 38% at 7% 85%,rgba(43,100,250,.055),transparent 80%);
+}
+.rw22-atmosphere::after{content:"";position:absolute;inset:-15%;background:repeating-linear-gradient(0deg,transparent 0 92px,rgba(63,190,244,.028) 93px 94px);transform:translateY(calc(var(--r22-scroll-ratio,0) * -46px));mask-image:linear-gradient(180deg,transparent,#000 30%,transparent 100%)}
+/* Rich functional selected / pressed state */
+#page-content :is(.rw21-layer-switch button,.rw21-camera-dock button,.rw-sub-plan button,.records-toolbar button),
+#login-gate :is(.rw19-discover__card,.rw18-mode-switch button){
+  transition:background-color 200ms ease,color 200ms ease,border-color 200ms ease,box-shadow 250ms ease,translate 160ms ease!important;
+}
+@media (hover:hover){
+ #page-content :is(.rw21-layer-switch button,.rw21-camera-dock button,.rw-sub-plan button):not(:disabled):hover,
+ #login-gate :is(.rw19-discover__card,.rw18-mode-switch button):hover{translate:0 -3px;box-shadow:0 12px 28px rgba(0,201,239,.16)}
+}
+#page-content :is(.rw21-layer-switch button,.rw21-camera-dock button):active,
+#login-gate .rw18-mode-switch button:active{translate:0 1px}
+#page-content :is(.rw21-layer-switch button,.rw21-camera-dock button)[aria-pressed="true"]{box-shadow:0 8px 23px rgba(0,217,255,.19),inset 0 1px 0 rgba(255,255,255,.24)}
+/* Readable feedback and empty states in every operational module. */
+#page-content :is(.map-empty,.records-empty,.analytics-empty,.rw21-placeholder){
+ border:1px dashed rgba(110,214,235,.34);background:radial-gradient(circle at 50% 0,rgba(0,217,255,.095),transparent 68%),rgba(9,25,42,.72);
+ border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+#page-content :is(input,textarea,select,button):focus-visible{outline:2px solid #00d9ff!important;outline-offset:3px}
+#page-content .rw21-map-intelligence,#page-content .map-toolbar{
+ background:linear-gradient(125deg,rgba(12,37,57,.98),rgba(6,20,34,.97));
+ border-color:rgba(113,218,230,.28);box-shadow:0 20px 56px rgba(0,7,21,.3),inset 0 1px 0 rgba(178,248,251,.05)
+}
+#page-content .rw21-map-intelligence .rw21-layer-switch button{min-height:44px;min-width:110px}
+/* Do not reflow content when counter values change. */
+#page-content :is(.stat-value,.rw21-metric strong,#map-detection-count){font-variant-numeric:tabular-nums}
+@media(max-width:650px){
+  html.rw22-ready .rw22-reveal[data-rw22-visible="false"]{translate:0 calc(25px * var(--r22-direction));scale:.988;filter:blur(1.4px)}
+  .rw22-atmosphere{opacity:.3}
+  #page-content .rw21-map-intelligence .rw21-layer-switch button{min-height:46px;min-width:0;flex:1}
+  #page-content .roadwatch-map .roadwatch-marker{min-width:30px;min-height:30px}
+}
+@media(prefers-reduced-motion:reduce){
+ html.rw22-ready .rw22-reveal,
+ html.rw22-ready .rw22-reveal[data-rw22-visible="false"],
+ html.rw22-ready .rw22-reveal[data-rw22-visible="true"]{
+  opacity:1!important;filter:none!important;scale:1!important;translate:none!important;transition:none!important;
+ }
+ .rw22-title-accent::after{scale:1 1!important;transition:none!important}
+ .rw22-atmosphere::after{transform:none!important}
+ #page-content .roadwatch-map .roadwatch-marker{transition:none!important}
+}
+
+.rw22-map-data-note{max-width:100%;padding:13px 18px;margin:12px 0 18px;border-radius:12px;background:rgba(5,31,47,.84);border:1px solid rgba(92,210,226,.21);color:#9ed5df;line-height:1.6;font-size:12px}
+.rw22-map-reload{white-space:nowrap}
+#page-content .rw21-map-intelligence .rw21-layer-switch button:focus-visible{outline:2px solid #00d9ff;outline-offset:3px}

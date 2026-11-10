@@ -1,0 +1,27 @@
+ROADWATCH v26.4 — SCROLL REWORK + LEAFLET MOUSE-WHEEL ZOOM
+
+YOUR ORIGINAL TWO-TERMINAL SETUP IS UNCHANGED.
+Terminal 1 (backend): cd C:\Systems\RoadWatch_Project\api ; activate your existing backend virtualenv ; python run_roadwatch.py
+Terminal 2 (frontend): cd C:\Systems\RoadWatch_Project\dashboard ; python -m http.server 8080
+
+HOW TO INSTALL: Back up your dashboard folder; extract this archive; copy its contents into the existing dashboard folder (not into api or backend). Keep the original API/backend unchanged. If service worker cached the older version, Ctrl+Shift+R; a reload may be needed for service-worker update.
+
+WHAT CHANGED:
+- Replaced the previous text bouncing with horizontal title mask reveals; no Y translate.
+- Removed the older Phase 2 card-text rise/bounce while keeping light and click effects.
+- Added once-only accent light sweeps to dashboard cards, analytics, reports, settings, activity, and sync pages.
+- Added a thin scroll-progress indicator (pointer events disabled).
+- Restored native Leaflet mouse-wheel zoom on BOTH Overview and Detection Map.
+- Softened wheel zoom using wheelDebounceTime and wheelPxPerZoomLevel.
+- Did not change backend APIs, detection data, map markers, clustering, charts or layout.
+
+TO TEST:
+1. Start BOTH terminals and open http://127.0.0.1:8080
+2. Login; scroll Overview / Analytics / Activity / Reports / Settings.
+3. Hover cursor over map; wheel up zooms in, wheel down zooms out.
+4. Move pointer outside map to scroll page as usual.
+5. F12 Console: RoadWatchScrollEnhance.stats()
+6. Option: RoadWatchScrollEnhance.setMode('calm') or 'full' or 'off'.
+
+If the backend requires CORS, your original ROADWATCH_WEB_ORIGINS setting is still needed.
+GSAP core: existing launcher can fetch it online on first run; if unavailable, native Web Animations is a fallback.

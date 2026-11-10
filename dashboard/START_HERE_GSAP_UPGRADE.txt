@@ -1,0 +1,27 @@
+ROADWATCH v26 + AUTOMATIC GSAP MOTION UPGRADE
+==========================================
+
+1. Keep your original RoadWatch v26 ZIP as a backup.
+2. Extract this ZIP into a NEW folder on your Windows PC.
+3. DOUBLE-CLICK START_ROADWATCH_OFFLINE_WINDOWS.bat.
+4. It automatically tries to download the official GSAP browser file into
+   vendor/gsap/gsap.min.js on first run. Internet is needed for this one-time step.
+5. The website opens automatically at the correct local server port.
+   Read OPEN THIS EXACT ADDRESS in the black window if it does not open.
+6. Check the dashboard interactions. For animation-engine status, open F12 > Console:
+   RoadWatchGSAPStarter.engine
+   It displays "GSAP" after the library loads, or "Web Animations fallback".
+
+No Node.js, npm, React migration, ChatGPT plugin, or manual code changes needed.
+
+If you are OFFLINE during first launch, RoadWatch still works with its built-in
+browser animations. When you next launch with internet, it retries automatically.
+
+GSAP is an optional animation library, not a replacement for FastAPI or Leaflet.
+No detection, map, database, API, and dashboard layout files were modified.
+If your existing v26 uses the FastAPI backend, continue starting it separately.
+
+If you have an old version cached, use Ctrl+Shift+R or refresh the service worker
+under F12 > Application > Service Workers.
+
+Official GSAP installation: https://gsap.com/docs/v3/Installation/

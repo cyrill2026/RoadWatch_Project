@@ -1,0 +1,167 @@
+/* RoadWatch / Precision finish 2026.
+   Focused overrides repair older global effects and strengthen visual hierarchy.
+   Keeps application maps, forms, charts, table actions and scrolling stable.
+*/
+:root{--rw14-ease:cubic-bezier(.2,.84,.23,1);--rw14-stroke:rgba(130,235,222,.24)}
+
+/* Restore native positioning for functional form controls. */
+#login-gate .rw-password-wrap{position:relative;isolation:auto;overflow:visible}
+#login-gate .rw-password-wrap input{padding-right:88px}
+#login-gate .rw-password-wrap #rw-password-toggle{
+ position:absolute!important;right:12px!important;top:50%!important;
+ transform:translateY(-50%)!important;
+ min-width:54px;min-height:39px;padding:8px 10px!important;
+ z-index:10!important;display:inline-flex!important;justify-content:center;align-items:center;
+ border:0!important;border-radius:9px!important;background:rgba(20,71,83,.34)!important;
+ color:#8af9e5!important;box-shadow:none!important;
+}
+#login-gate .rw-password-wrap #rw-password-toggle:hover{background:rgba(30,116,129,.32)!important;color:#e3fffa!important}
+#login-gate .rw-password-wrap #rw-password-toggle::after{display:none!important}
+
+/* Avoid inherited faux underlines on inactive navigation and all controls. */
+.rw-topbar .nav-item::after,
+#page-content button::after,
+#page-content a[class]::after,
+#login-gate button::after,
+#login-gate a[class]::after{content:none!important;display:none!important}
+
+/* Page heroes have a quiet topographic highlight but remain crisp and stable. */
+#page-content .rw10-workspace,
+#page-content .rw-sub-hero{
+  border-color:rgba(108,221,218,.23);
+  box-shadow:0 25px 75px rgba(0,10,26,.24),inset 0 1px rgba(198,249,244,.055);
+}
+#page-content .rw10-workspace::before{
+  content:"";position:absolute;inset:0;
+  z-index:0;pointer-events:none;
+  opacity:.8;
+  background:radial-gradient(ellipse 40% 55% at 98% 18%,rgba(77,218,201,.08),transparent 80%),
+             linear-gradient(155deg,rgba(255,255,255,.025),transparent 38%);
+}
+#page-content .rw10-workspace > *{position:relative;z-index:1}
+
+/* Resolved brand-image mismatch: no black rectangular logo plate. */
+#page-content .rw10-workspace .rwf-workspace-lockup{
+  display:flex;align-items:center;gap:10px;
+  width:max-content;max-width:270px;
+  bottom:10px;left:0;
+  padding:0;
+  border:0!important;border-radius:0;
+  background:transparent!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important;
+  isolation:auto;
+}
+#page-content .rw10-workspace .rwf-workspace-lockup__mark{
+  width:48px;height:48px;flex:0 0 48px;
+  border:0;background:transparent;box-shadow:none;
+  border-radius:0;overflow:visible;
+}
+#page-content .rw10-workspace .rwf-workspace-lockup__mark img{
+  width:48px;height:48px;object-fit:contain;
+  mix-blend-mode:screen;
+  filter:drop-shadow(0 0 14px rgba(187,242,255,.14));
+}
+#page-content .rw10-workspace .rwf-workspace-lockup__text strong{
+  font-size:21px;font-weight:820;letter-spacing:-.05em;
+  color:#eaf7fc;text-shadow:0 2px 20px rgba(140,241,232,.13);
+}
+#page-content .rw10-workspace .rwf-workspace-lockup__text small{
+  font-size:8px;letter-spacing:.15em;color:#94ccd5;
+}
+#page-content .rw10-workspace .rw10-workspace__caption{bottom:-8px;font-size:7px;opacity:.58}
+
+/* Refine cards: a glow stays within the surface; don't shift interactive panels. */
+#page-content .dashboard-card:not(.map-container-card):not(.overview-map-card),
+#page-content .records-toolbar,#page-content .records-table-card,
+#page-content .map-toolbar,#page-content .analytics-chart-card,
+#page-content .settings-panel,#page-content .settings-card{
+  backdrop-filter:blur(9px);
+  border-color:rgba(128,199,216,.22)!important;
+  box-shadow:0 17px 49px rgba(0,7,23,.23),inset 0 1px rgba(211,255,252,.03);
+}
+#page-content :is(.stat-card,.analytics-metric-card,.activity-summary-card){
+  overflow:visible;
+  border-color:rgba(140,216,224,.23)!important;
+  transition:translate .34s var(--rw14-ease),border-color .25s,box-shadow .32s;
+}
+#page-content .rwx-hover-card:not(.rw10-workspace):not(.rw-sub-plan):not(.rw-sub-summary-card):not(.stat-card):not(.settings-card):not(.analytics-metric-card):not(.activity-summary-card):not(.quick-action-card),
+#page-content .rwx-hover-card:not(.rw10-workspace):not(.rw-sub-plan):not(.rw-sub-summary-card):not(.stat-card):not(.settings-card):not(.analytics-metric-card):not(.activity-summary-card):not(.quick-action-card):hover{
+  transform:none!important;
+}
+@media(hover:hover){
+  #page-content .rwx-hover-card:hover,
+  #page-content .rwx-hover-card:hover::before{border-color:rgba(133,247,227,.42)}
+  #page-content .stat-card:hover,#page-content .analytics-metric-card:hover,#page-content .activity-summary-card:hover{
+    translate:0 -3px;
+  }
+}
+
+/* Pricing is indicative, not an active charge. */
+#page-content .rw-sub-hero .rw-sub-hero__content > p strong{
+  color:#dffff8;
+  text-decoration:underline;text-decoration-color:rgba(109,235,218,.65);text-underline-offset:3px;
+}
+#page-content .rw-sub-pricing-note{
+  display:flex;align-items:flex-start;gap:11px;margin-top:18px;
+  width:fit-content;max-width:710px;
+  border:1px solid rgba(117,227,221,.25);border-radius:12px;
+  padding:12px 15px;
+  background:linear-gradient(115deg,rgba(66,210,191,.095),rgba(3,20,30,.15));
+  font-size:12px;line-height:1.65;color:#bddde1;
+}
+#page-content .rw-sub-pricing-note > span{color:#75e9d8;font-weight:800;letter-spacing:.05em;white-space:nowrap}
+#page-content .rw-sub-hero__metrics{gap:12px}
+#page-content .rw-sub-metric{min-height:124px;box-sizing:border-box}
+#page-content .rw-sub-metric strong{font-size:clamp(18px,1.6vw,22px);line-height:1.2}
+#page-content .rw-sub-metric small{font-size:11px}
+#page-content .rw-sub-plans .rw-sub-plan{
+  border:1px solid rgba(115,207,221,.22);
+  box-shadow:0 15px 50px rgba(0,7,24,.22);
+  transition:translate .34s var(--rw14-ease),border-color .28s,box-shadow .28s;
+  transform:none!important;
+}
+#page-content .rw-sub-plans .rw-sub-plan[data-selected="true"]{
+  border:1px solid rgba(126,241,226,.78)!important;
+  box-shadow:0 27px 76px rgba(0,8,26,.39),0 0 0 1px rgba(117,249,222,.13) inset;
+}
+#page-content .rw-sub-plans .rw-sub-plan[data-selected="true"]::after{
+  content:"";position:absolute;left:20px;right:20px;bottom:-1px;height:2px;
+  border-radius:2px;background:linear-gradient(90deg,transparent,#7bf5e3,transparent);
+  pointer-events:none;
+}
+#page-content .rw-sub-plan__tag{white-space:nowrap}
+#page-content .rw-sub-plan li{font-size:12.5px;line-height:1.7}
+#page-content .rw-sub-plan__foot{padding-top:10px;border-top:1px solid rgba(131,208,217,.1)}
+#page-content .rw-sub-plan button,
+#page-content .rw-sub-billing__switch button,
+#page-content .rw-sub-selection button,
+#page-content .rw-sub-hero button{
+  min-height:45px;touch-action:manipulation;
+  transition:translate .22s var(--rw14-ease),background-color .22s ease,
+    border-color .22s ease,box-shadow .22s ease,color .22s ease;
+}
+#page-content .rw-sub-plan button:focus-visible,#page-content .rw-sub-billing button:focus-visible{
+  outline:3px solid #85f7e8!important;outline-offset:3px;
+}
+@media(hover:hover){
+  #page-content .rw-sub-plans .rw-sub-plan:hover{translate:0 -5px;border-color:rgba(131,246,226,.55)}
+  #page-content .rw-sub-plan button:hover,#page-content .rw-sub-hero button:hover{translate:0 -2px}
+}
+#page-content .rw-sub-compare-wrap{scrollbar-color:#356776 #0b1d2a;scrollbar-width:thin}
+#page-content .rw-sub-compare-table tbody tr{transition:background-color .24s ease}
+#page-content .rw-sub-compare-table tbody tr:hover{background:rgba(57,144,162,.12)!important}
+#page-content .rw-sub-summary-card{min-height:100%}
+#page-content .rw-sub-summary-card h2{max-width:570px}
+#page-content .rw-sub-faqs details{overflow:clip}
+#page-content .rw-sub-faqs details > p{animation:rw14-faq .32s var(--rw14-ease) both}
+@keyframes rw14-faq{from{opacity:.3;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+
+/* Vehicle simulation remains exactly on v12 layout. */
+/* Keep the actual interactive 3D stage and the large platform layout steady.
+   Vehicle hover camera motion is provided by the scene, not the container. */
+.vh-platform-layout,
+.vh-platform-layout:hover{
+  transform:none!important;
+}
+

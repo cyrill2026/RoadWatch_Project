@@ -1,0 +1,112 @@
+/* RoadWatch v29 — high-fidelity motion. Overrides are scoped and reversible.
+   All live map/marker/chart coordinates remain untouched. */
+:root{--rw29-ease:cubic-bezier(.16,1,.3,1);--rw29-cyan:#35e4de;--rw29-frost:#a5fff1}
+/* Fixed visual-only reading progress. Not a navigation overlay. */
+#rw29-progress{position:fixed;z-index:100001;top:0;left:0;width:100%;height:3px;pointer-events:none;
+ background:linear-gradient(90deg,#19c8d4 0%,#79f4e0 50%,#6ec8ff 100%);
+ transform:scaleX(0);transform-origin:left center;box-shadow:0 0 15px #18eae17a,0 2px 8px #1bf7e754}
+/* Noticeable but controlled scroll choreography. Reversible on up AND down.
+   No pointer-events:none; content never disappears completely. */
+html.rw29-motion-ready .rw29-reveal{
+ --rw29-delay:0ms;position:relative;
+ opacity:.47;
+ translate:0 19px;
+ transition:opacity .64s var(--rw29-ease),translate .76s var(--rw29-ease),
+   filter .55s ease,box-shadow .3s ease,border-color .3s ease;
+ transition-delay:0ms;
+}
+html.rw29-motion-ready .rw29-reveal.rw29-in{
+ opacity:1;translate:0 0;
+ transition-delay:var(--rw29-delay,0ms);
+}
+/* Parent panels are kept visible; stronger movement goes to text/detail elements. */
+html.rw29-motion-ready #page-content .rw29-reveal{opacity:.66;translate:0 13px}
+html.rw29-motion-ready #page-content .rw29-reveal.rw29-in{opacity:1;translate:0 0}
+/* Prevent v26 once-only text reveal from fighting reversible choreography. */
+html.rw29-motion-ready #page-content .rw26-once-heading{animation:none!important}
+/* Selected headings gain a reversible luminous underline, not a bounce. */
+html.rw29-motion-ready :is(#login-gate,.vh-section-head,.rw-web-yolo-home,#page-content) .rw29-reveal:is(h1,h2,h3){text-shadow:0 0 0 transparent;transition:opacity .65s var(--rw29-ease),translate .76s var(--rw29-ease),text-shadow .8s ease}
+html.rw29-motion-ready :is(#login-gate,.vh-section-head,.rw-web-yolo-home,#page-content) .rw29-reveal:is(h1,h2,h3).rw29-in{text-shadow:0 0 25px #44daca13}
+/* Interactive panels share one pointer-following sheen and edge highlight. */
+.rw29-card{--rw29-x:50%;--rw29-y:35%;position:relative;
+ transition:border-color .33s ease,box-shadow .4s var(--rw29-ease),
+  background-color .3s ease,translate .48s var(--rw29-ease)!important}
+.rw29-card .rw29-card-light{position:absolute;inset:0;z-index:4;pointer-events:none;
+ border-radius:inherit;opacity:0;
+ background:radial-gradient(ellipse 260px 210px at var(--rw29-x) var(--rw29-y),
+  rgba(86,244,235,.19),rgba(66,194,231,.075) 37%,transparent 74%);
+ transition:opacity .38s ease}
+.rw29-card .rw29-edge{position:absolute;left:8%;right:8%;top:0;height:2px;z-index:4;pointer-events:none;
+ background:linear-gradient(90deg,transparent,#5ff6e3,#93dcff,transparent);
+ transform:scaleX(.10);transform-origin:50% 50%;opacity:.12;
+ transition:transform .48s var(--rw29-ease),opacity .36s ease;
+ filter:drop-shadow(0 0 8px #2de0e7a8)}
+@media(hover:hover) and (pointer:fine){
+ .rw29-card:hover,.rw29-card.rw29-hover{
+  border-color:rgba(81,237,227,.56)!important;
+  box-shadow:0 20px 58px rgba(0,8,25,.25),0 0 0 1px rgba(112,244,234,.14) inset,0 0 32px rgba(37,223,226,.095)!important;
+ }
+ .rw29-card:is(:hover,.rw29-hover)>.rw29-card-light{opacity:1}
+ .rw29-card:is(:hover,.rw29-hover)>.rw29-edge{transform:scaleX(1);opacity:.94}
+ /* Layout-safe spotlight depth: lift only non-map decorative cards. */
+ #login-gate .rw29-card:is(:hover,.rw29-hover),
+ .vh-pillar.rw29-card:hover,.rws-home-about-card.rw29-card:hover,
+ .rw-web-yolo-home-step.rw29-card:hover,.vh-process-step.rw29-card:hover{
+   translate:0 -5px;
+ }
+ #page-content .rw29-card:is(:hover,.rw29-hover){translate:0 -3px}
+ #page-content .rw29-card:has(.leaflet-container){translate:none!important}
+}
+.rw29-button{position:relative;transition:filter .23s,box-shadow .32s,translate .28s var(--rw29-ease),background-color .3s,border-color .3s!important}
+@media(hover:hover) and (pointer:fine){
+ .rw29-button:hover{filter:brightness(1.09);translate:0 -2px}
+ .rw29-button:is(:hover,:focus-visible){box-shadow:0 13px 30px rgba(8,199,194,.18),0 0 0 1px rgba(102,241,230,.24) inset}
+ .rw29-icon-pop{translate:4px -3px;rotate:5deg;transition:translate .32s,rotate .32s}
+}
+.rw29-button:focus-visible,.rw29-card:focus-within{outline:2px solid rgba(122,247,225,.83);outline-offset:3px}
+@media(hover:hover) and (pointer:fine){#login-gate .rw-login-card.rw29-card:hover{translate:none!important}}
+/* Login: cinematic but accessible. Do not touch form fields or canvas coordinate space. */
+#login-gate .rv-story-copy .rv-kicker{letter-spacing:.22em;animation:rw29KickerGlow 6.5s ease-in-out infinite alternate}
+#login-gate .rw-login-yolo-spotlight{border-color:rgba(97,238,225,.40)!important}
+#login-gate .rw-login-submit:after{content:'';position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.35) 51%,transparent 69%);
+ background-size:260% 100%;background-position:100% 50%;opacity:0;transition:background-position .7s var(--rw29-ease),opacity .35s}
+#login-gate .rw-login-submit:hover:after{background-position:0% 50%;opacity:1}
+/* Home headline, editorial emphasis and call-to-action lighting, even when idle. */
+.rw29-idle-type{background-size:240% 100%;animation:rw29IdleType 11s ease-in-out infinite alternate}
+.vh-hero .vh-primary:after,.rw-web-yolo-home-cta:after{transition-duration:.72s}
+.vh-hero :is(.vh-kicker,.vh-hero-note),.rw-web-yolo-home .vh-kicker{animation:rw29KickerGlow 7s ease-in-out infinite alternate}
+@keyframes rw29IdleType{0%,16%{background-position:96% 50%}55%{background-position:15% 50%}100%{background-position:88% 50%}}
+@keyframes rw29KickerGlow{0%,100%{text-shadow:0 0 0 transparent;opacity:1}50%{text-shadow:0 0 18px #39e7da3b;opacity:.83}}
+/* Page/section controls should always remain clickable even in reveal-out state. */
+.rw29-reveal,.rw29-card,.rw29-card-light,.rw29-edge{backface-visibility:hidden}
+
+/* Legacy v28 .reveal carries !important; reversible v29 motion takes priority
+   only on explicitly targeted editorial text, never on maps or page roots. */
+html.rw29-motion-ready .rw29-reveal.reveal:not(.rw29-in){opacity:.52!important}
+html.rw29-motion-ready .rw29-reveal.reveal.rw29-in{opacity:1!important}
+html.rw29-motion-ready #page-content :is(h1,h2,h3,.stat-card-top,.stat-value-row,.analytics-metric-top,.activity-summary-top,.quick-action-text).rw29-reveal:not(.rw29-in){translate:0 13px!important;opacity:.65!important}
+html.rw29-motion-ready #page-content :is(h1,h2,h3,.stat-card-top,.stat-value-row,.analytics-metric-top,.activity-summary-top,.quick-action-text).rw29-reveal.rw29-in{translate:0 0!important;opacity:1!important}
+/* Charts and image analysis previews remain geometrically stable during hover. */
+@media(hover:hover) and (pointer:fine){#page-content .rw29-card:has(canvas),#page-content .rw29-card:has(.rw-yolo-image-stage){translate:none!important}}
+/* Micro-feedback on records, inputs, tabs and settings complements card motion. */
+#page-content :is(.records-table tbody tr,.activity-timeline > *,.rw-yolo-result){transition:background-color .24s,border-color .3s,box-shadow .3s}
+#page-content :is(.records-table tbody tr,.activity-timeline > *):hover{background-color:rgba(40,220,213,.075)!important;box-shadow:inset 3px 0 0 rgba(79,238,222,.52)}
+#page-content :is(input:not([type=checkbox]),textarea,select):focus-visible,
+#login-gate :is(input:not([type=checkbox]),textarea,select):focus-visible{outline:2px solid rgba(84,235,224,.8);outline-offset:1px;box-shadow:0 0 0 4px rgba(56,214,207,.09)}
+#page-content button:not(:disabled):hover .lucide,#login-gate button:not(:disabled):hover .lucide{filter:drop-shadow(0 0 7px rgba(114,255,236,.44))}
+
+@media(max-width:760px){html.rw29-motion-ready .rw29-reveal{translate:0 10px;transition-duration:.52s}
+ .rw29-card>.rw29-card-light{display:none}}
+@media(prefers-reduced-motion:reduce){
+ html.rw29-motion-ready .rw29-reveal,html.rw29-motion-ready .rw29-reveal.rw29-in{
+   translate:0 0!important;opacity:1!important;transition:none!important;animation:none!important}
+ .rw29-idle-type,#login-gate .rv-story-copy .rv-kicker,.vh-hero .vh-kicker,
+ .rw-web-yolo-home .vh-kicker{animation:none!important}
+ .rw29-card,.rw29-button{transition:none!important;translate:none!important}
+ .rw29-card .rw29-card-light,.rw29-card .rw29-edge{display:none!important}
+ #rw29-progress{display:none!important}
+}
+html[data-rw29-intensity="off"] .rw29-reveal,html[data-rw29-intensity="off"] .rw29-reveal.rw29-in{opacity:1!important;translate:none!important;transition:none!important}
+html[data-rw29-intensity="off"] .rw29-card-light,html[data-rw29-intensity="off"] .rw29-edge{display:none!important}
+html[data-rw29-intensity="calm"] .rw29-reveal{transition-duration:.36s;opacity:.8;translate:0 8px}

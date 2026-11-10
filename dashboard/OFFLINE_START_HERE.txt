@@ -1,0 +1,12 @@
+ROADWATCH v25 — OFFLINE FRONTEND
+
+1. Extract the ZIP into your existing RoadWatch dashboard folder.
+2. Windows: double-click START_ROADWATCH_OFFLINE_WINDOWS.bat (Python required)
+   OR use VS Code Live Server at http://127.0.0.1:8080
+3. Load http://127.0.0.1:8080 in Chrome once, refresh once, then disconnect internet.
+4. To access actual pothole records, FastAPI + PostgreSQL must still be running locally.
+5. If FastAPI is OFF, use Guest Mode for public offline presentation.
+6. Maps remain draggable with GPS pins but show a grid instead of full roads when online tiles are unavailable.
+7. Original external 3D car assets require online access; offline uses the local illustrated preview.
+
+For full details see README_ROADWATCH_V25.md.

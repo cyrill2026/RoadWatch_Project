@@ -1,0 +1,84 @@
+/* RoadWatch v26 — Stable Motion / flicker prevention (2026-11-09)
+ * This is intentionally loaded LAST after all legacy styles.
+ * Content in the operational dashboard is a stable interaction surface;
+ * entrance motion is limited to a short, once-only title effect.
+ */
+@media screen {
+  /* Multiple older engines used to change opacity and transforms as their
+     observers crossed slightly different thresholds. Once visible, always
+     visible, including on reverse scroll, resize, pan, and zoom. */
+  html #page-content :is(.rwfx-item,.rw20-reveal,.rw22-reveal,.rw17-reveal,
+    .rw9-stagger,.rw-polish-reveal,.rws-entrance,.rws-row-entrance) {
+    opacity:1!important;
+    filter:none!important;
+    transform:none!important;
+    translate:none!important;
+    scale:1!important;
+    animation:none!important;
+    transition-property:color,background-color,border-color,box-shadow!important;
+    transition-duration:.22s!important;
+    transition-delay:0ms!important;
+    will-change:auto!important;
+  }
+  html #page-content :is(.rwfx-item,.rw20-reveal,.rw22-reveal)[data-rw22-visible="false"],
+  html #page-content :is(.rwfx-item,.rw20-reveal,.rw22-reveal)[data-rw20-visible="false"],
+  html #page-content :is(.rwfx-item,.rw20-reveal,.rw22-reveal).rwfx-out {
+    opacity:1!important;transform:none!important;translate:none!important;
+    scale:1!important;filter:none!important;
+  }
+  /* Legacy route animation, View Transitions, and stacked section entrances
+     could re-fade entire Leaflet maps, causing tiles to temporarily vanish. */
+  #page-content, #page-content.rw-page-enter,
+  #page-content > .content-container,
+  #page-content > .content-container.rw-polish-mounted,
+  #page-content .rw-panel-enter,
+  #page-content .rw-panel-enter.rw-map-panel,
+  #page-content .rw21-page .rw21-hero,
+  #page-content .rw21-page .rw21-panel,
+  #page-content .rw21-page .rw21-metric {
+    animation:none!important;
+    animation-delay:0ms!important;
+    filter:none!important;
+  }
+  #page-content, .rw-contextbar {view-transition-name:none!important;}
+  #page-content .rw21-page .rw21-hero,
+  #page-content .rw21-page .rw21-panel,
+  #page-content .rw21-page .rw21-metric {
+    opacity:1!important;transform:none!important;filter:none!important;
+  }
+  /* If older listeners assign animation classes after page mount, preserve
+     map geometry. NEVER override transforms on .leaflet-* nodes themselves. */
+  #page-content :is(.map-container-card,.overview-map-card,.rw-map-panel,
+    .roadwatch-map,.overview-leaflet-map,#overview-map,#detection-map) {
+    opacity:1!important;transform:none!important;filter:none!important;
+    translate:none!important;scale:1!important;
+    animation:none!important;
+    transition-property:border-color,box-shadow,background-color!important;
+    transition-duration:.22s!important;
+    will-change:auto!important;
+  }
+  /* Prevent nested materialized route headers from being 're-hidden' at the
+     scroll margins, but keep all buttons and tooltips usable. */
+  #page-content .rw22-title-accent,
+  #page-content .rw20-words .rw20-word {
+    opacity:1!important;filter:none!important;
+    transform:none!important;translate:none!important;
+    animation:none!important;transition:none!important;
+  }
+  /* Fade ONE text line, ONCE on route entry. No ancestor that contains a
+     Leaflet map is ever animated. */
+  @keyframes rw26HeadlineEntry {
+    from{opacity:.62;transform:translate3d(0,9px,0)}
+    to{opacity:1;transform:translate3d(0,0,0)}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    html #page-content .rw26-once-heading {
+      animation:rw26HeadlineEntry .42s cubic-bezier(.25,1,.5,1) both!important;
+      animation-delay:0ms!important;
+      filter:none!important;
+    }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html #page-content .rw26-once-heading{animation:none!important;opacity:1!important;transform:none!important;}
+  }
+}

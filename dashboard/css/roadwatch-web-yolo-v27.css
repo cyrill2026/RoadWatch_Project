@@ -1,0 +1,121 @@
+/* ROADWATCH v27 / additive styling only for the new YOLO workspace. */
+.rw-yolo-page{color:var(--text-primary,#f8fafc);padding-bottom:80px}
+.rw-yolo-header{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:26px}
+.rw-yolo-header h1{font-size:clamp(2rem,3.8vw,3.2rem);line-height:1.06;letter-spacing:-.045em;margin:10px 0 12px}
+.rw-yolo-header p{max-width:720px;color:var(--text-secondary,#cbd5e1);line-height:1.7;font-size:14px}
+.rw-yolo-api-state{flex-shrink:0;display:flex;gap:9px;align-items:center;padding:10px 14px;border:1px solid rgba(148,163,184,.18);background:rgba(18,30,48,.72);border-radius:100px;font-size:12px;color:#b9cfe0}
+.rw-yolo-api-state i,.rw-yolo-live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbbf24;box-shadow:0 0 12px rgba(251,191,36,.42)}
+.rw-yolo-api-state.ready i{background:#34d399;box-shadow:0 0 12px #34d39965}
+.rw-yolo-api-state.error i{background:#fb7185;box-shadow:0 0 12px #fb718565}
+.rw-yolo-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 17px}
+.rw-yolo-tab{padding:11px 17px;border-radius:12px;background:rgba(21,36,56,.65);color:#b7cbe0;border:1px solid rgba(139,166,190,.19);font:inherit;font-size:13px;cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .25s}
+.rw-yolo-tab:hover{border-color:rgba(72,190,255,.65);color:#fff;transform:translateY(-2px)}
+.rw-yolo-tab.active{color:#ecfbff;border-color:rgba(54,218,255,.62);background:linear-gradient(120deg,rgba(7,106,157,.36),rgba(23,49,79,.7));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 22px rgba(0,179,255,.09)}
+.rw-yolo-layout{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(290px,.8fr);gap:20px;align-items:start}
+.rw-yolo-main,.rw-yolo-side-card{border:1px solid rgba(130,174,199,.17);border-radius:19px;background:linear-gradient(155deg,rgba(20,35,56,.94),rgba(10,21,37,.94));box-shadow:0 15px 45px rgba(0,0,0,.14);overflow:hidden}
+.rw-yolo-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;font-size:10px;font-weight:700;letter-spacing:.13em;color:#a9d5ed}
+.rw-yolo-topline>span:first-child{display:flex;gap:10px;align-items:center}
+.rw-yolo-stage{position:relative;margin:0 16px;border:1px solid rgba(53,142,191,.24);border-radius:13px;background:radial-gradient(ellipse at 45% 40%,#19304b 0,#091323 65%);overflow:hidden;min-height:220px}
+.rw-yolo-stage img,.rw-yolo-stage video,.rw-yolo-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.rw-yolo-stage [hidden],.rw-yolo-page [hidden]{display:none!important}
+.rw-yolo-stage canvas{pointer-events:none;z-index:2}
+.rw-yolo-placeholder{display:flex;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;gap:9px;color:#d1e5f3}
+.rw-yolo-placeholder strong{font-size:clamp(15px,2vw,20px)}
+.rw-yolo-placeholder small{color:#94adbf;font-size:12px}
+.rw-yolo-target-icon{font-size:62px;color:#38bdf8;line-height:1;text-shadow:0 0 45px #38bdf84f;animation:rw-yolo-breathe 3s ease-in-out infinite}
+.rw-yolo-frame-tag,.rw-yolo-frame-meta{position:absolute;z-index:3;top:12px;left:12px;padding:7px 10px;font-size:10px;letter-spacing:.1em;color:#defaff;background:rgba(5,16,28,.68);border:1px solid rgba(91,199,237,.4);border-radius:7px;backdrop-filter:blur(8px)}
+.rw-yolo-frame-meta{left:auto;right:12px}
+.rw-yolo-input-bar{padding:17px 19px 20px}
+.rw-yolo-source-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;min-height:45px}
+.rw-yolo-source-tools small{color:#8fa8bc;font-size:11px}
+.rw-yolo-primary,.rw-yolo-secondary{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:11px 17px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;transition:transform .2s,box-shadow .25s,background .25s}
+.rw-yolo-primary{color:#062038;background:linear-gradient(100deg,#31c4f6,#53e4dc);border:1px solid #75e9fd}
+.rw-yolo-primary:hover,.rw-yolo-secondary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 22px #10b8e92e}
+.rw-yolo-secondary{color:#c9e6f3;border:1px solid rgba(104,177,206,.38);background:rgba(21,49,72,.68)}
+.rw-yolo-secondary:disabled{opacity:.42;cursor:not-allowed}
+.rw-yolo-message{font-size:12px;color:#95afc0;margin:12px 0 0;line-height:1.5}
+.rw-yolo-message.error{color:#ffadb7}.rw-yolo-message.success{color:#90f3d4}
+.rw-yolo-aside{display:flex;flex-direction:column;gap:16px}
+.rw-yolo-side-card{padding:20px}
+.rw-yolo-side-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:17px;letter-spacing:.11em;font-size:10px;font-weight:700;color:#b8d9e8}
+.rw-yolo-chip{font-size:9px;color:#7de3ff;border:1px solid #30b7e052;background:#027da21a;padding:5px 8px;border-radius:6px}
+.rw-yolo-side-card h2{font-size:19px;letter-spacing:-.025em;margin:0 0 7px}
+.rw-yolo-side-card p{font-size:12px;line-height:1.65;color:#9fb9c9;margin:0}
+.rw-yolo-model-spec{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid #607e9924;margin-top:14px;padding-top:13px;font-size:12px;color:#9cb9cb}
+.rw-yolo-model-spec strong{color:#ebf7ff;font-size:12px;font-weight:600}
+.rw-yolo-threshold-label{display:flex;justify-content:space-between;font-size:12px;color:#adc9d8;margin:7px 0 16px}
+.rw-yolo-threshold-label strong{color:#63ddf7}
+.rw-yolo-page input[type=range]{width:100%;accent-color:#35cdef;cursor:pointer}
+.rw-yolo-hint{margin-top:12px!important}
+.rw-yolo-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.rw-yolo-summary>div{padding:14px;border-radius:10px;border:1px solid #6a8da122;background:#071c2d7a}
+.rw-yolo-summary small{font-size:9px;letter-spacing:.1em;color:#89a6b9;display:block;margin-bottom:8px}
+.rw-yolo-summary strong{font-size:20px;color:#eefbff}
+.rw-yolo-empty{padding:15px;text-align:center;border:1px dashed #63889f40;border-radius:10px}
+.rw-yolo-result{display:flex;align-items:center;gap:12px;border:1px solid #4e89a02b;background:#07283a6b;padding:12px;margin-top:9px;border-radius:10px}
+.rw-yolo-result-dot{width:10px;height:10px;background:#2fe0e8;box-shadow:0 0 16px #2fe0e885;border-radius:50%;flex-shrink:0}
+.rw-yolo-result-main{display:flex;justify-content:space-between;align-items:center;width:100%;gap:12px}
+.rw-yolo-result-main div{display:flex;flex-direction:column;gap:4px}
+.rw-yolo-result-main strong{font-size:12px}.rw-yolo-result-main small{font-size:10px;color:#90adbc}
+.rw-yolo-result-main b{font-size:16px;color:#6fdef6}
+.rw-yolo-note{font-size:11px;line-height:1.6;color:#90aabb;border-left:2px solid #23b9df;padding:4px 10px}
+@keyframes rw-yolo-breathe{0%,100%{opacity:.65;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+@media(max-width:1050px){.rw-yolo-layout{grid-template-columns:1fr}.rw-yolo-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.rw-yolo-results{grid-column:1/-1}}
+@media(max-width:680px){.rw-yolo-header{flex-direction:column}.rw-yolo-api-state{align-self:flex-start}.rw-yolo-aside{display:flex}.rw-yolo-stage{min-height:170px}.rw-yolo-source-tools{align-items:stretch}.rw-yolo-header h1{font-size:2rem}.rw-yolo-topline{padding:13px}.rw-yolo-input-bar{padding:14px}.rw-yolo-page{padding-bottom:50px}}
+@media(prefers-reduced-motion:reduce){.rw-yolo-target-icon{animation:none}.rw-yolo-tab,.rw-yolo-primary,.rw-yolo-secondary{transition:none}.rw-yolo-tab:hover,.rw-yolo-primary:hover,.rw-yolo-secondary:hover{transform:none}}
+/* With an additional navigation destination, allow compact horizontal nav
+   scrolling rather than cutting off the account controls on medium desktops. */
+@media(min-width:1251px){.rw-topbar-links{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.rw-topbar-links::-webkit-scrollbar{display:none}.rw-topbar-links .nav-item{flex-shrink:0}}
+
+/* v27.1 — Upload-first, standalone detection workspace */
+.rw-yolo-upload-hero{margin-top:14px;min-height:46px;padding:12px 24px;font-size:13px;position:relative;z-index:4}
+.rw-yolo-stage.rw-yolo-dragover{outline:2px dashed #51dcef;outline-offset:-8px;background:radial-gradient(ellipse at 50% 35%,#124761,#091323 70%)}
+.rw-yolo-placeholder{z-index:1}
+.rw-yolo-page .rw-yolo-header{position:relative}
+
+.rw-guest-yolo-lock{margin-bottom:20px;padding:18px 20px;border:1px solid #4cbde355;border-radius:14px;background:#12354ad9;color:#e7f9ff}
+.rw-guest-yolo-lock strong{display:block;font-size:17px}.rw-guest-yolo-lock p{font-size:12px;margin:8px 0 12px;color:#a7cddd}
+.rw-guest-yolo-lock button{padding:9px 14px;border:1px solid #59ddeb;border-radius:9px;background:#0b5464;color:white;cursor:pointer}
+/* RoadWatch v27.2: emphasized entry, operational feedback, and Home/Login spotlight */
+.rw-topbar-links .rw-nav-yolo-feature{border:1px solid #3edfe89c!important;background:linear-gradient(120deg,#0d5765c4,#0c314dbf)!important;color:#e7feff!important;box-shadow:0 0 0 1px #08b9d620,0 4px 18px #19bded30;position:relative}
+.rw-topbar-links .rw-nav-yolo-feature:hover{border-color:#a1fcff!important;box-shadow:0 0 0 1px #42f7f560,0 5px 24px #08daf64a}
+.rw-topbar-links .rw-nav-yolo-feature.active{background:linear-gradient(110deg,#007f96,#134d83)!important;box-shadow:0 0 20px #16deff45}
+.rw-nav-ai-tag{border-radius:5px;padding:3px 5px;background:#6af3e8;color:#002a39;font-size:9px;font-weight:850;letter-spacing:.08em}
+.rw-yolo-heading-chip{display:inline-flex;vertical-align:middle;border:1px solid #46ddf3ad;border-radius:7px;padding:7px 9px;background:#0b6d8240;color:#83f2ff;font:700 11px/1 system-ui;letter-spacing:.1em}
+.rw-yolo-detect-button:not(:disabled){background:linear-gradient(110deg,#0a7f99,#123e66);border-color:#2de7e3;color:#f4ffff;box-shadow:0 6px 18px #14cde522;min-width:176px}
+.rw-yolo-detect-button:not(:disabled):hover{box-shadow:0 8px 26px #00e4f65a}
+.rw-yolo-busy{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:#071728e9;color:#eeffff;backdrop-filter:blur(4px);padding:20px}
+.rw-yolo-busy[hidden]{display:none!important}
+.rw-yolo-busy strong{font-size:18px}
+.rw-yolo-busy small{color:#a7d5e3;font-size:12px}
+.rw-yolo-spinner{width:43px;height:43px;border-radius:50%;border:3px solid #165a7f;border-top-color:#38f7eb;box-shadow:0 0 16px #1bd9e738;animation:rw-yolo-spin .85s linear infinite}
+@keyframes rw-yolo-spin{to{transform:rotate(1turn)}}
+.rw-yolo-troubleshooting{margin-top:14px;padding:15px 17px;border:1px solid #e5a76e77;background:#7a351829;border-radius:12px}
+.rw-yolo-troubleshooting[hidden]{display:none!important}
+.rw-yolo-troubleshooting strong{font-size:13px;color:#ffdcb7;display:block;margin-bottom:4px}
+.rw-yolo-troubleshooting p{font-size:12px;line-height:1.65;color:#f9cfb7;margin:5px 0 12px}
+.rw-yolo-troubleshooting button{font-size:11px}
+.rw-yolo-page .rw-yolo-tabs{margin-bottom:22px}
+.rw-yolo-results-list .rw-yolo-empty{text-align:left;line-height:1.75;padding:17px;color:#b6d4dd}
+.rw-login-yolo-spotlight{display:flex;align-items:flex-start;gap:13px;margin:17px 0 19px;padding:15px;border:1px solid #3fe2e262;border-radius:13px;background:linear-gradient(120deg,#064c6180,#102a4760);box-shadow:inset 0 1px 0 #97f8fc18}
+.rw-login-yolo-spotlight .rw-login-yolo-icon{width:38px;height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#04bfda27;border:1px solid #30e8fc5c;color:#a4ffff;font-size:23px}
+.rw-login-yolo-spotlight strong{font-size:12px;color:#bcffff;letter-spacing:.04em;display:block;margin-bottom:6px}
+.rw-login-yolo-spotlight p{font-size:12px;line-height:1.6;color:#a9d1dc;margin:0}
+.rw-web-yolo-home{background:linear-gradient(145deg,#06111d,#0d2635);padding:clamp(42px,6vw,96px) 0;color:#f3feff;position:relative;overflow:hidden}
+.rw-web-yolo-home::before{content:'';position:absolute;width:380px;height:380px;background:#21efff14;filter:blur(95px);right:-130px;top:-130px;pointer-events:none}
+.rw-web-yolo-home-inner{width:min(1160px,calc(100% - 44px));margin:auto;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr);align-items:center;gap:clamp(24px,5vw,75px)}
+.rw-web-yolo-home-kicker{font-size:11px;letter-spacing:.18em;color:#54e4e8;font-weight:800}
+.rw-web-yolo-home h2{font-size:clamp(28px,4vw,52px);letter-spacing:-.045em;line-height:1.14;margin:15px 0 18px}
+.rw-web-yolo-home h2 em{font-style:normal;color:#65d9e8}
+.rw-web-yolo-home p{font-size:14px;color:#b2ccd7;max-width:630px;line-height:1.85}
+.rw-web-yolo-home-tags{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 22px}
+.rw-web-yolo-home-tags span{font-size:11px;border:1px solid #3b88957a;border-radius:100px;padding:7px 11px;color:#d8f8fe;background:#0a40514d}
+.rw-web-yolo-home-cta{display:inline-flex;align-items:center;padding:13px 21px;border:1px solid #89fffd;border-radius:10px;background:linear-gradient(105deg,#1dc0d4,#70edee);color:#052b37!important;text-decoration:none;font-weight:800;font-size:13px;box-shadow:0 12px 25px #15dce926}
+.rw-web-yolo-home-cta:hover{filter:brightness(1.08)}
+.rw-web-yolo-home-steps{padding:23px;border:1px solid #2aaecb59;border-radius:18px;background:#0b2532c7;box-shadow:0 18px 65px #0209128c}
+.rw-web-yolo-home-steps>strong{font-size:12px;letter-spacing:.15em;color:#73e7e7;display:block;margin-bottom:18px}
+.rw-web-yolo-home-step{display:flex;gap:13px;align-items:flex-start;padding:14px 0;border-top:1px solid #29647b55}
+.rw-web-yolo-home-step b{font-size:16px;color:#55e4ec}.rw-web-yolo-home-step span{display:block;font-size:13px;font-weight:700;margin-bottom:3px}
+.rw-web-yolo-home-step small{color:#a6c8d8;font-size:11px;line-height:1.7}
+@media(max-width:780px){.rw-web-yolo-home-inner{grid-template-columns:1fr}.rw-web-yolo-home-steps{padding:18px}}
+@media(prefers-reduced-motion:reduce){.rw-yolo-spinner{animation:none}}

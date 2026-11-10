@@ -1,0 +1,27 @@
+ROADWATCH v26 — 404 FIX / EASY LAUNCH
+===================================
+
+The earlier launcher always used http://127.0.0.1:8080/ even when
+another server was already using port 8080. That could show a 404
+from the WRONG local website.
+
+1. Extract this ENTIRE ZIP to its own folder (not inside a second copy).
+2. Find START_ROADWATCH_OFFLINE_WINDOWS.bat alongside index.html.
+3. Double-click START_ROADWATCH_OFFLINE_WINDOWS.bat.
+4. Keep the black server window open.
+5. It opens the CORRECT RoadWatch site automatically.
+   If the browser doesn't open, copy the precise URL printed under
+   OPEN THIS EXACT ADDRESS in the black server window.
+6. Do not hardcode 8080: if occupied, the new launcher may choose 8081,
+   8082, 8083, or another available port.
+7. For GSAP, after the RoadWatch page loads, press F12 > Console:
+   window.RoadWatchGSAPStarter?.engine
+   Expected: "GSAP" (with installed library) or
+             "Web Animations fallback" (no GSAP yet).
+
+The motion layer uses a local GSAP download when available. The launcher
+tries to download it on first run and can fall back to native animations.
+The backend FastAPI server, when required by your deployment, is separate.
+
+Do not open index.html via file:// and do not run the previous old
+Windows launcher from a different RoadWatch folder.

@@ -1,0 +1,10 @@
+ROADWATCH v26 — FIXED FLICKERING TRANSITIONS
+
+1. Unzip and copy ALL files into the RoadWatch dashboard folder (with index.html).
+2. Replace the old frontend files. Do not replace your separate FastAPI / Flutter projects.
+3. Open http://127.0.0.1:8080 (with your local server running).
+4. Ctrl+Shift+R; close and reopen the tab after the new offline service worker activates.
+5. Scroll pages up and down: no repeated disappearing content.
+6. Map wheel scrolls the page; drag the map, click pins, use +/− to zoom.
+
+See README_ROADWATCH_V26.md for the complete change list and QA_ROADWATCH_V26.md for test details.

@@ -627,45 +627,14 @@ async function initializeOverviewMap() {
         destroyOverviewMap();
 
 
-        if (
-            mappedDetections.length === 0
-        ) {
-
-            if (loading) {
-
-                loading.classList.add(
-                    "hidden"
-                );
-            }
-
-
-            if (empty) {
-
-                empty.classList.remove(
-                    "hidden"
-                );
-
-
-                empty.innerHTML = `
-                    <div class="overview-map-empty-icon">
-                        !
-                    </div>
-
-                    <strong>
-                        No mapped pothole detections
-                    </strong>
-
-                    <span>
-                        No GPS-linked pothole detections
-                        are currently available.
-                    </span>
-                `;
-            }
-
-
-            return;
+        // Keep the map draggable even when no mapped detections exist.
+        // The empty-state message is a small non-interactive note, not an overlay.
+        if (mappedDetections.length === 0 && empty) {
+            empty.classList.remove("hidden");
+            empty.innerHTML = `<div class="overview-map-empty-icon" aria-hidden="true">⌖</div>
+                <strong>No mapped potholes yet</strong>
+                <span>GPS-linked detections will appear as selectable map pins.</span>`;
         }
-
 
         roadWatchOverviewMap =
             L.map(
@@ -674,24 +643,26 @@ async function initializeOverviewMap() {
                     zoomControl:
                         true,
 
+                    // v26.4: user-requested mouse-wheel zoom on the Overview map.
+                    // Debounce steps to keep markers and tile transitions stable.
+                    scrollWheelZoom: true,
+                // Gentle wheel increments; preserve native drag and zoom buttons.
+                wheelDebounceTime: 120,
+                wheelPxPerZoomLevel: 165,
+
                     attributionControl:
                         true
                 }
             );
 
 
-        L.tileLayer(
-            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
-            {
-                maxZoom:
-                    19,
-
-                attribution:
-                    "&copy; OpenStreetMap contributors"
-            }
-        ).addTo(
-            roadWatchOverviewMap
-        );
+        if (window.RoadWatchOffline) {
+            window.RoadWatchOffline.addMapBase(roadWatchOverviewMap);
+        } else {
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19, attribution: "&copy; OpenStreetMap contributors"
+            }).addTo(roadWatchOverviewMap);
+        }
 
 
         roadWatchOverviewMarkers = [];
@@ -718,9 +689,11 @@ async function initializeOverviewMap() {
         );
 
 
-        fitOverviewMapToMarkers(
-            mappedDetections
-        );
+        if (mappedDetections.length) {
+            fitOverviewMapToMarkers(mappedDetections);
+        } else {
+            roadWatchOverviewMap.setView([8, 125], 6, {animate:false});
+        }
 
 
         if (loading) {
@@ -795,39 +768,16 @@ function getMappedDetections(
     }
 
 
-    return detections.filter(
-        detection => {
+    return detections.filter(detection => {
+        if (!detection || detection.latitude === null || detection.longitude === null ||
+            detection.latitude === undefined || detection.longitude === undefined ||
+            String(detection.latitude).trim() === '' || String(detection.longitude).trim() === '') return false;
+        const latitude = Number(detection.latitude);
+        const longitude = Number(detection.longitude);
+        return Number.isFinite(latitude) && Number.isFinite(longitude) &&
+            latitude >= -90 && latitude <= 90 && longitude >= -180 && longitude <= 180;
+    });
 
-            const latitude =
-                Number(
-                    detection.latitude
-                );
-
-
-            const longitude =
-                Number(
-                    detection.longitude
-                );
-
-
-            return (
-                Number.isFinite(
-                    latitude
-                ) &&
-                Number.isFinite(
-                    longitude
-                ) &&
-                latitude >= -90 &&
-                latitude <= 90 &&
-                longitude >= -180 &&
-                longitude <= 180 &&
-                !(
-                    latitude === 0 &&
-                    longitude === 0
-                )
-            );
-        }
-    );
 }
 
 
@@ -972,7 +922,8 @@ function fitOverviewMapToMarkers(
 
         roadWatchOverviewMap.setView(
             bounds.getCenter(),
-            15
+            15,
+            { animate: false }
         );
 
 
@@ -987,55 +938,23 @@ function fitOverviewMapToMarkers(
                 ],
 
                 maxZoom:
-                    16
+                    16,
+                animate:
+                    false
             }
         );
     }
 
 
-    setTimeout(
-        () => {
+    // v24: The initial fit is already complete. A second delayed fit caused
+    // marker icons to shift between pointer position and click, especially on
+    // SPA re-entry. Update Leaflet sizing without moving the map camera.
+    const mapAtFit = roadWatchOverviewMap;
+    requestAnimationFrame(() => {
+        if (roadWatchOverviewMap !== mapAtFit || !mapAtFit.getContainer().isConnected) return;
+        mapAtFit.invalidateSize({ pan: false });
+    });
 
-            if (
-                roadWatchOverviewMap
-            ) {
-
-                roadWatchOverviewMap
-                    .invalidateSize();
-
-
-                if (
-                    detections.length === 1
-                ) {
-
-                    roadWatchOverviewMap
-                        .setView(
-                            bounds.getCenter(),
-                            15
-                        );
-
-
-                } else {
-
-                    roadWatchOverviewMap
-                        .fitBounds(
-                            bounds,
-                            {
-                                padding: [
-                                    30,
-                                    30
-                                ],
-
-                                maxZoom:
-                                    16
-                            }
-                        );
-                }
-            }
-
-        },
-        250
-    );
 }
 
 

@@ -1,0 +1,31 @@
+/* RoadWatch v23 — Leaflet integrity & interactive overlay rules.
+   Leaflet controls all CSS transforms on its panes, tiles, markers and popups.
+   Never force transform:none on a leaflet-* element. */
+#page-content #roadwatch-map, #page-content #overview-map {
+  cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none;
+}
+#page-content #roadwatch-map.leaflet-dragging,
+#page-content #overview-map.leaflet-dragging {cursor:grabbing}
+#page-content :is(#roadwatch-map,#overview-map) .leaflet-pane,
+#page-content :is(#roadwatch-map,#overview-map) .leaflet-map-pane {pointer-events:auto}
+#page-content :is(#roadwatch-map,#overview-map) .leaflet-marker-icon {
+  pointer-events:auto;cursor:pointer;
+}
+#page-content :is(#roadwatch-map,#overview-map) .leaflet-marker-icon:hover {z-index:1000}
+#page-content :is(#roadwatch-map,#overview-map) .leaflet-control-container{position:relative;z-index:1000;pointer-events:none}
+#page-content :is(#roadwatch-map,#overview-map) .leaflet-control{pointer-events:auto}
+#page-content .map-loading.hidden,
+#page-content .map-empty.hidden,
+#page-content .overview-map-state.hidden{display:none!important;pointer-events:none!important}
+/* Loading & empty overlays are informational, not full-size invisible shields. */
+#page-content .map-loading{pointer-events:none!important}
+#page-content .map-empty:not(.hidden){pointer-events:none!important;inset:auto 14px 14px;min-height:0;width:min(330px,calc(100% - 28px));padding:18px;border-radius:16px;background:rgba(3,17,32,.94);border:1px solid rgba(118,228,234,.22);backdrop-filter:blur(11px)}
+#page-content .overview-map-state{pointer-events:none!important}
+#page-content .overview-map-state:not(.hidden){inset:auto 12px 12px!important;width:min(300px,calc(100% - 24px));height:auto!important;min-height:0!important;padding:14px!important;border-radius:12px;background:rgba(4,19,33,.94);border:1px solid rgba(121,218,225,.2);z-index:800;backdrop-filter:blur(10px)}
+/* Selected pins retain their clickable outer hit area without changing Leaflet positioning. */
+#page-content .roadwatch-marker-wrapper,
+#page-content .overview-map-marker-wrapper{pointer-events:auto!important;overflow:visible!important}
+#page-content :is(#roadwatch-map,#overview-map) .leaflet-tooltip{pointer-events:none}
+@media (max-width:700px){
+  #page-content :is(#roadwatch-map,#overview-map) .leaflet-marker-icon{min-width:20px;min-height:20px}
+}

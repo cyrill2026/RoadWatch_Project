@@ -1,0 +1,87 @@
+/* ROADWATCH v28 — visual-depth finale. All effects are additive and exclude Leaflet, page transforms, and records. */
+:root{--rw28-turquoise:#42e6da;--rw28-sky:#72d5f2;--rw28-ease:cubic-bezier(.16,1,.3,1)}
+/* Fill the previously broken repeated 'Beyond the Login' area with a properly balanced, uninterrupted layout. */
+#login-gate .rv-login-information{position:relative;background:linear-gradient(180deg,#f3faf9 0,#fff 33%,#f7fbfa 100%);overflow:clip}
+#login-gate .rv-login-information>.rwf-login-brand-strip{position:relative}
+#login-gate .rv-about-wrap{width:min(1410px,calc(100% - clamp(32px,7.4vw,110px)))}
+#login-gate .rv-about-head{padding:clamp(48px,5.5vw,77px) 0 clamp(26px,3.7vw,45px);gap:clamp(24px,5vw,90px);align-items:center}
+#login-gate .rv-about-head h2{font-size:clamp(38px,4.45vw,69px);line-height:1.08;text-wrap:balance}
+#login-gate .rv-about-head>p{max-width:475px;font-size:clamp(14px,1.08vw,17px);color:#486b73;line-height:1.85}
+#login-gate .rv-about-cards{padding-bottom:clamp(45px,5.5vw,80px);gap:clamp(12px,1.6vw,22px)}
+#login-gate .rv-about-cards article{position:relative;overflow:hidden;min-height:207px;padding:clamp(22px,2.4vw,36px);border-radius:19px;border:1px solid #cbe8e5;background:linear-gradient(148deg,#fff 0%,#f4faf9 100%);box-shadow:0 14px 32px rgba(8,63,68,.05),inset 0 1px 0 #fff;isolation:isolate;transition:border-color .38s,box-shadow .38s,background .38s;}
+#login-gate .rv-about-cards article:before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent 4%,#36c9c1 25%,#8be6e1 59%,transparent 95%);transform:scaleX(.15);transform-origin:left;opacity:.4;transition:transform .75s var(--rw28-ease),opacity .7s;pointer-events:none}
+#login-gate .rv-about-cards article:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(280px circle at var(--rw28-x,50%) var(--rw28-y,10%),rgba(24,191,183,.12),transparent 64%);opacity:0;transition:opacity .35s}
+#login-gate .rv-about-cards article:hover{transform:none;border-color:#6ccec5;box-shadow:0 25px 58px rgba(7,82,82,.13),inset 0 1px 0 #fff}
+#login-gate .rv-about-cards article:hover:before{transform:scaleX(1);opacity:1}
+#login-gate .rv-about-cards article:hover:after{opacity:1}
+#login-gate .rv-about-cards article>span{position:relative;z-index:1;display:inline-flex;align-items:center;gap:8px;color:#008e87}
+#login-gate .rv-about-cards article>span:before{content:'';height:6px;width:6px;background:#0bada7;border-radius:50%;box-shadow:0 0 0 4px #0eaaa518}
+#login-gate .rv-about-cards h3{position:relative;z-index:1;font-size:clamp(19px,1.6vw,24px);margin:clamp(22px,2.7vw,39px) 0 10px;line-height:1.23}
+#login-gate .rv-about-cards p{position:relative;z-index:1;font-size:13px;line-height:1.82;color:#56727b}
+#login-gate .rv-about-head .rv-kicker{display:inline-block;position:relative;padding-left:19px;color:#0b9c96}
+#login-gate .rv-about-head .rv-kicker:before{content:'';position:absolute;left:0;top:4px;width:8px;height:8px;border:2px solid #26bfb5;border-radius:50%;box-shadow:0 0 12px #18b5a42b}
+/* Idle gradient-shifted typography instead of repeating bounce or layout shifts. */
+#login-gate .rv-about-head h2 em,#login-gate .rv-story-copy h2 em,#login-gate .rws-about h2 em{
+ background:linear-gradient(100deg,#09a69e 8%,#53cbc5 36%,#0b9992 61%,#20bcba 91%);
+ background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+ animation:rw28-type-glimmer 10s ease-in-out infinite alternate;
+}
+#login-gate .rv-story-copy h2 em{background-image:linear-gradient(110deg,#a2fff0,#42cfcf,#c0fff6,#62ddcc)}
+@keyframes rw28-type-glimmer{0%,13%{background-position:100% 50%}50%{background-position:20% 50%}87%,100%{background-position:80% 50%}}
+/* Space between login narrative and hero is deliberate, without a duplicate full-height light block. */
+#login-gate .rw28-feature-rail{width:min(1410px,calc(100% - clamp(32px,7.4vw,110px)));margin:0 auto;padding:23px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #cfe8e3;color:#315d66;font-size:11px;font-weight:800;letter-spacing:.13em}
+#login-gate .rw28-feature-rail b{color:#047f81;font-size:10px;letter-spacing:.1em}
+#login-gate .rw28-feature-rail span{display:inline-flex;align-items:center;gap:8px}#login-gate .rw28-feature-rail i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#11b9ab;box-shadow:0 0 0 5px #11b9ab15}
+/* Login form: deep glass and refined form states while retaining validation and backend login. */
+#login-gate .rv-login-form-panel{position:relative;isolation:isolate}
+#login-gate .rv-login-form-panel:before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 100% 4%,#24e5dd16,transparent 52%);}
+#login-gate .rw-login-yolo-spotlight{position:relative;overflow:hidden;border-color:#5cebe076;background:linear-gradient(114deg,#073e5099,#092f3f 75%);box-shadow:0 10px 32px #00f5e40a,inset 0 1px 0 #91ffff18;transition:border-color .3s,box-shadow .3s}
+#login-gate .rw-login-yolo-spotlight:after{content:'';position:absolute;top:-80%;left:-34%;width:24%;height:260%;transform:rotate(24deg);background:linear-gradient(90deg,transparent,#87fff415,transparent);pointer-events:none;animation:rw28-light-pass 9s ease-in-out infinite}
+#login-gate .rw-login-yolo-spotlight:hover{border-color:#8df4e7;box-shadow:0 15px 50px #0cb7aa25,inset 0 1px 0 #bfffff26}
+@keyframes rw28-light-pass{0%,24%{left:-38%}54%,100%{left:125%}}
+#login-gate .rw-login-yolo-icon{position:relative;animation:rw28-icon-breathe 5s ease-in-out infinite}
+@keyframes rw28-icon-breathe{0%,100%{box-shadow:0 0 0 0 #18eddd08}50%{box-shadow:0 0 0 9px #18eddd10}}
+#login-gate .rv-login-form-panel input{transition:background .22s,border-color .22s,box-shadow .22s}
+#login-gate .rv-login-form-panel input:focus{background:#10293b;box-shadow:0 0 0 3px #34e9d516,0 0 26px #26e8db13}
+#login-gate .rw-login-submit,#login-gate .rw-guest-entry-button{position:relative;overflow:hidden;transition:box-shadow .32s,filter .25s,transform .25s}
+#login-gate .rw-login-submit:hover,#login-gate .rw-guest-entry-button:hover{box-shadow:0 12px 34px #18d6d043,0 0 22px #55fbe41d}
+#login-gate .rw-login-submit:active,#login-gate .rw-guest-entry-button:active{transform:scale(.986)}
+#login-gate .rv-vision-legend{box-shadow:0 10px 40px #0af4e211,0 0 27px #13fce10e;transition:box-shadow .3s}
+#login-gate .rv-vision-legend:hover{box-shadow:0 12px 42px #1becdc23}
+/* Reveal uses non-layout-affecting illumination: old sections never become hidden while scrolling. */
+#login-gate .rw28-spotlight-in,#page-content .rw28-spotlight-in{position:relative}
+#login-gate .rw28-spotlight-in:before,#page-content .rw28-spotlight-in:before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(104deg,transparent 32%,#65fff516 49%,transparent 69%);background-size:250% 100%;background-position:100% 50%;opacity:0}
+#login-gate .rw28-spotlight-in.rw28-entered:before,#page-content .rw28-spotlight-in.rw28-entered:before{animation:rw28-reveal-flare 1.25s var(--rw28-ease) both}
+@keyframes rw28-reveal-flare{0%{opacity:0;background-position:100% 50%}30%{opacity:1}100%{opacity:0;background-position:0 50%}}
+/* Refined existing dashboard controls; exclude map elements, data panels and interactive chart canvases. */
+#page-content :is(.quick-action-card,.settings-card,.analytics-chart-card,.dashboard-card:not(.map-container-card):not(.overview-map-card)){
+ transition:border-color .28s,box-shadow .32s,background-color .32s;
+}
+#page-content :is(.quick-action-card,.settings-card,.analytics-chart-card,.dashboard-card:not(.map-container-card):not(.overview-map-card)):hover{box-shadow:0 18px 44px #030c1c2d,0 0 0 1px #25dadd18}
+#page-content .rw28-pointer-lit{--rw28-x:50%;--rw28-y:50%}
+#page-content button:not(.leaflet-control-zoom-in):not(.leaflet-control-zoom-out):focus-visible{outline:2px solid #85f4ed;outline-offset:3px}
+/* YOLO image-only interface: single focused workspace, richer lighting, stable controls. */
+#page-content .rw28-yolo-page{position:relative;padding-bottom:48px}
+#page-content .rw28-yolo-head{padding:clamp(12px,2vw,28px) 0 18px}
+#page-content .rw28-yolo-head h1{letter-spacing:-.058em;text-wrap:balance}
+#page-content .rw28-yolo-head p{max-width:760px;color:#abc5d4}
+#page-content .rw28-yolo-caption{display:flex;gap:11px;align-items:center;flex-wrap:wrap;margin-top:22px;color:#5adfe7;font-size:10px;letter-spacing:.11em;font-weight:850}
+#page-content .rw28-yolo-caption i{height:1px;width:28px;background:linear-gradient(90deg,#61e7e3,transparent)}
+#page-content .rw28-image-stage{border:1px solid #41afc663;box-shadow:inset 0 0 50px #0bdfe511,0 20px 48px #020e1d75;overflow:hidden}
+#page-content .rw28-image-stage:before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 50% 40%,#2ceaff0d,transparent 65%)}
+#page-content .rw28-image-stage .rw-yolo-placeholder{position:relative;isolation:isolate}
+#page-content .rw28-image-controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+#page-content .rw28-download:not(:disabled){border-color:#48b7b2;color:#ccfdf3}
+#page-content .rw-yolo-side-card{position:relative;overflow:hidden;border-color:#4fa8bd38;transition:border-color .35s,box-shadow .35s}
+#page-content .rw-yolo-side-card:hover{border-color:#70cfdb70;box-shadow:0 12px 32px #01152661}
+#page-content .rw-yolo-model-spec{gap:16px}
+#page-content .rw-yolo-primary,#page-content .rw-yolo-secondary{transition:filter .22s,box-shadow .28s,background .25s,transform .25s;touch-action:manipulation}
+#page-content .rw-yolo-detect-button:not(:disabled){box-shadow:0 8px 28px #0de8d12e,inset 0 1px 0 #dfffff2c}
+#page-content .rw-yolo-detect-button:disabled{cursor:not-allowed}
+#page-content .rw-yolo-results-list .rw-yolo-result{animation:rw28-result-appear .42s var(--rw28-ease) both}
+@keyframes rw28-result-appear{from{opacity:.45;filter:brightness(.7)}to{opacity:1;filter:brightness(1)}}
+/* Functional safeguards: hidden attribute must always trump visual classes. */
+#page-content .rw-yolo-page [hidden],#login-gate [hidden]{display:none!important}
+@media(max-width:850px){#login-gate .rv-about-head{grid-template-columns:1fr;align-items:start;padding-top:55px}#login-gate .rv-about-cards{grid-template-columns:1fr}#login-gate .rv-about-cards article{min-height:0}#login-gate .rw28-feature-rail{letter-spacing:.05em}}
+@media(max-width:650px){#login-gate .rv-about-wrap,#login-gate .rw28-feature-rail{width:calc(100% - 36px)}#login-gate .rv-about-head{padding-top:44px}#page-content .rw28-image-controls{align-items:stretch}#page-content .rw28-image-controls>button,#page-content .rw28-image-controls>label{flex:1 1 140px;text-align:center}#page-content .rw28-yolo-caption{gap:8px}}
+@media(prefers-reduced-motion:reduce){#login-gate .rv-about-head h2 em,#login-gate .rv-story-copy h2 em,#login-gate .rws-about h2 em,#login-gate .rw-login-yolo-spotlight:after,#login-gate .rw-login-yolo-icon,#page-content .rw-yolo-results-list .rw-yolo-result{animation:none!important}#login-gate .rw28-spotlight-in:before,#page-content .rw28-spotlight-in:before{animation:none!important;display:none}}

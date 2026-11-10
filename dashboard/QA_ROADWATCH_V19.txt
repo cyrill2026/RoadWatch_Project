@@ -1,0 +1,17 @@
+RoadWatch Aurora v19 — QA summary
+===============================
+Source: RoadWatch Aurora v18 frontend
+Target: v19 precision Digital Road Lab + Login discovery UI
+
+PASS — JavaScript syntax: 39 first-party JS files, 0 failures.
+PASS — CSS parsing: 37 CSS files, 0 parsing errors.
+PASS — Home/Login Digital Road Lab fallback: 1440px / 390px browser renders, no page errors.
+PASS — Mode buttons: Scan -> Network text/visual state updates.
+PASS — Pothole target: follows the renderer's road-projected target.
+PASS — Horizontal overflow checks: Digital Road Lab at 1440px / 390px.
+PASS — Auth, API, Maps, Records, Analytics, Settings, Guest, v18 vehicle module hashes unchanged.
+PASS — Local CSS/JS/image references on entry point HTML.
+LIMITATION — Browser environment cannot initialize WebGL or access local server; full GPU scene and remote 3D models not visually tested.
+LIMITATION — Live backend, real login/data controls not testable in this frontend-only package.
+
+To verify in deployment: open Login, choose Car/Motorcycle/Replay, scroll to Digital Road Lab, test Scan/Locate/Network, then check authenticated Home, Map, Records, and responsive views.

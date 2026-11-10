@@ -150,7 +150,7 @@ function installHUD(container){
     container.appendChild(pin);
   }
   let fallback=container.querySelector('.rw-3d-fallback');
-  if(!fallback){fallback=document.createElement('div');fallback.className='rw-3d-fallback';fallback.setAttribute('role','status');fallback.hidden=true;fallback.textContent='The 3D vehicle preview needs an internet connection to load its models.';container.appendChild(fallback)}
+  if(!fallback){fallback=document.createElement('div');fallback.className='rw-3d-fallback';fallback.setAttribute('role','status');fallback.hidden=true;fallback.textContent='The optional 3D vehicle preview could not load; other RoadWatch features remain available.';container.appendChild(fallback)}
   let loading=container.querySelector('.rw-3d-loading');
   if(!loading){loading=document.createElement('div');loading.className='rw-3d-loading';loading.textContent='PREPARING 3D ROAD SCENE';container.appendChild(loading)}
   return {hud,phone,result,pin,fallback,loading};

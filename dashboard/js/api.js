@@ -32,6 +32,9 @@ baseURL: "http://127.0.0.1:8000",
         endpoint,
         options = {}
     ) {
+        if (window.RoadWatchGuest?.isGuest?.()) {
+            throw new Error('Guest access is presentation-only. Sign in to view live RoadWatch data.');
+        }
 
         const response = await fetch(
             `${this.baseURL}${endpoint}`,
@@ -212,6 +215,7 @@ baseURL: "http://127.0.0.1:8000",
     // ========================================================
 
     async deleteDetection(id) {
+        if (window.RoadWatchGuest?.isGuest?.()) throw new Error('Sign in as an administrator to perform this action.');
         const numericId = Number(id);
         if (!Number.isSafeInteger(numericId) || numericId <= 0) {
             throw new Error("Invalid detection ID; deletion cancelled.");
@@ -239,6 +243,7 @@ baseURL: "http://127.0.0.1:8000",
 
     // Change a pothole's verification status in PostgreSQL.
     async updateDetectionStatus(id, verificationStatus) {
+        if (window.RoadWatchGuest?.isGuest?.()) throw new Error('Sign in as an administrator to perform this action.');
         const numericId = Number(id);
         const valid = ["Unverified", "Verified", "Resolved"];
         if (!Number.isSafeInteger(numericId) || numericId <= 0 ||
@@ -256,6 +261,7 @@ baseURL: "http://127.0.0.1:8000",
 
     // Download the PDF response directly; it is NOT a JSON endpoint.
     async downloadPotholeReport() {
+        if (window.RoadWatchGuest?.isGuest?.()) throw new Error('Sign in as an administrator to perform this action.');
         const response = await fetch(`${this.baseURL}/reports/potholes.pdf`, {
             headers: { Accept: "application/pdf" }, credentials: "include"
         });
@@ -284,6 +290,7 @@ baseURL: "http://127.0.0.1:8000",
         latitude,
         longitude
     }) {
+        if (window.RoadWatchGuest?.isGuest?.()) throw new Error('Guest mode cannot create records.');
 
         return await this.request(
             "/detections",
@@ -318,6 +325,7 @@ baseURL: "http://127.0.0.1:8000",
 // ============================================================
 
 async function updateAPIStatus() {
+    if(window.RoadWatchGuest?.isGuest?.())return;
 
     const statusElement =
         document.getElementById(

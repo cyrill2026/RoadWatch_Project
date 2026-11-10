@@ -25,6 +25,8 @@ if (!window.__roadWatchDashboardInitialized) {
 // ============================================================
 
 let currentPageRequest = 0;
+// v27.1: distinguish the actual YOLO workspace from the Overview route.
+window.RoadWatchDashboardBuild = "v27.2-image-video-fixed";
 
 
 // ============================================================
@@ -68,8 +70,11 @@ async function initializeApplication() {
     // ========================================================
 
     // Begin at Home after authentication. Other pages remain reachable through nav.
-    const initialPage = "home";
-    history.replaceState(null, "", `${location.pathname}${location.search}#home`);
+    const requestedPage = location.hash.slice(1).trim();
+    const initialPage = getPageFileName(requestedPage) ? requestedPage : "home";
+    if (location.hash !== `#${initialPage}`) {
+        history.replaceState(null, "", `${location.pathname}${location.search}#${initialPage}`);
+    }
 
 
     setActiveNavigation(
@@ -119,17 +124,7 @@ async function loadComponent(
 
     try {
 
-        const cacheBuster =
-            Date.now();
-
-
-        const response =
-            await fetch(
-                `${componentPath}?v=${cacheBuster}`,
-                {
-                    cache: "no-store"
-                }
-            );
+        const response = await fetch(componentPath, { cache: "no-store" });
 
 
         if (!response.ok) {
@@ -299,15 +294,13 @@ function setActiveNavigation(
         );
 
 
-    navigationItems.forEach(
-        item => {
-
-            item.classList.toggle(
-                "active",
-                item.dataset.page === page
-            );
+    navigationItems.forEach(item => {
+        const active=item.dataset.page===page;
+        item.classList.toggle('active',active);
+        if(active && (window.innerWidth <= 760 || (item.closest('.rw-topbar-links')?.scrollWidth > item.closest('.rw-topbar-links')?.clientWidth))) {
+            requestAnimationFrame(()=>item.scrollIntoView({block:'nearest',inline:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));
         }
-    );
+    });
 }
 
 
@@ -348,23 +341,26 @@ async function loadPage(
     // PAGE LOADING STATE
     // ========================================================
 
-    pageContent.innerHTML = `
+    // Keep the previous view visible while a fast fetch resolves. If loading
+    // takes longer, show skeletons without allowing interaction with stale data.
+    const loadingTimer = setTimeout(() => {
+        if (requestId === currentPageRequest) {
+            pageContent.innerHTML = `<div class="rw-aurora-skeleton" role="status" aria-label="Loading RoadWatch page">
+              <div class="rw-sk-title rw-sk"></div><div class="rw-sk-sub rw-sk"></div>
+              <div class="rw-sk-grid"><div class="rw-sk-card rw-sk"></div><div class="rw-sk-card rw-sk"></div><div class="rw-sk-card rw-sk"></div></div>
+              <div class="rw-sk-large rw-sk"></div></div>`;
+        }
+    }, 260);
 
-        <div class="page-loader">
-
-            <div class="loader-spinner"></div>
-
-            <p>
-                Loading...
-            </p>
-
-        </div>
-
-    `;
-
-
-    const pagePath =
-        `components/${getPageFileName(page)}`;
+    const pageFilename = getPageFileName(page);
+    if (!pageFilename) {
+        clearTimeout(loadingTimer);
+        if (requestId === currentPageRequest) {
+            pageContent.innerHTML = '<div class="component-error" role="alert">This RoadWatch page is not recognized. Please update the dashboard files.</div>';
+        }
+        return;
+    }
+    const pagePath = `components/${pageFilename}`;
 
 
     try {
@@ -373,17 +369,7 @@ async function loadPage(
         // CACHE BUSTER
         // ====================================================
 
-        const cacheBuster =
-            Date.now();
-
-
-        const response =
-            await fetch(
-                `${pagePath}?v=${cacheBuster}`,
-                {
-                    cache: "no-store"
-                }
-            );
+        const response = await fetch(pagePath, { cache: "no-store" });
 
 
         if (!response.ok) {
@@ -396,7 +382,12 @@ async function loadPage(
 
         const html =
             await response.text();
+        clearTimeout(loadingTimer);
 
+        // The YOLO route must never silently render the Overview component.
+        if (page === "web-yolo" && !html.includes('id="rw-yolo-page"')) {
+            throw new Error("YOLO component missing or stale. Verify components/web-yolo.html in the dashboard folder.");
+        }
 
         // ====================================================
         // IGNORE OUTDATED REQUEST
@@ -415,17 +406,23 @@ async function loadPage(
         // DISPLAY PAGE
         // ====================================================
 
-        pageContent.innerHTML =
-            html;
+        const applyNewPage = () => {
+            pageContent.innerHTML = html;
+            pageContent.dataset.rwPage = page;
+            updateNavbar(page);
+        };
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const guest = window.RoadWatchGuest?.isGuest?.() || false;
+        // v26: Never snapshot/animate the operational workspace.
+        // Document View Transitions captured live Leaflet tiles while moving
+        // and combined with nested entrance animations to cause flashing.
+        // A direct DOM swap also keeps the Map's interaction plane stable.
+        applyNewPage();
 
-
-        // ====================================================
-        // UPDATE NAVBAR
-        // ====================================================
-
-        updateNavbar(
-            page
-        );
+        if (guest) {
+            window.RoadWatchGuest.render(page);
+            return;
+        }
 
 
         // ====================================================
@@ -433,98 +430,24 @@ async function loadPage(
         // ====================================================
 
         // ============================================================
-// PAGE ANIMATION — SELF-CONTAINED
-// ============================================================
-
-try {
-    pageContent.classList.remove("rw-page-enter");
-
-    const reducedMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (!reducedMotion) {
-        const panelSelector = [
-            ".overview-header",
-            ".stat-card",
-            ".dashboard-card",
-            ".quick-action-card"
-        ].join(", ");
-
-        const panels = Array.from(
-            pageContent.querySelectorAll(panelSelector)
-        ).filter(function (panel) {
-            const parent = panel.parentElement;
-
-            return !parent || !parent.closest(panelSelector);
-        });
-
-        panels.forEach(function (panel, index) {
-            panel.style.setProperty(
-                "--rw-enter-delay",
-                Math.min(index * 45, 225) + "ms"
-            );
-
-            const containsMap =
-                panel.matches(".overview-map-card") ||
-                Boolean(
-                    panel.querySelector(
-                        "#overview-map, #detection-map, " +
-                        ".leaflet-container, .overview-leaflet-map"
-                    )
-                );
-
-            panel.classList.toggle(
-                "rw-map-panel",
-                containsMap
-            );
-
-            panel.classList.add("rw-panel-enter");
-
-            function finishEntrance(event) {
-                if (event.target !== panel) {
-                    return;
-                }
-
-                panel.classList.remove("rw-panel-enter");
-
-                panel.removeEventListener(
-                    "animationend",
-                    finishEntrance
-                );
-            }
-
-            panel.addEventListener(
-                "animationend",
-                finishEntrance
-            );
-        });
-
-        // Restart the entrance animation.
-        void pageContent.offsetWidth;
-
-        pageContent.classList.add("rw-page-enter");
-    }
-} catch (animationError) {
-    // An animation problem must not stop the page from loading.
-    console.warn(
-        "RoadWatch animation skipped:",
-        animationError
-    );
-}
-
+// PAGE ANIMATION — v26 STABLE OPERATIONAL ROUTES
+// Do not re-animate the entire page or dashboard cards. The one-shot heading
+// animation is applied by js/roadwatch-v26-stability.js, outside map containers.
 
         // ====================================================
         // INITIALIZE PAGE JAVASCRIPT
         // ====================================================
 
-        await initializePageModule(
-            page
-        );
+        await initializePageModule(page);
+        if (page === 'map' && window.RoadWatchFocus?.pending) {
+            const id = window.RoadWatchFocus.pending;
+            window.RoadWatchFocus.pending = null;
+            if (typeof window.focusDetectionOnMap === 'function') window.focusDetectionOnMap(id);
+        }
 
 
     } catch (error) {
-
+        clearTimeout(loadingTimer);
         console.error(
             `Failed to load page ${page}:`,
             error
@@ -589,19 +512,22 @@ function getPageFileName(
         activity:
             "activity.html",
 
+        reports: "reports.html",
+
+        sync: "sync-center.html",
+
         settings:
             "settings.html",
 
         subscriptions:
-            "subscriptions.html"
+            "subscriptions.html",
+
+        "web-yolo": "web-yolo.html"
     };
 
 
-    return (
-        pages[page]
-        ||
-        "overview.html"
-    );
+    // Never fall back to Overview: that hid broken/unrecognized page links.
+    return pages[page] || null;
 }
 
 
@@ -667,7 +593,11 @@ function updateNavbar(
         },
 
 
+        reports: { breadcrumb: "Analysis", title: "Reports" },
+        sync: { breadcrumb: "Monitoring", title: "Sync Center" },
         subscriptions: { breadcrumb: "Explore", title: "Subscriptions" },
+
+        "web-yolo": { breadcrumb: "AI Vision", title: "YOLO Detection" },
 
         settings: {
 
@@ -796,6 +726,14 @@ async function initializePageModule(
         // ACTIVITY
         // ====================================================
 
+        case "reports":
+            if (typeof window.initializeRoadWatchReports === "function") await window.initializeRoadWatchReports();
+            break;
+
+        case "sync":
+            if (typeof window.initializeRoadWatchSync === "function") await window.initializeRoadWatchSync();
+            break;
+
         case "activity":
 
             if (
@@ -812,6 +750,17 @@ async function initializePageModule(
         // ====================================================
         // SETTINGS
         // ====================================================
+
+        case "web-yolo":
+            if (typeof window.initializeRoadWatchWebYOLO === "function") {
+                window.initializeRoadWatchWebYOLO();
+            } else {
+                console.error("RoadWatch YOLO UI script missing: js/roadwatch-web-yolo-v27.js");
+                document.querySelector("#rw-yolo-message")?.replaceChildren(
+                    document.createTextNode("YOLO interface script did not load. Refresh the dashboard and verify js/roadwatch-web-yolo-v27.js.")
+                );
+            }
+            break;
 
         case "settings":
 

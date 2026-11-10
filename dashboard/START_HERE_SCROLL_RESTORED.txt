@@ -1,0 +1,24 @@
+ROADWATCH v26 — Phase 2.1 scroll entrances restored (not a redesign)
+
+WHAT CHANGED
+- Adds one JS file: js/roadwatch-v26-scroll-restore.js
+- Registers it in index.html
+- All original map, backend, login, data, Chart.js and visual stability sources are unchanged.
+- Safe animations apply to content-level headings, descriptions, and section text.
+- No page root / card container / Leaflet / chart / canvas animations.
+- Plays once per newly loaded section, even when scrolling down long pages.
+- Older v26 stability styles stay intact to prevent flickering / disappearing markers.
+
+HOW TO RUN
+1. Extract ZIP to a NEW folder; do not merge into previous version.
+2. Open START_ROADWATCH_OFFLINE_WINDOWS.bat and keep console open.
+3. Log in and scroll through Analytics, Activity, Records, Settings etc.
+4. Ctrl+Shift+R after installing if the browser shows an older cached build.
+5. F12 Console: RoadWatchScrollEnhance.stats()
+6. RoadWatchScrollEnhance.setMode('full') (or 'calm', 'off').
+
+GSAP: The local Windows launcher installs official GSAP when Internet is available;
+if GSAP is absent, these scroll reveals fall back to browser Web Animations.
+
+TESTING: static script checks and isolated Chromium motion checks conducted;
+full Windows/real FastAPI/map behavior still requires verification locally.

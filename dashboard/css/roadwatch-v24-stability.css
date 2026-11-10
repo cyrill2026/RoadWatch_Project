@@ -1,0 +1,63 @@
+/* ROADWATCH v24 / Text Legibility & Stability
+ * Keep real semantic heading text paintable. Avoid nested transform/gradient
+ * clipping when multiple generations of motion controllers are present.
+ * Leaflet geometry is deliberately excluded: never touch .leaflet-* transforms.
+ */
+#page-content .rw10-workspace__copy h2{
+  display:block;position:relative;isolation:auto;
+  background:none!important;background-image:none!important;
+  -webkit-background-clip:initial!important;background-clip:initial!important;
+  color:#f1f8ff!important;-webkit-text-fill-color:#f1f8ff!important;
+  text-shadow:0 8px 34px rgba(9,25,43,.23);
+  overflow:visible!important;overflow-wrap:normal;word-break:normal;
+  text-wrap:balance;line-height:1.15!important;
+  padding-block:.05em .09em;margin-block:12px 9px!important;
+}
+/* Defensive compatibility if a browser keeps DOM from an old JS bundle. */
+#page-content .rw10-workspace__copy h2 :is(.rw18-reveal-word,.rw20-word){
+  color:inherit!important;-webkit-text-fill-color:currentColor!important;
+}
+#page-content .rw10-workspace__copy h2.rw20-words{
+  color:#f1f8ff!important;-webkit-text-fill-color:#f1f8ff!important;
+}
+#page-content .rw10-workspace__copy{min-width:0;overflow:visible}
+#page-content .rw10-workspace__eyebrow{overflow-wrap:anywhere}
+/* Keep page titles visible even if older user-cached word scripts are active. */
+#page-content :is(.overview-header,.map-page-header,.records-page-header,.analytics-page-header,.activity-page-header,.settings-page-header) h1{
+  overflow:visible;line-height:1.17!important;text-wrap:balance;
+}
+#page-content :is(.overview-header,.map-page-header,.records-page-header,.analytics-page-header,.activity-page-header,.settings-page-header) h1 .rw20-word{
+  -webkit-text-fill-color:currentColor;
+}
+/* Use readable status and wrapped control labels throughout all viewport widths. */
+#page-content :is(.rw10-workspace__nav,.rw21-layer-switch,.rw21-map-controls){min-width:0}
+#page-content :is(.rw10-workspace__jump,.rw21-layer-switch button){white-space:normal}
+@media(max-width:700px){
+  #page-content .rw10-workspace__copy h2{font-size:clamp(29px,7.2vw,41px)!important;line-height:1.15!important;letter-spacing:-.042em;max-width:100%}
+  #page-content .rw10-workspace{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){
+  #page-content .rw10-workspace__copy h2{transition:none!important;animation:none!important}
+}
+
+/* Tablet map toolbar: the two visualization modes must wrap instead of
+ * protruding past the right edge at ~768 px. Leaflet is unaffected. */
+@media(min-width:721px) and (max-width:900px){
+  #page-content .rw21-map-intelligence__header{flex-wrap:wrap;align-items:flex-start;gap:16px}
+  #page-content .rw21-map-intelligence__header>div:first-child{flex:1 1 360px;min-width:0}
+  #page-content .rw21-layer-switch{flex:0 0 auto;max-width:100%;flex-wrap:wrap}
+  #page-content .rw21-map-intelligence .rw21-layer-switch button{min-width:104px}
+}
+
+/* Operational content must never be visually unreadable mid-transition.
+ * Preserve directional translation and opacity, drop transient text blur. */
+#page-content .rw22-reveal,
+#page-content .rw20-reveal,
+#page-content .rwfx-item {filter:none!important}
+
+/* Small-screen workspace artwork is decorative: suppress the tiny cropped
+ * second RoadWatch lockup while retaining the orbit and heading copy. */
+@media(max-width:700px){
+  #page-content .rw10-workspace__visual .rwf-workspace-lockup,
+  #page-content .rw10-workspace__visual .rw10-workspace__caption {display:none!important}
+}

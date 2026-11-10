@@ -1,0 +1,53 @@
+/* RoadWatch v26 · Phase 2 noticeable but safe premium dashboard motion.
+ * CSS is scoped; never adds transforms to Leaflet, map containers, page roots,
+ * or chart canvases. Preserves existing colors and spacing.
+ */
+:root{--rw26p2-ease:cubic-bezier(.16,1,.3,1)}
+#page-content .rw26p2-card{position:relative}
+#page-content .rw26p2-card .rw26p2-sheen{
+  position:absolute!important;inset:0;z-index:2!important;
+  pointer-events:none!important;border-radius:inherit;
+  opacity:0;
+  background:
+    radial-gradient(ellipse 170px 170px at var(--rw26p2-x,50%) var(--rw26p2-y,45%),rgba(66,229,255,.24),rgba(56,158,242,.11) 38%,transparent 75%),
+    linear-gradient(112deg,transparent 12%,rgba(156,247,255,.038) 39%,transparent 57%);
+  transition:none!important;user-select:none;
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  #page-content .rw26p2-card.rw26p2-hover{
+    border-color:rgba(85,226,246,.46)!important;
+    box-shadow:0 19px 48px rgba(0,8,24,.32),0 0 0 1px rgba(61,215,253,.2),0 0 32px rgba(25,169,219,.12)!important;
+  }
+  #page-content .rw26p2-card.rw26p2-hover :is(.stat-icon,.analytics-metric-icon,.activity-summary-icon,.quick-action-icon){
+    filter:drop-shadow(0 0 10px rgba(76,218,248,.28));
+  }
+  #page-content .rw26p2-card :is(.stat-icon,.analytics-metric-icon,.activity-summary-icon,.quick-action-icon){
+    transition:filter .3s var(--rw26p2-ease);
+  }
+}
+/* True data-change feedback. The content and its original numeric text remain untouched. */
+@keyframes rw26p2-data-feedback{
+  0%{box-shadow:0 0 0 0 rgba(62,222,249,.42)}
+  55%{box-shadow:0 0 0 2px rgba(62,222,249,.30),0 0 28px rgba(62,222,249,.13)}
+  100%{box-shadow:0 0 0 0 rgba(62,222,249,0)}
+}
+#page-content .rw26p2-card.rw26p2-updated{animation:rw26p2-data-feedback .8s ease-out 1}
+/* Click response: transient child, never captures click events. */
+#page-content .rw26p2-ripple, .rw-topbar-tools .rw26p2-ripple{
+  position:absolute!important;width:26px;height:26px;z-index:8;
+  border-radius:50%;pointer-events:none!important;
+  transform:translate(-50%,-50%) scale(0);
+  background:radial-gradient(circle,rgba(202,252,255,.32),rgba(58,213,246,.18) 50%,transparent 72%);
+  mix-blend-mode:screen;will-change:transform,opacity;
+}
+#page-content .rw26p2-ripple-anchor,.rw-topbar-tools .rw26p2-ripple-anchor{position:relative!important}
+/* The activity timeline LINE stays fixed. Only content and circular marker animate. */
+#page-content .activity-content,#page-content .activity-marker{backface-visibility:hidden}
+html[data-rw26p2-intensity="off"] #page-content .rw26p2-sheen,
+html[data-rw26p2-intensity="off"] #page-content .rw26p2-card.rw26p2-hover .rw26p2-sheen{opacity:0!important}
+@media(prefers-reduced-motion:reduce){
+  #page-content .rw26p2-sheen{display:none!important}
+  #page-content .rw26p2-card.rw26p2-hover{box-shadow:inherit!important}
+  #page-content .rw26p2-card.rw26p2-updated{animation:none!important}
+  #page-content .rw26p2-ripple{display:none!important}
+}

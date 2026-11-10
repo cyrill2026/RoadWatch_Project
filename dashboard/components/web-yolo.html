@@ -1,0 +1,61 @@
+<!-- RoadWatch v28 / image-only genuine ONNX pothole inference. No webcam, no video, no automatic DB writes. -->
+<div class="rw-yolo-page rw28-yolo-page" id="rw-yolo-page">
+  <section class="rw-yolo-header rw28-yolo-head">
+    <div><span class="section-eyebrow">ROADWATCH / FEATURED AI INTELLIGENCE</span>
+      <h1>YOLO Detection <span class="rw-yolo-heading-chip">IMAGE AI</span></h1>
+      <p>Upload an existing road photograph and run your trained ONNX pothole model. Review actual bounding boxes, confidence values, and inference time—without saving anything to the monitoring database.</p>
+      <div class="rw28-yolo-caption"><span>01 / SELECT PHOTO</span><i></i><span>02 / DETECT</span><i></i><span>03 / INSPECT</span></div>
+    </div>
+    <span class="rw-yolo-api-state" id="rw-yolo-api-state" role="status"><i aria-hidden="true"></i> Checking AI engine…</span>
+  </section>
+  <div class="rw-yolo-layout">
+    <section class="rw-yolo-main" aria-label="Image upload and pothole detection workspace">
+      <div class="rw-yolo-topline"><span><span class="rw-yolo-live-dot"></span> IMAGE / ONNX INFERENCE</span><span id="rw-yolo-source-label">IMAGE / NOT LOADED</span></div>
+      <div class="rw-yolo-stage rw28-image-stage" id="rw-yolo-stage" style="aspect-ratio:16/9">
+        <div class="rw-yolo-placeholder" id="rw-yolo-placeholder">
+          <span class="rw-yolo-target-icon" aria-hidden="true">⌖</span>
+          <strong>Drop a road photo or choose a file</strong>
+          <small>JPEG, PNG, WebP · no webcam or video · no GPS needed</small>
+          <button type="button" class="rw-yolo-primary rw-yolo-upload-hero" id="rw-yolo-upload-hero">+ Attach image</button>
+          <small>Or paste an image from your clipboard (Ctrl + V)</small>
+        </div>
+        <img id="rw-yolo-image" alt="Selected road photograph and pothole bounding boxes" hidden>
+        <canvas id="rw-yolo-overlay" aria-label="Pothole detection bounding box overlay" role="img" hidden></canvas>
+        <span class="rw-yolo-frame-tag" id="rw-yolo-frame-tag" hidden>MODEL / POTHOLE</span>
+        <span class="rw-yolo-frame-meta" id="rw-yolo-frame-meta" hidden>READY</span>
+        <div class="rw-yolo-busy" id="rw-yolo-busy" hidden><span class="rw-yolo-spinner" aria-hidden="true"></span><strong>Analyzing road imagery…</strong><small>Processing with your locally installed ONNX model</small></div>
+      </div>
+      <div class="rw-yolo-input-bar">
+        <div class="rw-yolo-source-tools rw28-image-controls">
+          <label class="rw-yolo-primary" for="rw-yolo-image-input">Choose image</label>
+          <input type="file" id="rw-yolo-image-input" accept="image/jpeg,image/png,image/webp" hidden>
+          <button type="button" class="rw-yolo-secondary rw-yolo-detect-button" id="rw-yolo-analyze" disabled>⌖ Detect Potholes</button>
+          <button type="button" class="rw-yolo-secondary" id="rw-yolo-clear">Clear</button>
+          <button type="button" class="rw-yolo-secondary rw28-download" id="rw-yolo-download" disabled>↓ Save annotated image</button>
+        </div>
+        <p id="rw-yolo-message" class="rw-yolo-message" role="status" aria-live="polite">Attach an image to begin. Predictions are not saved automatically.</p>
+        <div class="rw-yolo-troubleshooting" id="rw-yolo-troubleshooting" hidden>
+          <strong id="rw-yolo-issue-title">Analysis unavailable</strong><p id="rw-yolo-issue-body"></p>
+          <button type="button" id="rw-yolo-retry" class="rw-yolo-secondary">↻ Retry model connection</button>
+        </div>
+      </div>
+    </section>
+    <aside class="rw-yolo-aside" aria-label="Model status and results">
+      <section class="rw-yolo-side-card"><div class="rw-yolo-side-heading"><span>INFERENCE ENGINE</span><span class="rw-yolo-chip">ONNX</span></div>
+        <h2 id="rw-yolo-model-title">Connecting to FastAPI…</h2><p id="rw-yolo-model-description">Checking whether the trained model can load before inference.</p>
+        <div class="rw-yolo-model-spec"><span>Model target</span><strong>Pothole only (Class 03)</strong></div>
+        <div class="rw-yolo-model-spec"><span>Input resolution</span><strong>640 × 640</strong></div>
+      </section>
+      <section class="rw-yolo-side-card"><div class="rw-yolo-side-heading"><span>DETECTION CONTROL</span><span class="rw-yolo-chip">ADJUSTABLE</span></div>
+        <label class="rw-yolo-threshold-label" for="rw-yolo-threshold">Minimum confidence <strong id="rw-yolo-threshold-value">20%</strong></label>
+        <input type="range" id="rw-yolo-threshold" min="5" max="90" value="20" step="5" aria-label="Minimum pothole confidence">
+        <p class="rw-yolo-hint">Lower thresholds show weaker predictions but may increase false positives. Changing this setting does not improve the model's confidence.</p>
+      </section>
+      <section class="rw-yolo-side-card rw-yolo-results"><div class="rw-yolo-side-heading"><span>MODEL RESULTS</span><span class="rw-yolo-chip" id="rw-yolo-count">NOT RUN</span></div>
+        <div class="rw-yolo-summary"><div><small>INFERENCE TIME</small><strong id="rw-yolo-latency">—</strong></div><div><small>HIGHEST CONFIDENCE</small><strong id="rw-yolo-highest">—</strong></div></div>
+        <div id="rw-yolo-results-list" class="rw-yolo-results-list" aria-live="polite"><p class="rw-yolo-empty">Upload an image, then click Detect Potholes to view real results.</p></div>
+      </section>
+      <div class="rw-yolo-note">Runs on your FastAPI instance using your existing model. The result is not automatically saved to maps, records, or GPS history.</div>
+    </aside>
+  </div>
+</div>

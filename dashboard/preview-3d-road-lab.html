@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoadWatch | 3D Digital Road Lab</title>
+<meta name="description" content="Standalone RoadWatch WebGL digital road preview: Surface Scan, GPS Evidence and Network.">
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="css/roadwatch-v18-orbit.css">
+<style>*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font:14px/1.5 Inter,Segoe UI,Arial,sans-serif;background:#06131f;color:#eafffd}.rw18-preview-top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:21px max(22px,calc((100% - 1390px)/2));background:#061622;border-bottom:1px solid rgba(115,224,224,.2)}.rw18-preview-brand{display:flex;align-items:center;gap:12px}.rw18-preview-brand img{width:38px;height:38px;object-fit:contain;border-radius:10px}.rw18-preview-brand strong{font-size:16px;letter-spacing:-.03em}.rw18-preview-note{font-size:11px;color:#86bfc7;letter-spacing:.06em}.rw18-preview-foot{padding:26px;text-align:center;color:#8bb8c2;font-size:12px;background:#04111c}@media(max-width:560px){.rw18-preview-top{padding:13px 16px}.rw18-preview-note{max-width:150px;text-align:right;font-size:10px}}</style>
+<link rel="stylesheet" href="css/roadwatch-v20-cinematic.css">
+<link rel="stylesheet" href="css/roadwatch-v21-system.css">
+</head><body>
+<header class="rw18-preview-top"><div class="rw18-preview-brand"><img src="assets/branding/mark-128.webp" alt=""><strong>RoadWatch · Digital Road Lab</strong></div><span class="rw18-preview-note">Standalone demonstration · No login required</span></header>
+<section class="rw18-experience rw18-experience--home" id="rw18-digital-twin-home" data-rw18-scene data-rw18-role="showcase" aria-labelledby="rw18-dt-home-title">
+  <div class="rw18-experience__inner">
+    <div class="rw18-experience__copy">
+      <span class="rw18-eyebrow"><i></i> ROADWATCH / DIGITAL ROAD INTELLIGENCE</span>
+      <h2 id="rw18-dt-home-title">More than a map.<br><em>A road in motion.</em></h2>
+      <p>A three-dimensional representation of how a RoadWatch observation moves from road-level scanning to geographic context and monitoring. Select a mode and move your pointer over the scene to explore it.</p>
+      <div class="rw18-mode-switch" role="group" aria-label="Select digital twin demonstration">
+        <button type="button" data-rw18-mode="scan" aria-pressed="true"><span>01</span> Detect</button>
+        <button type="button" data-rw18-mode="locate" aria-pressed="false"><span>02</span> Locate</button>
+        <button type="button" data-rw18-mode="network" aria-pressed="false"><span>03</span> Connect</button>
+      </div>
+      <div class="rw18-scenario" aria-live="polite"><span class="rw18-scenario__icon" aria-hidden="true">◈</span><div><strong data-rw18-status-title>Surface scanning</strong><p data-rw18-status-desc>A simulated on-device vision sweep identifies a sample road-surface anomaly.</p></div></div>
+      <div class="rw18-experience__mini"><span>Original 3D rendering</span><span>Interactive perspectives</span><span>Illustrative only</span></div>
+    </div>
+    <div class="rw18-experience__stage" data-rw18-stage>
+      <div class="rw18-stage__top"><span><i></i> ROADWATCH / DIGITAL ROAD LAB</span><span>LIVE WEBGL</span></div>
+      <canvas data-rw18-canvas role="img" aria-label="Interactive three-dimensional RoadWatch digital-road visualization"></canvas>
+      <div class="rw18-stage__bottom"><span>MOVE THE POINTER TO EXPLORE</span><span>SIMULATION / NO LIVE DATA</span></div>
+      <div class="rw18-stage__corner rw18-stage__corner--a"></div><div class="rw18-stage__corner rw18-stage__corner--b"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="rw18-preview-foot">RoadWatch · Synthetic 3D simulation · No live camera, detection record, GPS, or API request is made.</footer>
+<script src="js/roadwatch-v18-webgl.js?v=20" defer></script><script src="js/roadwatch-v18-motion.js?v=24" defer></script>
+<script src="js/roadwatch-v20-cinematic.js?v=26" defer></script>
+<script src="js/roadwatch-v21-twin.js" defer></script>
+</body></html>
