@@ -5,8 +5,10 @@ import 'appearance_settings_screen.dart';
 // ============================================================
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
@@ -629,12 +631,19 @@ class _HomeScreenState extends State<HomeScreen> {
 
     gpsSubscription =
         Geolocator.getPositionStream(
-          locationSettings: AndroidSettings(
-            accuracy: LocationAccuracy.high,
-            distanceFilter: 1,
-            intervalDuration: const Duration(seconds: 1),
-            forceLocationManager: false,
-          ),
+          locationSettings: defaultTargetPlatform == TargetPlatform.iOS
+              ? AppleSettings(
+                  accuracy: LocationAccuracy.high,
+                  distanceFilter: 1,
+                  activityType: ActivityType.automotiveNavigation,
+                  allowBackgroundLocationUpdates: false,
+                )
+              : AndroidSettings(
+                  accuracy: LocationAccuracy.high,
+                  distanceFilter: 1,
+                  intervalDuration: const Duration(seconds: 1),
+                  forceLocationManager: false,
+                ),
         ).listen(
           (Position position) {
             if (!mounted) {
@@ -716,7 +725,17 @@ class _HomeScreenState extends State<HomeScreen> {
 
       final readStopwatch = Stopwatch()..start();
 
-      final imageBytes = await image.readAsBytes();
+      final imageBytes = await (() async {
+        try {
+          return await image.readAsBytes();
+        } finally {
+          try {
+            await File(image.path).delete();
+          } catch (e) {
+            debugPrint('Could not delete temporary scan image: $e');
+          }
+        }
+      })();
 
       readStopwatch.stop();
 

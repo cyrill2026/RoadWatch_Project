@@ -19,7 +19,7 @@ class CameraService {
 
     controller = CameraController(
       camera,
-      ResolutionPreset.high,
+      ResolutionPreset.veryHigh,
       enableAudio: false,
     );
 

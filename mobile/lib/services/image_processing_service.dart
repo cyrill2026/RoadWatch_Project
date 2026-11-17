@@ -6,13 +6,82 @@ class ImageProcessingService {
     CameraImage cameraImage, {
     int? sensorOrientation,
   }) {
-    if (cameraImage.format.group != ImageFormatGroup.yuv420) {
-      throw Exception(
-        'Unsupported camera image format: '
-        '${cameraImage.format.group}',
-      );
+    final width = cameraImage.width;
+    final height = cameraImage.height;
+
+    if (width <= 0 || height <= 0) {
+      throw Exception('Invalid camera image dimensions.');
     }
 
+    late final img.Image image;
+
+    switch (cameraImage.format.group) {
+      case ImageFormatGroup.yuv420:
+        image = _convertYuv420(cameraImage);
+        break;
+
+      case ImageFormatGroup.bgra8888:
+        image = _convertBgra8888(cameraImage);
+        break;
+
+      default:
+        throw Exception(
+          'Unsupported camera image format: '
+          '${cameraImage.format.group}',
+        );
+    }
+
+    final orientation = sensorOrientation;
+
+    if (orientation == null || orientation == 0) {
+      return image;
+    }
+
+    return img.copyRotate(image, angle: orientation);
+  }
+
+  static img.Image _convertBgra8888(CameraImage cameraImage) {
+    final width = cameraImage.width;
+    final height = cameraImage.height;
+    final planes = cameraImage.planes;
+
+    if (planes.isEmpty) {
+      throw Exception('BGRA8888 camera image has no planes.');
+    }
+
+    final plane = planes[0];
+    final bytes = plane.bytes;
+    final rowStride = plane.bytesPerRow;
+    final pixelStride = plane.bytesPerPixel ?? 4;
+
+    if (pixelStride < 4) {
+      throw Exception('Invalid BGRA8888 pixel stride: $pixelStride');
+    }
+
+    final image = img.Image(width: width, height: height);
+
+    for (int y = 0; y < height; y++) {
+      final rowOffset = y * rowStride;
+
+      for (int x = 0; x < width; x++) {
+        final index = rowOffset + x * pixelStride;
+
+        if (index + 2 >= bytes.length) {
+          throw Exception('BGRA8888 camera image buffer is incomplete.');
+        }
+
+        final b = bytes[index];
+        final g = bytes[index + 1];
+        final r = bytes[index + 2];
+
+        image.setPixelRgb(x, y, r, g, b);
+      }
+    }
+
+    return image;
+  }
+
+  static img.Image _convertYuv420(CameraImage cameraImage) {
     final width = cameraImage.width;
     final height = cameraImage.height;
 
@@ -56,7 +125,6 @@ class ImageProcessingService {
         final u = uBytes[uIndex] - 128;
         final v = vBytes[vIndex] - 128;
 
-        // First pixel.
         final y0 = yBytes[yRowOffset + x];
 
         final r0 = _clampByte(y0 + ((359 * v + 128) >> 8));
@@ -65,7 +133,6 @@ class ImageProcessingService {
 
         image.setPixelRgb(x, y, r0, g0, b0);
 
-        // Second pixel, if the image width permits it.
         final x1 = x + 1;
 
         if (x1 < width) {
@@ -80,14 +147,7 @@ class ImageProcessingService {
       }
     }
 
-    // Preserve the existing orientation behavior.
-    final orientation = sensorOrientation;
-
-    if (orientation == null || orientation == 0) {
-      return image;
-    }
-
-    return img.copyRotate(image, angle: orientation);
+    return image;
   }
 
   static int _clampByte(int value) {

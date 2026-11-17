@@ -45,46 +45,84 @@ class CameraStatusOverlay extends StatelessWidget {
           alignment: Alignment.topLeft,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-            child: GlassSurface(
-              blur: false,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const BreathingStatus(
-                    label: 'LIVE',
-                    color: Color(0xFFFF7180),
-                  ),
-                  const SizedBox(width: 12),
-                  Icon(
-                    Icons.gps_fixed_rounded,
-                    size: 14,
-                    color: gpsReady
-                        ? const Color(0xFF42E0B2)
-                        : const Color(0xFFFFC16B),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    gpsReady ? 'GPS' : 'NO GPS',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: GlassSurface(
+                blur: false,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 9,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const BreathingStatus(
+                          label: 'LIVE',
+                          color: Color(0xFFFF7180),
+                        ),
+                        const SizedBox(width: 12),
+                        Icon(
+                          Icons.gps_fixed_rounded,
+                          size: 14,
+                          color: gpsReady
+                              ? const Color(0xFF42E0B2)
+                              : const Color(0xFFFFC16B),
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          gpsReady ? 'GPS' : 'NO GPS',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (status.isNotEmpty) ...[
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: Text(
+                              status,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Color(0xFFAFBED1),
+                                fontSize: 10,
+                              ),
+                            ),
+                          ),
+                        ],
+                        if (!landscape) ...[
+                          const SizedBox(width: 10),
+                          const Icon(
+                            Icons.memory_rounded,
+                            color: Color(0xFF42D7E8),
+                            size: 14,
+                          ),
+                        ],
+                        if (onOpenAppearance != null) ...[
+                          const SizedBox(width: 8),
+                          _appearanceButton(),
+                        ],
+                      ],
                     ),
-                  ),
-                  if (!landscape) ...[
-                    const SizedBox(width: 10),
-                    const Icon(
-                      Icons.memory_rounded,
-                      color: Color(0xFF42D7E8),
-                      size: 14,
-                    ),
+                    if (status.isNotEmpty) ...[
+                      const SizedBox(height: 7),
+                      Text(
+                        status,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Color(0xFFAFBED1),
+                          fontSize: 11,
+                        ),
+                      ),
+                    ],
                   ],
-                  if (onOpenAppearance != null) ...[
-                    const SizedBox(width: 8),
-                    _appearanceButton(),
-                  ],
-                ],
+                ),
               ),
             ),
           ),
