@@ -18,14 +18,26 @@
 	<string>mobile</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
-	<key>CFBundleShortVersionString</key>
-	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+
+	<key>NSCameraUsageDescription</key>
+	<string>RoadWatch uses the camera to capture road images and detect potholes.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>RoadWatch uses your location while the app is open to tag detected potholes with GPS coordinates.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>RoadWatch searches your local Wi-Fi network for the RoadWatch monitoring server to send captured pothole reports.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_roadwatch._tcp</string>
+	</array>
+
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
