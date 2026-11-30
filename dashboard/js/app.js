@@ -522,7 +522,9 @@ function getPageFileName(
         subscriptions:
             "subscriptions.html",
 
-        "web-yolo": "web-yolo.html"
+        "web-yolo": "web-yolo.html",
+
+        "mobile-app": "mobile-app.html"
     };
 
 
@@ -598,6 +600,8 @@ function updateNavbar(
         subscriptions: { breadcrumb: "Explore", title: "Subscriptions" },
 
         "web-yolo": { breadcrumb: "AI Vision", title: "YOLO Detection" },
+
+        "mobile-app": { breadcrumb: "Explore", title: "Mobile App" },
 
         settings: {
 

@@ -59,8 +59,13 @@
       constrainIframe(frame);
       content.querySelectorAll('button:not(.nav-item),select,input').forEach(el=>{el.disabled=true});
     }else if(page==='subscriptions'){
-      // Subscription concepts are public reading material. No selection is enabled.
-      lockInteractive(content);
+      // Only local pricing/contact actions are public; no live data or mutations.
+      const safeActions=new Set(['billing','choose','copy','scroll']);
+      content.querySelectorAll('button,input,select,textarea,[role="button"],[role="tab"],a[href^="javascript:"]').forEach(el=>{
+        if(el.closest('.rw-subscriptions-page') && el.tagName==='BUTTON' && safeActions.has(el.dataset.subAction))return;
+        el.setAttribute('aria-disabled','true');el.setAttribute('tabindex','-1');if('disabled' in el)el.disabled=true;
+        if(el.tagName==='A')el.addEventListener('click',e=>e.preventDefault());
+      });
     }else if(page==='web-yolo'){
       // Keep the actual Upload Image workspace visible instead of replacing
       // it with the generic Overview-style guest presentation.

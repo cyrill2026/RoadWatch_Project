@@ -87,15 +87,15 @@
     <link rel="stylesheet" href="css/topnav.css">
     <link rel="stylesheet" href="css/polish-2026.css">
     <link rel="stylesheet" href="css/experience-2026.css">
-    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/auth.css?v=auth-contact-20261125">
     <link rel="stylesheet" href="css/roadwatch-cinematic.css">
     <link rel="stylesheet" href="css/vision-final.css">
-    <link rel="stylesheet" href="css/vehicle-3d-polish.css"><link rel="stylesheet" href="css/roadwatch-showcase.css"><link rel="stylesheet" href="css/roadwatch-v8.css">
-    <link rel="stylesheet" href="css/roadwatch-v9.css">
+    <link rel="stylesheet" href="css/vehicle-3d-polish.css?rwperf=5"><link rel="stylesheet" href="css/roadwatch-showcase.css"><link rel="stylesheet" href="css/roadwatch-v8.css">
+    <link rel="stylesheet" href="css/roadwatch-v9.css?v=contact-polish-20261125">
     <link rel="stylesheet" href="css/roadwatch-v10.css">
     <link rel="stylesheet" href="css/roadwatch-final.css">
     <link rel="stylesheet" href="css/roadwatch-signature.css">
-    <link rel="stylesheet" href="css/roadwatch-aurora.css">
+    <link rel="stylesheet" href="css/roadwatch-aurora.css?v=contact-20261125">
     <link rel="stylesheet" href="css/roadwatch-scroll-motion.css">
 <link rel="stylesheet" href="css/roadwatch-motion-upgrade.css">
     <link rel="stylesheet" href="css/roadwatch-refined-v14.css">
@@ -115,6 +115,7 @@
     <link rel="stylesheet" href="css/roadwatch-web-yolo-v27.css?v=28.0">
     <link rel="stylesheet" href="css/roadwatch-v28-finale.css?v=28.0">
     <link rel="stylesheet" href="css/roadwatch-v29-motion.css?v=29.0">
+    <link rel="stylesheet" href="css/roadwatch-app-download.css?v=20261126-premium">
 </head>
 
 
@@ -138,14 +139,32 @@
       <h1>Welcome back<span class="rw-title-period">.</span></h1>
       <p>Sign in to review pothole detections, mapped observations, monitoring activity, and analytics.</p><div class="rw-login-yolo-spotlight" aria-label="New web YOLO feature"><span class="rw-login-yolo-icon" aria-hidden="true">⌖</span><div><strong>NEW FEATURE · YOLO DETECTION</strong><p>After signing in, attach a road photo and let RoadWatch identify potential potholes with real ONNX detection boxes and confidence scores.</p></div></div>
       <form id="rw-login-form" autocomplete="on">
-        <label for="rw-login-username">Username</label><input id="rw-login-username" name="username" type="text" autocomplete="username" required maxlength="80" placeholder="Enter your username"/>
+        <label for="rw-login-username">Username or email</label><input id="rw-login-username" name="username" type="text" autocomplete="username" required maxlength="254" placeholder="Enter your username or email"/>
         <label for="rw-login-password">Password</label><div class="rw-password-wrap"><input id="rw-login-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"/><button id="rw-password-toggle" type="button" aria-label="Show password">Show</button></div>
+        <div id="rw-login-captcha" class="rw-captcha-box"><label for="rw-login-answer">Human verification · CAPTCHA</label><div class="rw-captcha-line"><strong data-challenge>Loading challenge…</strong><button type="button" data-refresh>Refresh ↻</button></div><input id="rw-login-answer" name="captcha_answer" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required minlength="6" maxlength="6" placeholder="Enter the 6 characters"/></div>
         <p id="rw-login-error" class="rw-login-error" role="alert" hidden></p>
         <button id="rw-signin" class="rw-login-submit" type="submit">Access monitoring center <span aria-hidden="true">↗</span></button>
       </form>
+      <form id="rw-register-form" hidden autocomplete="on">
+        <aside class="rw-registration-notice" role="note"><strong>Administrator approval required</strong><p>Contact the RoadWatch administrator before creating an account or arranging a subscription. Only approved applicants can obtain a registration verification code. Contact <a href="mailto:rjcyrill2018@gmail.com">rjcyrill2018@gmail.com</a> to arrange access.</p><p>When you request a code, it is sent to the administrator, not to your email. Ask the administrator for the code to complete your registration.</p></aside>
+        <label for="rw-reg-name">Full name</label><input id="rw-reg-name" name="full_name" required maxlength="100" autocomplete="name"/>
+        <label for="rw-reg-email">Email address</label><input id="rw-reg-email" name="email" type="email" required maxlength="254" autocomplete="email"/>
+        <label for="rw-reg-password">Password (at least 12 characters)</label><input id="rw-reg-password" name="password" type="password" minlength="12" maxlength="128" required autocomplete="new-password"/>
+        <label for="rw-reg-confirm">Confirm password</label><input id="rw-reg-confirm" name="confirm" type="password" required autocomplete="new-password"/>
+        <div id="rw-register-captcha" class="rw-captcha-box"><label for="rw-reg-answer">Human verification · CAPTCHA</label><div class="rw-captcha-line"><strong data-challenge>Loading challenge…</strong><button type="button" data-refresh>Refresh ↻</button></div><input id="rw-reg-answer" name="captcha_answer" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" minlength="6" maxlength="6" required placeholder="Enter the 6 characters"/></div>
+        <button class="rw-login-submit" type="submit">Request administrator code ↗</button>
+      </form>
+      <form id="rw-verify-form" hidden autocomplete="off">
+        <p id="rw-verify-instructions" role="status"></p>
+        <aside id="rw-registration-code-note" class="rw-registration-notice" role="note" hidden><strong>Contact the administrator for your code</strong><p>Only the administrator receives the registration code. Account creation requires their approval. Contact <a href="mailto:rjcyrill2018@gmail.com">rjcyrill2018@gmail.com</a> first for any subscription arrangements; online payments are not available yet.</p></aside>
+        <label for="rw-verify-code">Six-digit verification code</label><input id="rw-verify-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required/>
+        <button class="rw-login-submit" type="submit">Verify code ↗</button>
+      </form>
+      <p id="rw-auth-message" class="rw-auth-message" role="status" hidden></p>
+      <button type="button" id="rw-auth-switch" class="rw-auth-switch">Create Account ↗</button>
       <div class="rw-guest-entry"><span>Just exploring RoadWatch?</span><button type="button" id="rw-enter-guest" class="rw-guest-entry-button">Explore as Guest <span aria-hidden="true">↗</span></button><small>Read-only public presentation. No live records or administrator actions.</small></div>
       <div class="rw-login-foot"><span class="rw-security-icon">◇</span> Authorized RoadWatch personnel only. Authentication is verified by the backend.</div>
-      <div class="rw17-explore-shortcuts" aria-label="Explore RoadWatch features"><span>DISCOVER ROADWATCH</span><div><button type="button" data-rw15-scroll-target="rw15-login-chapters">How RoadWatch works ↗</button><button type="button" data-rw15-scroll-target="rw16-login-phone-lab">Interactive mobile demo ↗</button></div></div>
+      <div class="rw17-explore-shortcuts" aria-label="Explore RoadWatch features"><span>DISCOVER ROADWATCH</span><div><button type="button" data-rw15-scroll-target="rw15-login-chapters">How RoadWatch works ↗</button><button type="button" data-rw15-scroll-target="rw16-login-phone-lab">Interactive mobile demo ↗</button><a href="mobile-app.html">Download mobile app ↗</a></div></div>
 <div class="rv-login-scroll-hint"><span class="rv-mouse-icon"></span> Scroll to learn more about RoadWatch ↓</div>
     </div>
   </div>
@@ -262,6 +281,12 @@
     </div>
   </div>
 </section>
+<section class="rw-app-teaser" id="roadwatch-mobile-download" aria-labelledby="rw-app-teaser-title"><div class="rw-app-teaser-noise" aria-hidden="true"></div>
+  <div class="rw-app-teaser-inner"><div class="rw-app-teaser-copy"><div class="rw-app-teaser-brand"><img src="assets/branding/mark-128.webp" width="62" height="62" alt="RoadWatch application logo"><span><small>INTRODUCING THE ANDROID APP</small><strong>RoadWatch <em>Mobile</em></strong></span><b class="rw-app-teaser-badge">APK RELEASE</b></div>
+    <span class="rw-app-overline">YOUR ROAD / YOUR OBSERVATION</span><h2 id="rw-app-teaser-title">Road intelligence.<br><em>Now in your pocket.</em></h2><p>Meet the Android companion to the RoadWatch monitoring center. Capture potential potholes with on-device AI, record GPS-linked evidence and sync observations when the backend is available.</p>
+    <div class="rw-app-teaser-actions"><a class="rw-app-primary" href="https://drive.google.com/file/d/1Uqab3jTI6KGehH_ncYnGiZqx8QHTP0Xm/view?usp=sharing" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5"/><path d="M4 17v3h16v-3"/></svg><span>Download RoadWatch <small>Android APK · Google Drive</small></span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></a><a class="rw-app-secondary" href="mobile-app.html">Discover the app <span>↗</span></a><a class="rw-app-teaser-install" href="mobile-app.html#rw-app-install">How to install ↗</a></div>
+    <div class="rw-app-teaser-foot">ON-DEVICE YOLO / ONNX <i></i> GPS CONTEXT <i></i> OFFLINE QUEUE</div>
+  </div><div class="rw-app-teaser-art" aria-label="RoadWatch mobile app preview"><div class="rw-app-teaser-light"></div><div class="rw-app-teaser-device"><div class="rw-app-teaser-device-notch"></div><img src="assets/mobile-ui/roadwatch-drive.jpg" alt="RoadWatch Android application drive-mode screen" loading="lazy"></div><div class="rw-app-teaser-appicon"><img src="assets/branding/mark-256.webp" alt="Official RoadWatch app icon" width="92" height="92"><span>ROADWATCH<br><b>ANDROID</b></span></div><a class="rw-app-teaser-qr" href="https://drive.google.com/file/d/1Uqab3jTI6KGehH_ncYnGiZqx8QHTP0Xm/view?usp=sharing" target="_blank" rel="noopener noreferrer" aria-label="Open the RoadWatch Android APK download"><img src="assets/mobile-ui/roadwatch-apk-qr.png" alt="Scan to download RoadWatch Android APK" width="124" height="124"><small>SCAN TO INSTALL ↗</small></a></div></div></section>
     <div class="rwf-login-brand-strip" aria-label="RoadWatch brand introduction">
       <div class="rwf-login-brand-strip__inner">
         <div class="rwf-login-brand-strip__mark"><img src="assets/branding/emblem-256.webp" width="115" height="115" loading="lazy" alt="RoadWatch silver road emblem"></div>
@@ -380,8 +405,8 @@
     <link rel="stylesheet" href="css/roadwatch-v26-motion-phase2.css?v=26.2">
     <script src="js/roadwatch-v25-offline.js?v=25" defer></script>
     <script src="js/api.js"></script>
-    <script src="js/auth.js?v=27.2"></script>
-    <script src="js/roadwatch-guest.js?v=28.0"></script>
+    <script src="js/auth.js?v=auth-contact-20261125"></script>
+    <script src="js/roadwatch-guest.js?v=contact-20261125"></script>
     <script src="js/dashboard.js?v=26.4"></script>
     <script src="js/statistics.js"></script>
     <script src="js/detections.js"></script>
@@ -425,11 +450,11 @@
     <script src="js/experience-2026.js"></script>
     <script src="js/roadwatch-cinematic.js"></script>
     <script type="module">
-  if (navigator.onLine) import("./assets/roadwatch-scene-3d.js".replace("./../", "../")).catch(() => window.RoadWatchOffline?.startIllustration?.());
+  if (navigator.onLine) import("./assets/roadwatch-scene-3d.js?rwperf=5".replace("./../", "../")).catch(() => window.RoadWatchOffline?.startIllustration?.());
   else window.RoadWatchOffline?.startIllustration?.();
 </script>
     <script src="js/vision-final.js"></script>
-    <script src="js/roadwatch-final.js" defer></script><script src="js/roadwatch-showcase.js"></script><script src="js/roadwatch-v8.js"></script><script src="js/roadwatch-v9.js"></script><script src="js/roadwatch-v9-showcase.js"></script><script src="js/roadwatch-v10-workspaces.js"></script>
+    <script src="js/roadwatch-final.js" defer></script><script src="js/roadwatch-showcase.js"></script><script src="js/roadwatch-v8.js"></script><script src="js/roadwatch-v9.js?v=contact-20261125"></script><script src="js/roadwatch-v9-showcase.js"></script><script src="js/roadwatch-v10-workspaces.js"></script>
 
     <script src="js/roadwatch-signature.js" defer></script>
     <!-- v29 replaces legacy one-shot scroll motion with bidirectional choreography. -->
@@ -437,7 +462,7 @@
     <script src="js/roadwatch-v15-interactions.js" defer></script>
     <script src="js/roadwatch-v16-vision.js" defer></script>
     <script src="js/roadwatch-v17-premium.js" defer></script>
-    <script src="js/roadwatch-v18-webgl.js?v=20" defer></script>
+    <script src="js/roadwatch-v18-webgl.js?v=deep5" defer></script>
     <script src="js/roadwatch-v19-presentation.js?v=20" defer></script>
     <script src="js/roadwatch-v18-motion.js?v=24" defer></script>
 <script src="js/roadwatch-v20-cinematic.js?v=26" defer></script>
@@ -451,5 +476,6 @@
     <!-- v29 replaces the one-shot scroll restore; no duplicated reveal or progress bar. -->
     <script src="js/roadwatch-v28-finale.js?v=28.0" defer></script>
     <script src="js/roadwatch-v29-motion.js?v=29.0" defer></script>
+    <script src="js/roadwatch-app-experience.js?v=20261126-premium" defer></script>
 </body>
 </html>

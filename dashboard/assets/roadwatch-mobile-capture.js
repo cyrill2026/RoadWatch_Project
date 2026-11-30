@@ -199,10 +199,10 @@ export function createMobileCaptureRig(vehicle,mode){
 
 export function makeCameraScanBeam(scene){
   const data=new Float32Array(9);
-  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(data,3));
+  const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(data,3).setUsage(THREE.DynamicDrawUsage));
   const material=new THREE.MeshBasicMaterial({color:0x5ae9de,transparent:true,opacity:.075,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
   const beam=new THREE.Mesh(geometry,material);beam.frustumCulled=false;beam.visible=false;beam.renderOrder=4;scene.add(beam);
-  const lineGeometry=new THREE.BufferGeometry();lineGeometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));
+  const lineGeometry=new THREE.BufferGeometry();lineGeometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3).setUsage(THREE.DynamicDrawUsage));
   const lineMat=new THREE.LineBasicMaterial({color:0x79f5e5,transparent:true,opacity:.22,depthWrite:false});
   const trace=new THREE.Line(lineGeometry,lineMat);trace.frustumCulled=false;trace.visible=false;trace.renderOrder=5;scene.add(trace);
   return {beam,trace,material,lineMat};

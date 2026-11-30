@@ -121,6 +121,7 @@
 .rw-guest-end strong{font-size:18px}.rw-guest-end span{color:#68d8d1;font-size:11px}
 /* No mutations while viewing as a guest, even if a public concept page has buttons. */
 .rw-guest-mode #page-content button:not(.nav-item){pointer-events:none;opacity:.58;cursor:not-allowed!important}
+.rw-guest-mode #page-content .rw-subscriptions-page button:is([data-sub-action="billing"],[data-sub-action="choose"],[data-sub-action="copy"],[data-sub-action="scroll"]):not(:disabled){pointer-events:auto;opacity:1;cursor:pointer!important}
 
 @media(max-width:960px){
  .rw-guest-feature-grid{grid-template-columns:1fr 1fr}

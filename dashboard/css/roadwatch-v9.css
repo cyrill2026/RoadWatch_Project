@@ -214,3 +214,47 @@
 }
 #rw9-notice{position:fixed;z-index:10000;right:20px;bottom:23px;max-width:min(390px,calc(100vw - 40px));pointer-events:none;border:1px solid rgba(105,230,215,.35);background:rgba(6,33,44,.97);border-radius:12px;color:#d7f7f2;padding:13px 16px;font:600 12px/1.5 Inter,'Segoe UI',sans-serif;box-shadow:0 18px 45px rgba(1,10,23,.35);opacity:0;transform:translateY(10px);transition:transform .22s,opacity .22s}
 #rw9-notice.is-visible{opacity:1;transform:translateY(0)}
+
+/* Manual administrator contact, scoped to subscription page only. */
+.rw-subscriptions-page :is(.rw-sub-email,.rw-sub-card-email){color:#8debe1;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere;}
+.rw-subscriptions-page .rw-sub-card-email{font-size:11px;line-height:1.5;text-align:center;display:block;margin-top:9px;}
+.rw-subscriptions-page .rw-sub-contact-action{display:inline-flex;align-items:center;justify-content:center;padding:12px 16px;border:1px solid #5bdfd1;border-radius:12px;background:#5bdfd1;color:#063039;font-weight:800;font-size:13px;text-decoration:none;text-align:center;}
+.rw-subscriptions-page .rw-sub-contact-action:hover{filter:brightness(1.08)}
+.rw-subscriptions-page :is(.rw-sub-contact-action,.rw-sub-email,.rw-sub-card-email):focus-visible,.rw-subscriptions-page #rw-sub-contact:focus-visible{outline:2px solid #8debe1;outline-offset:4px;}
+.rw-subscriptions-page .rw-sub-manual{padding:24px;margin-top:20px;border:1px solid rgba(114,214,217,.23);border-radius:22px;background:linear-gradient(140deg,rgba(7,25,40,.75),rgba(5,18,31,.92));}
+.rw-subscriptions-page .rw-sub-manual h3{font-size:clamp(20px,2.2vw,30px);color:#f5fdff;margin:12px 0 18px;}
+.rw-subscriptions-page .rw-sub-manual ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:0 0 20px;}
+.rw-subscriptions-page .rw-sub-manual li{padding:14px;border:1px solid rgba(114,214,217,.19);border-radius:12px;background:rgba(25,79,92,.14);}
+.rw-subscriptions-page .rw-sub-manual li strong{color:#8debe1;font-size:13px;}
+.rw-subscriptions-page .rw-sub-manual p{color:#b1c9d2;font-size:13px;line-height:1.65;margin:8px 0 0;}
+.rw-subscriptions-page .rw-sub-manual-actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap;}
+.rw-subscriptions-page .rw-sub-manual-actions p{flex:1;min-width:180px;margin:0;}
+@media(max-width:900px){.rw-subscriptions-page .rw-sub-manual ol{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:480px){.rw-subscriptions-page .rw-sub-manual ol{grid-template-columns:1fr;}.rw-subscriptions-page .rw-sub-manual{padding:16px;}}
+
+/* Subscription hero: dedicated contact panel, isolated from legacy flex notices. */
+#page-content .rw-subscriptions-page .rw-sub-concierge{position:relative;isolation:isolate;box-sizing:border-box;width:100%;max-width:710px;min-width:0;margin-top:22px;padding:clamp(15px,2vw,24px);border:1px solid rgba(111,230,219,.28);border-radius:17px;background:radial-gradient(ellipse at 100% 0,rgba(63,210,194,.13),transparent 65%),linear-gradient(135deg,rgba(12,47,61,.92),rgba(6,26,39,.93));box-shadow:0 12px 38px rgba(0,12,24,.20);overflow:hidden;}
+#page-content .rw-subscriptions-page .rw-sub-concierge::before{content:"";position:absolute;top:0;left:18px;right:18px;height:1px;background:linear-gradient(90deg,transparent,#69e5d4a8,transparent);pointer-events:none;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__header{display:grid;grid-template-columns:43px minmax(0,1fr);align-items:center;gap:12px;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__icon{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:rgba(96,231,211,.10);border:1px solid rgba(96,231,211,.27);color:#7debdc;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__icon svg{width:24px;height:24px;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__heading{min-width:0;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__heading>span{display:block;font-size:9px;font-weight:850;letter-spacing:.15em;color:#8de8df;line-height:1.5;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__heading h2{margin:3px 0 0;padding:0;font-size:clamp(17px,1.5vw,22px);font-weight:800;line-height:1.2;letter-spacing:-.025em;color:#effcfb;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__heading h2::after{display:none;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__description{margin:12px 0 14px;max-width:none;font-size:13px;line-height:1.65;color:#bdd3db;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__contact{display:grid;grid-template-columns:22px minmax(0,1fr) 18px;gap:12px;align-items:center;min-width:0;padding:13px 15px;border:1px solid rgba(109,237,219,.33);border-radius:11px;background:rgba(81,208,194,.09);color:#9cf5e8;text-decoration:none;transition:background .2s,border-color .2s,box-shadow .2s;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__contact:hover{background:rgba(81,208,194,.18);border-color:#7be9d9;box-shadow:0 6px 20px rgba(22,174,156,.10);}
+#page-content .rw-subscriptions-page .rw-sub-concierge__contact:focus-visible{outline:2px solid #9cf5e8;outline-offset:3px;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__mail{width:22px;height:22px;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__arrow{width:18px;height:18px;justify-self:end;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__address{display:block;min-width:0;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__address small{display:block;color:#9cc7d0;font-size:9px;font-weight:750;letter-spacing:.10em;line-height:1.4;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__address strong{display:block;margin-top:3px;font-size:clamp(13px,1.15vw,16px);font-weight:750;line-height:1.4;color:#a2f5e8;overflow-wrap:anywhere;word-break:normal;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__steps{display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;margin-top:14px;color:#c7e1e5;font-size:11px;line-height:1.4;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__steps span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__steps b{font-size:10px;letter-spacing:.025em;color:#73ded1;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__steps i{font-style:normal;color:#5f929a;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__fineprint{display:flex;align-items:flex-start;gap:7px;margin-top:13px;padding-top:11px;border-top:1px solid rgba(139,207,213,.15);color:#a7c2cc;font-size:11px;line-height:1.5;}
+#page-content .rw-subscriptions-page .rw-sub-concierge__fineprint svg{width:15px;height:15px;flex:none;color:#91c7ce;}
+@media(max-width:480px){#page-content .rw-subscriptions-page .rw-sub-concierge{padding:14px;}#page-content .rw-subscriptions-page .rw-sub-concierge__contact{grid-template-columns:18px minmax(0,1fr) 14px;gap:8px;padding:11px 9px;}#page-content .rw-subscriptions-page .rw-sub-concierge__mail{width:18px;height:18px;}#page-content .rw-subscriptions-page .rw-sub-concierge__arrow{width:14px;height:14px;}#page-content .rw-subscriptions-page .rw-sub-concierge__steps{gap:6px 7px;}}

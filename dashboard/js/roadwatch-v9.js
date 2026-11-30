@@ -30,6 +30,7 @@
       yearly:'₱390,000 / year'
     }
   };
+  const adminEmail='rjcyrill2018@gmail.com';
   let selected='research';
   let billing='monthly';
   let toastTimer=0;
@@ -50,6 +51,20 @@
     toastTimer=setTimeout(()=>box.classList.remove('is-visible'),3300);
   }
 
+  function inquiry(plan){
+    const d=descriptions[plan];
+    const period=billing==='monthly'?'Monthly':'Annual';
+    const subject=`RoadWatch subscription inquiry — ${d.name} (${period})`;
+    const body=`Hello RoadWatch Administrator,\n\nI am interested in the ${d.name} plan.\nBilling preference: ${period}\nIndicative price: ${d[billing]}\n\nPlease confirm the plan, payment arrangements and account approval process.\n\nName / organization: \nThank you.`;
+    return `mailto:${adminEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  }
+  function updateContact(root){
+    const contact=root.querySelector('#rw-sub-contact-email');
+    if(contact)contact.href=inquiry(selected);
+    root.querySelectorAll('[data-sub-email]').forEach(a=>{if(descriptions[a.dataset.subEmail])a.href=inquiry(a.dataset.subEmail);});
+    const register=root.querySelector('[data-sub-action="register"]');
+    if(register)register.textContent=window.RoadWatchAuth?.mode==='guest'?'Already approved? Create Account ↗':'Already signed in — sign out to create an account ↗';
+  }
   function updateBillingUI(root){
     root.querySelectorAll('[data-sub-action="billing"]').forEach(button=>{
       button.setAttribute('aria-pressed',String(button.dataset.billing===billing));
@@ -63,6 +78,7 @@
     });
     const meta=document.getElementById('rw-sub-selected-price');
     if(meta && descriptions[selected])meta.textContent=descriptions[selected][billing];
+    updateContact(root);
   }
 
   function choose(plan){
@@ -78,6 +94,7 @@
     if(label)label.textContent=descriptions[plan].name;
     if(copy)copy.textContent=descriptions[plan].summary;
     if(price)price.textContent=descriptions[plan][billing];
+    updateContact(root);
   }
 
   function setBilling(mode){
@@ -90,7 +107,7 @@
 
   async function copyPlan(){
     const d=descriptions[selected];
-    const brief=`RoadWatch plan summary: ${d.name}\n${d.summary}\nIndicative price: ${d[billing]}\nIntended direction: ${d.intent}\nPricing is presented for planning and demonstration purposes.`;
+    const brief=`RoadWatch plan summary: ${d.name}\n${d.summary}\nIndicative price: ${d[billing]}\nIntended direction: ${d.intent}\nContact: ${adminEmail}\nConfirm pricing, offline payment and approval with the administrator before registering. No online payment.`;
     try{
       if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(brief);
       else{
@@ -103,7 +120,7 @@
         if(!document.execCommand('copy'))throw new Error('Copy unavailable');
         t.remove();
       }
-      toast('Plan summary copied. Pricing preview is for planning only.');
+      toast('Plan summary and administrator contact copied.');
     }catch(e){
       toast('Copy unavailable in this browser. Select the summary text to copy it manually.');
     }
@@ -117,11 +134,22 @@
     window.scrollTo({top:0,behavior:motion.matches?'instant':'smooth'});
   }
 
+  async function openRegistration(){
+    if(window.RoadWatchAuth?.mode!=='guest' && window.RoadWatchAuth?.authenticated){
+      if(!window.confirm('Sign out of this account to open Create Account?'))return;
+      try{
+        const response=await fetch(`${RoadWatchAPI.baseURL}/auth/logout`,{method:'POST',credentials:'include'});
+        if(!response.ok)throw new Error('Logout failed');
+      }catch(_){toast('Could not sign out. Please use the account menu first.');return;}
+    }
+    location.assign(`${location.pathname}?register=1`);
+  }
   function clickHandler(event){
     const target=event.target.closest('[data-sub-action]');
     if(target){
       const action=target.dataset.subAction;
-      if(action==='choose'){event.preventDefault();choose(target.dataset.plan);}
+      if(action==='choose'){event.preventDefault();choose(target.dataset.plan);const panel=document.getElementById('rw-sub-contact');if(panel){panel.focus({preventScroll:true});panel.scrollIntoView({behavior:motion.matches?'instant':'smooth',block:'center'});}}
+      else if(action==='register'){event.preventDefault();void openRegistration();}
       else if(action==='copy'){event.preventDefault();void copyPlan();}
       else if(action==='billing'){event.preventDefault();setBilling(target.dataset.billing);}
       else if(action==='scroll'){event.preventDefault();document.getElementById(target.dataset.target)?.scrollIntoView({behavior:motion.matches?'instant':'smooth',block:'start'});}

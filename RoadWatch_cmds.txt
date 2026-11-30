@@ -1,0 +1,62 @@
+
+BACK
+
+cd "D:\Cy System\RoadWatch_Project\api"
+
+$env:ROADWATCH_YOLO_MODEL="D:\Cy System\RoadWatch_Project\ml\models\best.onnx"
+
+$env:ROADWATCH_WEB_ORIGINS="http://127.0.0.1:8080,http://localhost:8080"
+
+& "D:\Cy System\RoadWatch_Project\.venv\Scripts\python.exe" run_roadwatch.py
+=============================================================================
+
+
+# Start PostgreSQL 17
+& "D:\Postgre\pgsql\bin\pg_ctl.exe" -D "D:\RoadWatch_PG17_Data" -l "D:\RoadWatch_PG17_Data\server.log" -o "-p 5433" start
+
+# Open RoadWatch backend folder
+cd "D:\Cy System\RoadWatch_Project\api"
+
+# Configure the YOLO model
+$env:ROADWATCH_YOLO_MODEL="D:\Cy System\RoadWatch_Project\ml\models\best.onnx"
+
+# Allow dashboard connections
+$env:ROADWATCH_WEB_ORIGINS="http://127.0.0.1:8080,http://localhost:8080"
+
+# Run the backend
+& "D:\Cy System\RoadWatch_Project\.venv\Scripts\python.exe" run_roadwatch.py
+
+
+
+
+
+
+
+
+
+
+===============================================================================
+LOCAL
+
+cd "D:\Cy System\RoadWatch_Project\api"
+
+$env:ROADWATCH_YOLO_MODEL="D:\Cy System\RoadWatch_Project\ml\models\best.onnx"
+
+$env:ROADWATCH_WEB_ORIGINS="http://127.0.0.1:8080,http://localhost:8080,http://192.168.5.163:8080"
+
+& "D:\Cy System\RoadWatch_Project\.venv\Scripts\python.exe" run_roadwatch.py
+
+
+=========================================================
+FRONT END
+
+cd "D:\Cy System\RoadWatch_Project\dashboard"
+
+python -m http.server 8080
+
+
+
+
+http://127.0.0.1:8080/
+
+=================================================================================

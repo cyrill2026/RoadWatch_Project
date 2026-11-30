@@ -140,3 +140,21 @@
   [data-vision-scene] .rw-gps-marker>span{display:none;}
   [data-vision-scene] .rw-mobile-camera-hud{z-index:6;}
 }
+
+/* v29 performance repair: composite the moving WebGL scene without a full-frame filter. */
+.vh-hero-visual{filter:none !important;}
+
+/* v4 compositing hint: retain the exact RoadWatch look while avoiding repeated layer setup. */
+[data-vision-scene] canvas[data-vision-drive]{contain:paint;}
+
+/* v5 Deep Smooth: reduce expensive overlays while the primary vehicle scene
+   is moving; nothing is removed from the page or the maps. */
+html.rw-vision-focus [data-vision-scene] .rw-mobile-camera-hud {
+  -webkit-backdrop-filter: none!important; backdrop-filter: none!important;
+}
+html.rw-vision-focus .vh-hero-glow {animation-play-state:paused!important;}
+html.rw-vision-focus .rw28-live-caption i {animation-play-state:paused!important;}
+/* Rendering stays isolated from the iframe's larger marketing page. */
+[data-vision-scene] canvas[data-vision-drive] {
+  transform:translateZ(0);backface-visibility:hidden;
+}

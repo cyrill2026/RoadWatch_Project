@@ -1,0 +1,145 @@
+/* RoadWatch v5: the vehicle and road scene, not a separate application theme. */
+[data-vision-scene]{position:relative;isolation:isolate;}
+[data-vision-drive]{display:block;width:100%;height:100%;cursor:default!important;touch-action:pan-y!important;}
+/* The reference's restrained road glow: no full-width neon spotlight. */
+.rv-login-vision:before,.vh-hero-visual:before{content:"";pointer-events:none;position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 62% 55%,rgba(29,122,137,.08),transparent 58%);}
+.rv-login-vision canvas,.vh-hero-visual canvas{position:relative;z-index:1;}
+/* The information overlay is kept away from the model, not centered on the car. */
+.rv-login-vision .rv-vision-legend{top:auto!important;right:22px!important;bottom:95px!important;max-width:190px!important;z-index:5;}
+.vh-hero-visual .vh-float-detection{top:auto!important;right:16px!important;bottom:100px!important;width:175px;min-width:0!important;z-index:5;}
+.vh-hero-visual .vh-float-model{top:74px!important;left:22px!important;z-index:5;}
+.vh-hero-visual .vh-stage-lines{opacity:.35;}
+.rw-pothole-target{position:absolute;z-index:4;width:90px;height:60px;transform:translate(-50%,-50%);opacity:0;pointer-events:none;transition:opacity .24s ease;}
+.rw-target-corners{position:absolute;inset:0;background:
+  linear-gradient(#62f7df,#62f7df) left top / 15px 2px no-repeat,
+  linear-gradient(#62f7df,#62f7df) left top / 2px 15px no-repeat,
+  linear-gradient(#62f7df,#62f7df) right top / 15px 2px no-repeat,
+  linear-gradient(#62f7df,#62f7df) right top / 2px 15px no-repeat,
+  linear-gradient(#62f7df,#62f7df) left bottom / 15px 2px no-repeat,
+  linear-gradient(#62f7df,#62f7df) left bottom / 2px 15px no-repeat,
+  linear-gradient(#62f7df,#62f7df) right bottom / 15px 2px no-repeat,
+  linear-gradient(#62f7df,#62f7df) right bottom / 2px 15px no-repeat;
+ filter:drop-shadow(0 0 4px rgba(80,255,236,.4));}
+.rw-target-tag{display:block;position:absolute;left:100%;top:-3px;margin-left:10px;min-width:122px;border-radius:5px;padding:7px 9px;background:rgba(3,27,39,.90);border:1px solid rgba(90,217,208,.4);font-size:8px;line-height:1.4;letter-spacing:.08em;font-weight:800;color:#b2fff1;white-space:nowrap;}
+.rw-target-tag small{display:block;font-size:7px;color:#81aeb5;font-weight:600;letter-spacing:.10em;margin-top:2px;}
+.rw-3d-fallback{position:absolute;z-index:6;top:50%;left:50%;transform:translate(-50%,-50%);width:min(340px,85%);padding:14px 18px;color:#bfd4d9;font-size:12px;text-align:center;line-height:1.6;border:1px solid #4d788070;border-radius:9px;background:rgba(6,24,35,.93);box-shadow:0 14px 40px #0003;}
+.rw-3d-fallback[hidden]{display:none!important;}
+@media(max-width:760px){
+ .rv-login-vision .rv-vision-legend{bottom:73px!important;right:12px!important;max-width:150px!important;padding:9px!important;}
+ .vh-hero-visual .vh-float-detection{right:12px!important;bottom:82px!important;width:150px!important;padding:8px!important;}
+ .rw-target-tag{left:auto;right:100%;margin-left:0;margin-right:7px;font-size:7px;min-width:105px;}
+ .rw-pothole-target{width:55px;height:40px;}
+}
+@media(prefers-reduced-motion:reduce){.rw-pothole-target{transition:none;}}
+/* Correct old two-column badge grid: keep its status wording together. */
+.rv-login-vision .rv-vision-legend{display:grid!important;grid-template-columns:8px minmax(0,1fr)!important;grid-auto-flow:row!important;gap:4px 9px!important;}
+.rv-login-vision .rv-vision-legend .rv-breath-dot{grid-column:1!important;grid-row:1 / span 2!important;}
+.rv-login-vision .rv-vision-legend [data-vision-phase],
+.rv-login-vision .rv-vision-legend [data-vision-status]{grid-column:2!important;min-width:0;overflow-wrap:normal;word-break:normal;}
+
+.rw-3d-loading{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:750;letter-spacing:.17em;color:#6aa4ad;white-space:nowrap;opacity:.75;pointer-events:none;}
+.rw-3d-loading[hidden]{display:none!important;}
+
+/* V6 — mobile camera identification and road-observation visualization.
+   These are compact labels anchored to actual Three.js world positions;
+   never additional menus, dashboards or live-data widgets. */
+[data-vision-scene] .rw-mobile-camera-hud,
+[data-vision-scene] .rw-vision-result{
+  position:absolute;z-index:5;pointer-events:none;
+  font-family:inherit;box-sizing:border-box;
+  transition:opacity .22s ease, transform .22s ease;
+  opacity:0;
+}
+[data-vision-scene] .rw-mobile-camera-hud{
+  display:flex;align-items:center;gap:9px;min-width:132px;max-width:174px;
+  padding:7px 10px 7px 8px;border-radius:9px;
+  border:1px solid rgba(97,215,213,.42);
+  background:linear-gradient(125deg,rgba(5,32,43,.93),rgba(5,25,35,.85));
+  box-shadow:0 9px 32px rgba(0,9,15,.25),inset 0 1px rgba(255,255,255,.035);
+  color:#d7f3f4;transform:translateY(0);
+}
+[data-vision-scene] .rw-mobile-camera-hud::after{
+  content:"";position:absolute;right:100%;top:50%;width:17px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(110,241,226,.7));
+}
+.rw-mobile-camera-hud__icon{
+  position:relative;flex:0 0 20px;height:31px;border:1.5px solid #71dfd8;
+  border-radius:5px;background:rgba(43,163,164,.13);box-shadow:inset 0 0 0 2px #071e29;
+}
+.rw-mobile-camera-hud__icon::before{
+  content:"";position:absolute;inset:5px 3px 7px;border-radius:2px;
+  border:1px solid rgba(103,224,216,.45);background:linear-gradient(150deg,rgba(51,177,182,.29),rgba(7,35,46,.43));
+}
+.rw-mobile-camera-hud__icon i{
+  position:absolute;z-index:1;width:5px;height:5px;bottom:3px;left:6px;
+  border:1px solid #76fff1;border-radius:50%;background:rgba(106,249,232,.2);
+}
+.rw-mobile-camera-hud__copy{display:grid;gap:3px;min-width:0;}
+.rw-mobile-camera-hud__copy small{
+  display:block;font-size:7px;line-height:1.35;color:#72b4bd;
+  font-weight:800;letter-spacing:.13em;white-space:nowrap;
+}
+.rw-mobile-camera-hud__copy strong{
+  display:block;font-size:10px;line-height:1.3;font-weight:750;
+  color:#d7f7f6;white-space:nowrap;
+}
+[data-vision-scene] .rw-vision-result{
+  right:19px;top:35%;width:186px;padding:12px 13px 10px;border-radius:10px;
+  border:1px solid rgba(104,208,209,.35);
+  background:linear-gradient(155deg,rgba(6,33,46,.94),rgba(5,25,37,.93));
+  box-shadow:0 16px 40px rgba(1,11,21,.20),inset 0 1px rgba(255,255,255,.025);
+  color:#e8f8fa;transform:translateY(6px);
+}
+[data-vision-scene] .rw-vision-result--linked{transform:translateY(0);}
+.rw-vision-result__head{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-size:7px;font-weight:800;letter-spacing:.135em;color:#7faeb6;white-space:nowrap;}
+.rw-result-dot{width:6px;height:6px;flex:0 0 6px;border-radius:100%;background:#6af1d7;box-shadow:0 0 9px rgba(79,253,218,.45);}
+.rw-result-tick{margin-left:auto;color:#6be9cc;font-size:12px;line-height:10px;opacity:.65;}
+.rw-vision-result__title{display:block;margin-bottom:9px;color:#dbfff8;font-size:13px;font-weight:800;line-height:1.3;}
+.rw-vision-result__row{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid rgba(148,200,207,.12);padding:7px 0 1px;}
+.rw-vision-result__row span{font-size:8px;font-weight:800;letter-spacing:.11em;color:#75a7b2;}
+.rw-vision-result__row b{font-size:10px;color:#e0f1f2;text-align:right;font-weight:700;}
+.rw-vision-result--linked [data-rw-gps-status]{color:#73edc6;}
+.rw-vision-result__foot{margin-top:9px;font-size:7px;letter-spacing:.11em;line-height:1.4;color:#648f9b;font-weight:800;}
+.rw-pothole-target--linked .rw-target-corners{filter:drop-shadow(0 0 7px rgba(62,255,214,.52));}
+.rw-pothole-target--linked .rw-target-tag small{color:#80efd1;}
+@media(max-width:880px){
+  [data-vision-scene] .rw-vision-result{width:158px;right:10px;top:29%;padding:9px 10px;}
+  .rw-vision-result__head{font-size:6px;letter-spacing:.08em;}
+  .rw-vision-result__title{font-size:11px;margin-bottom:6px;}
+  .rw-vision-result__row b{font-size:9px;}
+  .rw-vision-result__row span{font-size:7px;}
+  [data-vision-scene] .rw-mobile-camera-hud{max-width:145px;min-width:0;padding:5px 7px;gap:7px;}
+  .rw-mobile-camera-hud__copy small{font-size:6px;letter-spacing:.08em;}
+  .rw-mobile-camera-hud__copy strong{font-size:9px;}
+}
+@media(max-width:560px){
+  [data-vision-scene] .rw-vision-result{top:78px;right:9px;width:138px;padding:8px;}
+  .rw-vision-result__head{gap:5px;}
+  .rw-vision-result__title{font-size:11px;}
+  .rw-vision-result__foot{font-size:6px;}
+  .rw-mobile-camera-hud__copy small{font-size:6px;}
+  [data-vision-scene] .rw-mobile-camera-hud{max-width:138px;}
+  .rw-pothole-target .rw-target-tag{display:none;}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-vision-scene] .rw-mobile-camera-hud,
+  [data-vision-scene] .rw-vision-result{transition:none;}
+}
+/* Small GPS marker linked to the actual on-road pothole coordinate. */
+[data-vision-scene] .rw-gps-marker{position:absolute;z-index:5;pointer-events:none;opacity:0;display:flex;gap:5px;align-items:center;transform:translate(-50%,-50%) scale(.96);transition:opacity .25s ease,transform .25s ease;white-space:nowrap;}
+[data-vision-scene] .rw-gps-marker svg{width:19px;height:26px;filter:drop-shadow(0 3px 7px rgba(67,250,205,.24));}
+[data-vision-scene] .rw-gps-marker>span{font-size:8px;letter-spacing:.10em;font-weight:850;color:#a5ffe9;background:rgba(4,30,39,.89);border:1px solid rgba(96,218,202,.39);padding:5px 7px;border-radius:5px;}
+[data-vision-scene] .rw-gps-marker small{font-size:7px;opacity:.7;}
+@media(max-width:560px){[data-vision-scene] .rw-gps-marker>span{font-size:7px;padding:4px;}[data-vision-scene] .rw-gps-marker svg{width:15px;height:21px;}}
+@media(prefers-reduced-motion:reduce){[data-vision-scene] .rw-gps-marker{transition:none;}}
+
+/* The corner brackets stay visible, but the popout tag gives way to the
+   detailed status card to prevent two labels saying the same thing. */
+.rw-pothole-target.rw-target--details-visible .rw-target-tag{opacity:0;transition:opacity .2s ease;}
+@media(max-width:560px){
+  [data-vision-scene] .rw-gps-marker>span{display:none;}
+  [data-vision-scene] .rw-mobile-camera-hud{z-index:6;}
+}
+
+/* v29 performance repair: composite the moving WebGL scene without a full-frame filter. */
+.vh-hero-visual{filter:none !important;}

@@ -284,15 +284,26 @@ function refreshDynamicMesh(gl,meshData,raw){
  }
 }
 function mesh(gl,raw){const buffers={};for(const [key,array]of Object.entries({position:raw.positions,color:raw.colors,normal:raw.normals})){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,array,gl.STATIC_DRAW);buffers[key]=b;}return {buffers,count:raw.positions.length/3}}
+// In the Home iframe, child-local IntersectionObserver can report the entire
+// multi-section document as visible even while the parent page is elsewhere.
+function visibleInOuterViewport(canvas){
+ try{
+  if(window.parent===window||!window.frameElement)return true;
+  const fr=window.frameElement.getBoundingClientRect(),cr=canvas.getBoundingClientRect();
+  const x=fr.left+cr.left,y=fr.top+cr.top;
+  return x+cr.width>0&&x<window.parent.innerWidth&&
+    y+cr.height>0&&y<window.parent.innerHeight;
+ }catch(_){return true;}
+}
 let active=[];let frame=0;let tickStart=0;
-function tick(ms){frame=0;if(document.documentElement.classList.contains('rw18-3d-off'))return;const interval=document.documentElement.classList.contains('rw18-calm')?100:27;if(ms-tickStart<interval){if(active.some(sc=>!sc.dead&&sc.visible&&!sc.reduce))frame=requestAnimationFrame(tick);return;}tickStart=ms;const time=ms/1000;let hasVisible=false;for(const sc of active){if(sc.dead)continue;if(!sc.canvas.isConnected){sc.destroy();continue;}if(!sc.visible || sc.reduce)continue;hasVisible=true;sc.draw(time);}if(hasVisible)frame=requestAnimationFrame(tick)}
-function requestLoop(){if(frame||document.hidden||REDUCED.matches||document.documentElement.classList.contains('rw18-3d-off'))return;frame=requestAnimationFrame(tick)}
+function tick(ms){frame=0;if(window.__rwPrimary3DActive)return;if(document.documentElement.classList.contains('rw18-3d-off'))return;const interval=document.documentElement.classList.contains('rw18-calm')?100:32;if(ms-tickStart<interval){if(active.some(sc=>!sc.dead&&sc.visible&&!sc.reduce))frame=requestAnimationFrame(tick);return;}tickStart=ms;const time=ms/1000;let hasVisible=false;for(const sc of active){if(sc.dead)continue;if(!sc.canvas.isConnected){sc.destroy();continue;}if(!sc.visible || sc.reduce || !visibleInOuterViewport(sc.canvas))continue;hasVisible=true;sc.draw(time);}if(hasVisible)frame=requestAnimationFrame(tick)}
+function requestLoop(){if(window.__rwPrimary3DActive||frame||document.hidden||REDUCED.matches||document.documentElement.classList.contains('rw18-3d-off'))return;frame=requestAnimationFrame(tick)}
 class OrbitScene{
  constructor(canvas,{role='showcase',initialMode='scan'}={}){
    this.canvas=canvas;this.role=role;this.reduce=REDUCED.matches;this.mode=initialMode;this.clockOffset=performance.now()/1000;this.pointer={x:0,y:0};this.smooth={x:0,y:0};this.scroll=0;this.visible=true;this.dead=false;this.isCoarse=matchMedia('(pointer:coarse)').matches;
    // v21 optional cinematic viewpoints; original wide shot is unchanged.
    this.cameraMode='wide';this.cameraFocus=[0,.47,-1.0];this.cameraZoom=1;
-   this.gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:!this.isCoarse,depth:true,powerPreference:'low-power'});
+   this.gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:!this.isCoarse,depth:true,powerPreference:'high-performance'});
    if(!this.gl){canvas.parentElement?.classList.add('rw18-no-webgl');return;}
    const gl=this.gl;this.shader=program(gl);this.attrs={position:gl.getAttribLocation(this.shader,'aPosition'),color:gl.getAttribLocation(this.shader,'aColor'),normal:gl.getAttribLocation(this.shader,'aNormal')};this.uniforms={};for(const u of ['uProjection','uView','uModel','uOpacity','uAdditive','uTime','uPointSize','uMotion'])this.uniforms[u]=gl.getUniformLocation(this.shader,u);
    this.meshes={};for(const [name,raw] of Object.entries(GENERATED))this.meshes[name]=mesh(gl,raw);
@@ -309,7 +320,7 @@ class OrbitScene{
  }
  setMode(mode){if(!['scan','locate','network'].includes(mode))return;this.mode=mode;this.clockOffset=performance.now()/1000;this.draw(performance.now()/1000)}
  pointerMove(ev){if(this.reduce||this.role==='ambient')return;const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return;this.pointer.x=clamp(((ev.clientX-r.left)/r.width-.5)*2,-1,1);this.pointer.y=clamp(((ev.clientY-r.top)/r.height-.5)*2,-1,1);if(this.reduce)this.draw(performance.now()/1000);}
- resize(){if(!this.gl)return;const rect=this.canvas.getBoundingClientRect();if(rect.width<1||rect.height<1)return;const ratio=clamp(devicePixelRatio||1,1,this.role==='ambient'?1:1.55)*(this.isCoarse?.84:1);const w=Math.min(1600,Math.max(1,Math.floor(rect.width*ratio))),h=Math.min(1080,Math.max(1,Math.floor(rect.height*ratio)));if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;this.gl.viewport(0,0,w,h)}this.width=w;this.height=h;this.draw(performance.now()/1000)}
+ resize(){if(!this.gl)return;const rect=this.canvas.getBoundingClientRect();if(rect.width<1||rect.height<1)return;const ratio=clamp(devicePixelRatio||1,1,this.role==='ambient'?1:1.15)*(this.isCoarse?.84:1);const w=Math.min(1600,Math.max(1,Math.floor(rect.width*ratio))),h=Math.min(1080,Math.max(1,Math.floor(rect.height*ratio)));if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;this.gl.viewport(0,0,w,h)}this.width=w;this.height=h;this.draw(performance.now()/1000)}
  draw(time){if(this.dead||!this.gl||!this.width||!this.height)return;const gl=this.gl,pr=this.shader,u=this.uniforms;
    this.smooth.x=mix(this.smooth.x,this.pointer.x,.035);this.smooth.y=mix(this.smooth.y,this.pointer.y,.035);
    const activeScroll=this.scroll;
@@ -400,7 +411,7 @@ class FallbackScene{
   this.resize();active.push(this);requestLoop();
  }
  setMode(mode){if(['scan','locate','network'].includes(mode))this.mode=mode;this.clockOffset=performance.now()/1000;this.draw(performance.now()/1000)}
- resize(){const r=this.canvas.getBoundingClientRect();if(r.width<1||r.height<1)return;const ratio=clamp(devicePixelRatio||1,1,1.55),w=Math.floor(r.width*ratio),h=Math.floor(r.height*ratio);if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h}this.width=w;this.height=h;this.draw(performance.now()/1000)}
+ resize(){const r=this.canvas.getBoundingClientRect();if(r.width<1||r.height<1)return;const ratio=clamp(devicePixelRatio||1,1,1.15),w=Math.floor(r.width*ratio),h=Math.floor(r.height*ratio);if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h}this.width=w;this.height=h;this.draw(performance.now()/1000)}
  draw(time){
   if(this.dead||!this.ctx||!this.width||!this.height)return;
   const c=this.ctx,W=this.width,H=this.height;
@@ -570,10 +581,19 @@ function mountShowcase(root){if(root.dataset.rw18Mounted)return;root.dataset.rw1
 }
 function addToWorkspace(deck){if(deck.querySelector('[data-rw18-workspace]'))return;const visual=deck.querySelector('.rw10-workspace__visual');if(!visual)return;const wrap=document.createElement('div');wrap.className='rw18-workspace-3d';wrap.dataset.rw18Workspace='';wrap.setAttribute('aria-hidden','true');wrap.innerHTML='<canvas data-rw18-workspace-canvas></canvas>';visual.prepend(wrap);const sc=mountCanvas(wrap.querySelector('canvas'),'workspace','network');if(sc){visual.classList.add('rw18-has-webgl');}else wrap.remove();}
 function findMounts(){document.querySelectorAll('[data-rw18-scene]').forEach(mountShowcase);document.querySelectorAll('.rw10-workspace:not(.rw18-workspace-ready)').forEach(deck=>{deck.classList.add('rw18-workspace-ready');addToWorkspace(deck)});const app=document.querySelector('.main-content');if(app&&!app.querySelector('[data-rw18-ambient]')){const outer=document.createElement('div');outer.className='rw18-ambient-3d';outer.dataset.rw18Ambient='';outer.setAttribute('aria-hidden','true');outer.innerHTML='<canvas></canvas>';app.prepend(outer);const sc=mountCanvas(outer.querySelector('canvas'),'ambient','network');if(!sc)outer.remove();}}
-let scanScheduled=false;
-function schedule(){if(scanScheduled)return;scanScheduled=true;requestAnimationFrame(()=>{scanScheduled=false;findMounts();})}
+let scanScheduled=false,lastDomScan=0;
+function schedule(){
+ if(scanScheduled)return;
+ scanScheduled=true;
+ const delay=Math.max(0,300-(performance.now()-lastDomScan));
+ setTimeout(()=>{scanScheduled=false;lastDomScan=performance.now();if(!document.hidden)findMounts();},delay);
+}
 function onScroll(){const login=document.getElementById('login-gate');let scrollY=window.scrollY||0;if(login&&!login.hidden)scrollY=login.scrollTop||scrollY;const s=clamp(scrollY/1400,0,1);document.documentElement.style.setProperty('--rw18-scroll',s.toFixed(4));for(const scene of active)scene.scroll=s;requestLoop()}
-function init(){findMounts();const observer=new MutationObserver(schedule);observer.observe(document.body,{subtree:true,childList:true});let ticking=false;const scroll=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;onScroll()})};window.addEventListener('scroll',scroll,{passive:true});document.querySelector('#login-gate')?.addEventListener('scroll',scroll,{passive:true});document.addEventListener('visibilitychange',requestLoop);window.addEventListener('rw18-preference-change',()=>{for(const scene of active)scene.draw(performance.now()/1000);requestLoop();});REDUCED.addEventListener?.('change',()=>{for(const sc of active){sc.reduce=REDUCED.matches;sc.draw(performance.now()/1000)}requestLoop()});onScroll();}
+function init(){findMounts();const observer=new MutationObserver(schedule);observer.observe(document.body,{subtree:true,childList:true});let ticking=false;const scroll=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;onScroll()})};window.addEventListener('scroll',scroll,{passive:true});document.querySelector('#login-gate')?.addEventListener('scroll',scroll,{passive:true});document.addEventListener('visibilitychange',requestLoop);window.addEventListener('rw-primary-3d-visibility',requestLoop);
+ try{if(window.parent!==window && window.frameElement){
+   window.parent.addEventListener('scroll',requestLoop,{passive:true});
+   window.parent.addEventListener('resize',requestLoop,{passive:true});
+ }}catch(_){/* Keep standalone rendering unchanged. */}window.addEventListener('rw18-preference-change',()=>{for(const scene of active)scene.draw(performance.now()/1000);requestLoop();});REDUCED.addEventListener?.('change',()=>{for(const sc of active){sc.reduce=REDUCED.matches;sc.draw(performance.now()/1000)}requestLoop()});onScroll();}
 window.RoadWatchOrbit={init,mountCanvas,scenes};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

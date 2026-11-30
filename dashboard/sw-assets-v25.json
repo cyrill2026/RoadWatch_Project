@@ -145,5 +145,10 @@
   "./vendor/leaflet/images/marker-icon.png",
   "./vendor/leaflet/images/marker-shadow.png",
   "./vendor/leaflet/leaflet.css",
-  "./vendor/leaflet/leaflet.js"
+  "./vendor/leaflet/leaflet.js",
+  "./mobile-app.html",
+  "./components/mobile-app.html",
+  "./css/roadwatch-app-download.css",
+  "./js/roadwatch-app-experience.js",
+  "./assets/mobile-ui/roadwatch-apk-qr.png"
 ]
